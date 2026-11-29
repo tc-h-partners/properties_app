@@ -12,52 +12,42 @@ export default function HouseholdCard({ totalHouseholds }: HouseholdCardProps) {
   return (
     <Link
       href="/household"
-      className="bg-[#F6F9FB] border border-[rgba(0,0,0,0.05)] h-[100px] overflow-clip relative rounded-[12px] flex items-center px-[25px] transition-all hover:border-[rgba(0,0,0,0.12)] cursor-pointer block group"
+      className="bg-[#F7F9FB] border border-[rgba(0,0,0,0.05)] h-[100px] overflow-clip relative rounded-[16px] flex items-center px-[25px] transition-all hover:border-[rgba(0,0,0,0.12)] cursor-pointer block group"
     >
       {/* Left Content */}
-      <div className="flex gap-[14px] items-center z-10">
+      <div className="flex gap-[16px] items-center z-10">
         {/* Circle Icon Badge */}
-        <div className="bg-white border border-[#DCE4E8] shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full size-[50px] shrink-0">
-          <div className="size-[24px] relative shrink-0">
+        <div className="bg-white border border-[#DCE4E8] shadow-[0px_2px_4px_rgba(0,0,0,0.04)] flex items-center justify-center p-[5px] rounded-full size-[48px] shrink-0">
+          <div className="size-[22px] relative shrink-0">
             <Image
               src="/images/dashboard/house-chimney.svg"
               alt=""
-              width={24}
-              height={24}
+              width={22}
+              height={22}
               className="size-full object-contain"
             />
           </div>
         </div>
 
         {/* Text Details */}
-        <div className="flex flex-col h-[50px] items-start justify-between">
-          <p
-            className="capitalize font-['Poppins',sans-serif] font-semibold text-[#1E1E1E] text-[22px] leading-[100%] tracking-[0%]"
-            style={{
-              fontFamily: "Poppins, sans-serif",
-              fontWeight: 600,
-              fontSize: "22px",
-              lineHeight: "100%",
-              letterSpacing: "0%",
-              textTransform: "capitalize",
-            }}
-          >
+        <div className="flex flex-col h-[46px] items-start justify-between">
+          <p className="font-['Poppins',sans-serif] font-semibold text-[#1E1E1E] text-[18px] leading-tight">
             Household
           </p>
-          <p className="font-['Familjen_Grotesk',sans-serif] font-bold text-[#0E2841] text-[22px] leading-none">
+          <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[22px] leading-none">
             {totalHouseholds !== undefined ? totalHouseholds : 0}
           </p>
         </div>
       </div>
 
       {/* Right: Watermark Icon */}
-      <div className="absolute right-[20px] top-[12px] w-[83px] h-[83px] pointer-events-none select-none">
+      <div className="absolute right-[20px] top-[14px] w-[80px] h-[80px] pointer-events-none select-none opacity-35">
         <Image
           src="/images/dashboard/family-watermark.svg"
           alt=""
-          width={83}
-          height={83}
-          className="w-[83px] h-[83px] object-contain"
+          width={80}
+          height={80}
+          className="w-[80px] h-[80px] object-contain"
         />
       </div>
     </Link>

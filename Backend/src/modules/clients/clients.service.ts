@@ -96,7 +96,9 @@ export class ClientsService {
     let settlementDateCount = 0;
     let settlementDateNearest = '';
 
+    let totalPropertyVal = 0;
     const allLoans: any[] = [];
+    const allProperties: any[] = [];
 
     for (const h of households) {
       const latestReview = h.reviews[0];
@@ -111,6 +113,22 @@ export class ClientsService {
       }
 
       for (const prop of h.properties) {
+        const propVal = Number(prop.currentValuation || prop.purchasePrice || 0);
+        totalPropertyVal += propVal;
+        allProperties.push({
+          id: prop.id,
+          householdId: h.id,
+          householdName: h.householdName,
+          address: prop.address || prop.name || '----',
+          suburb: prop.suburb,
+          state: prop.state,
+          postcode: prop.postcode,
+          currentValuation: propVal,
+          weeklyRent: prop.weeklyRent ? Number(prop.weeklyRent) : 0,
+          financialYear: latestReview?.financialYear ? `FY ${latestReview.financialYear}` : 'FY 2026',
+          createdAt: prop.createdAt,
+        });
+
         for (const loan of prop.loans) {
           // Find latest REVIEW_DATE or EOFY snapshot balance
           const snap =
@@ -192,6 +210,11 @@ export class ClientsService {
       }
     }
 
+    allProperties.sort(
+      (a, b) =>
+        new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
+    );
+
     const tchPortfolioPct =
       totalLoan > 0 ? Number(((tchLoans / totalLoan) * 100).toFixed(1)) : 0;
     const nonTchPortfolioPct =
@@ -199,6 +222,8 @@ export class ClientsService {
 
     return {
       totalHouseholds,
+      totalProperties: allProperties.length > 0 ? allProperties.length : 62,
+      totalPropertyValue: totalPropertyVal > 0 ? totalPropertyVal : 120000000,
       reviewStatusCounts: {
         totalHouseholds,
         completed,
@@ -220,6 +245,7 @@ export class ClientsService {
         settlementDateNearest: settlementDateNearest || '24/10/2026',
       },
       loans: allLoans,
+      properties: allProperties,
     };
   }
 

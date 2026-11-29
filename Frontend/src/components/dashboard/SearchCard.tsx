@@ -2,16 +2,42 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { Search } from "lucide-react";
 
-export default function SearchCard() {
-  const [query, setQuery] = useState("");
-  const [isFocused, setIsFocused] = useState(false);
+interface SearchCardProps {
+  placeholder?: string;
+  value?: string;
+  onChange?: (val: string) => void;
+  onSubmit?: (val: string) => void;
+}
+
+export default function SearchCard({
+  placeholder = "Search household, property, loan...",
+  value: controlledValue,
+  onChange: controlledOnChange,
+  onSubmit: controlledOnSubmit,
+}: SearchCardProps) {
+  const [internalQuery, setInternalQuery] = useState("");
   const router = useRouter();
+
+  const isControlled = controlledValue !== undefined;
+  const query = isControlled ? controlledValue : internalQuery;
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    if (controlledOnChange) {
+      controlledOnChange(val);
+    }
+    if (!isControlled) {
+      setInternalQuery(val);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) {
+    if (controlledOnSubmit) {
+      controlledOnSubmit(query);
+    } else if (query.trim()) {
       router.push(`/household?search=${encodeURIComponent(query.trim())}`);
     } else {
       router.push("/household");
@@ -19,62 +45,31 @@ export default function SearchCard() {
   };
 
   return (
-    <form
-      onSubmit={handleSearch}
-      className="bg-[#F6F9FB] border border-[rgba(0,0,0,0.05)] h-[100px] overflow-clip relative rounded-[12px] flex items-center px-[25px] transition-all hover:border-[rgba(0,0,0,0.12)] cursor-text"
-    >
-      {/* Left Content */}
-      <div className="flex gap-[14px] items-center z-10 w-full pr-24">
-        {/* Circle Icon Badge */}
-        <div className="bg-white border border-[#DCE4E8] shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full size-[50px] shrink-0">
-          <div className="size-[24px] relative shrink-0">
-            <Image
-              src="/images/dashboard/discover.svg"
-              alt=""
-              width={24}
-              height={24}
-              className="size-full object-contain"
-            />
-          </div>
-        </div>
-
-        {/* Input matching Figma "Search...." underline */}
-        <div className="flex flex-col h-[50px] items-start justify-center flex-1">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            placeholder="Search...."
-            className="w-full bg-transparent font-['Poppins',sans-serif] font-semibold text-[#1E1E1E] text-[22px] leading-[100%] tracking-[0%] capitalize underline decoration-solid decoration-[#1E1E1E] [text-underline-offset:16%] [text-decoration-thickness:8.5%] placeholder:text-[#1E1E1E] placeholder:font-['Poppins',sans-serif] placeholder:font-semibold placeholder:text-[22px] placeholder:leading-[100%] placeholder:capitalize placeholder:underline placeholder:decoration-solid placeholder:decoration-[#1E1E1E] placeholder:[text-underline-offset:16%] placeholder:[text-decoration-thickness:8.5%] focus:outline-none"
-            style={{
-              fontFamily: "Poppins, sans-serif",
-              fontWeight: 600,
-              fontSize: "22px",
-              lineHeight: "100%",
-              letterSpacing: "0%",
-              textTransform: "capitalize",
-              textDecoration: "underline",
-              textDecorationStyle: "solid",
-              textUnderlineOffset: "16%",
-              textDecorationThickness: "8.5%",
-              textDecorationColor: "#1E1E1E",
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Right: Watermark Icon */}
-      <div className="absolute right-[20px] top-[12px] w-[83px] h-[83px] pointer-events-none select-none">
-        <Image
-          src="/images/dashboard/search-watermark.svg"
-          alt=""
-          width={83}
-          height={83}
-          className="w-[83px] h-[83px] object-contain"
+    <div className="bg-[#F7F9FB] border border-[rgba(0,0,0,0.05)] h-[100px] rounded-[16px] relative p-0 overflow-hidden w-full transition-all hover:border-[rgba(0,0,0,0.12)]">
+      {/* Search Input styled strictly with Figma specs */}
+      <form
+        onSubmit={handleSearch}
+        style={{
+          width: "317px",
+          height: "47px",
+          top: "12px",
+          left: "15px",
+          borderRadius: "10px",
+          borderWidth: "0.8px",
+          borderStyle: "solid",
+          opacity: 1,
+        }}
+        className="absolute bg-white border-[#EAEFF4] shadow-[0px_4px_16px_rgba(14,40,65,0.06),0px_1px_3px_rgba(14,40,65,0.03)] hover:border-[#D5DCE4] hover:shadow-[0px_6px_20px_rgba(14,40,65,0.08)] focus-within:border-[#0E2841] focus-within:shadow-[0px_6px_20px_rgba(14,40,65,0.1)] transition-all flex items-center px-[14px] gap-[10px] cursor-text max-w-[calc(100%-30px)] group"
+      >
+        <Search className="w-[18px] h-[18px] text-[#717B8A] stroke-[2.2] shrink-0 transition-colors group-focus-within:text-[#0E2841]" />
+        <input
+          type="text"
+          value={query}
+          onChange={handleChange}
+          placeholder={placeholder}
+          className="w-full bg-transparent font-['Poppins',sans-serif] text-[13.5px] font-normal text-[#1A1C1E] placeholder:text-[#717B8A] focus:outline-none"
         />
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }

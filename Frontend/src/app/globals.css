@@ -1,18 +1,91 @@
+/* ==========================================================================
+   CFO / FINANCIAL DASHBOARD — PRODUCTION GLOBALS.CSS
+   Typography Architecture:
+     - Global Default (Body & Main Content): Poppins (400, 500, 600, 700)
+     - Scoped Navigation (Sidebar & Top Header): Inter (400, 500, 600, 700)
+   ========================================================================== */
+
+/* 1. Google Fonts Import (Poppins & Inter with swap display) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+/* Tailwind CSS v4 */
 @import "tailwindcss";
 
-@layer base {
-  body {
-    @apply antialiased text-gray-900;
-    font-family: var(--font-poppins), "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
+/* 2. Root Variables & Font Stacks */
+:root {
+  --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-nav: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Future Outlook custom slider styling matching Figma design */
+@theme {
+  --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-nav: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-primary);
+}
+
+/* 3. Global Reset & Crisp Rendering */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ensure inputs, buttons, and select elements inherit the primary font stack by default */
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* 4. Scoped Navigation Typography (Strict Separation) */
+header,
+.app-header,
+aside,
+.sidebar-left {
+  font-family: var(--font-nav);
+}
+
+/* Inherit navigation font for any nested interactive elements */
+header button,
+header input,
+header select,
+.app-header button,
+.app-header input,
+.app-header select,
+aside button,
+aside input,
+aside select,
+.sidebar-left button,
+.sidebar-left input,
+.sidebar-left select {
+  font-family: inherit;
+}
+
+/* 5. CFO / Financial Dashboard Numerical Alignment Utilities */
+.tabular-nums,
+.font-tabular,
+table,
+[data-financial-metric] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* 6. Custom Components (Future Outlook Slider) */
 .future-outlook-slider {
   -webkit-appearance: none;
   appearance: none;
   outline: none;
 }
+
 .future-outlook-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -24,6 +97,7 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   border: none;
 }
+
 .future-outlook-slider::-moz-range-thumb {
   width: 22px;
   height: 22px;
@@ -33,4 +107,3 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   border: none;
 }
-

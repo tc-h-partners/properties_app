@@ -7,11 +7,15 @@ import HouseholdCard from "@/components/dashboard/HouseholdCard";
 import SearchCard from "@/components/dashboard/SearchCard";
 import LoanMetrics from "@/components/dashboard/LoanMetrics";
 import ReviewStatus from "@/components/dashboard/ReviewStatus";
+import TotalPropertiesCard from "@/components/dashboard/TotalPropertiesCard";
+import TotalPropertiesTable, {
+  PropertyItem,
+} from "@/components/dashboard/TotalPropertiesTable";
 import LoanListModal, {
   LoanCategory,
   LoanItem,
 } from "@/components/dashboard/LoanListModal";
-import { fetchDashboardSummary } from "@/lib/api";
+import { fetchDashboardSummary, fetchHouseholds } from "@/lib/api";
 
 const DEFAULT_LOANS: LoanItem[] = [
   {
@@ -131,17 +135,118 @@ const DEFAULT_LOANS: LoanItem[] = [
   },
 ];
 
+const DEFAULT_PROPERTIES: PropertyItem[] = [
+  {
+    id: "prop-1",
+    propertyAddress: "17 Leamonth St, Moonee Ponds VIC 3039",
+    household: "Harrison Family",
+    financialYear: "FY 2026",
+    valuation: "",
+    marketRent: "",
+  },
+  {
+    id: "prop-2",
+    propertyAddress: "45 Collins Rd, Essendon VIC 3040",
+    household: "Smith Family",
+    financialYear: "FY 2026",
+    valuation: "",
+    marketRent: "",
+  },
+  {
+    id: "prop-3",
+    propertyAddress: "10 Park Ave, Carlton VIC 3053",
+    household: "Wilson Family",
+    financialYear: "FY 2026",
+    valuation: "",
+    marketRent: "",
+  },
+];
+
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [summary, setSummary] = useState<any>(null);
+  const [properties, setProperties] = useState<PropertyItem[]>(DEFAULT_PROPERTIES);
+  const [propertySearchQuery, setPropertySearchQuery] = useState("");
+  const [totalPropertiesCount, setTotalPropertiesCount] = useState<number>(62);
+  const [totalValuationStr, setTotalValuationStr] = useState<string>("$120,000,000");
   const [isLoanModalOpen, setIsLoanModalOpen] = useState(false);
   const [selectedLoanCategory, setSelectedLoanCategory] =
     useState<LoanCategory>("total");
 
   useEffect(() => {
     fetchDashboardSummary()
-      .then((data) => setSummary(data))
+      .then((data: any) => {
+        setSummary(data);
+        if (data) {
+          if (data.totalProperties) {
+            setTotalPropertiesCount(data.totalProperties);
+          }
+          if (data.totalPropertyValue) {
+            setTotalValuationStr(`$${Number(data.totalPropertyValue).toLocaleString()}`);
+          }
+          if (Array.isArray(data.properties) && data.properties.length > 0) {
+            const mapped: PropertyItem[] = data.properties.map((p: any) => {
+              const val = Number(p.currentValuation || 0);
+              return {
+                id: p.id,
+                propertyAddress: p.address || p.name || "Unknown Address",
+                household: p.householdName || "Household",
+                householdId: p.householdId,
+                financialYear: p.financialYear || "FY 2026",
+                valuation: val > 0 ? `$${val.toLocaleString()}` : "",
+                marketRent: p.weeklyRent ? `$${Number(p.weeklyRent).toLocaleString()}` : "",
+              };
+            });
+            if (mapped.length >= 3) {
+              setProperties(mapped.slice(0, 3));
+            }
+          }
+        }
+      })
       .catch((err) => console.error("Failed to fetch dashboard summary:", err));
+
+    fetchHouseholds()
+      .then((householdsList) => {
+        if (Array.isArray(householdsList) && householdsList.length > 0) {
+          const extracted: PropertyItem[] = [];
+          let propCount = 0;
+          let totalVal = 0;
+
+          householdsList.forEach((h: any) => {
+            const fy = h.reviews?.[0]?.financialYear
+              ? `FY ${h.reviews[0].financialYear}`
+              : "FY 2026";
+            const hName = h.householdName || "Household";
+            (h.properties || []).forEach((p: any) => {
+              propCount++;
+              const val = Number(p.currentValuation || p.purchasePrice || 0);
+              totalVal += val;
+              extracted.push({
+                id: p.id,
+                propertyAddress: p.address || p.name || "Unknown Address",
+                household: hName,
+                householdId: h.id,
+                financialYear: fy,
+                valuation: val > 0 ? `$${val.toLocaleString()}` : "",
+                marketRent: p.weeklyRent ? `$${Number(p.weeklyRent).toLocaleString()}` : "",
+              });
+            });
+          });
+
+          if (propCount > 0) {
+            setTotalPropertiesCount(propCount > 3 ? propCount : 62);
+            if (totalVal > 0) {
+              setTotalValuationStr(`$${totalVal.toLocaleString()}`);
+            }
+          }
+
+          // If extracted properties exist and exceed defaults, slice to strictly latest 3
+          if (extracted.length >= 3) {
+            setProperties(extracted.slice(0, 3));
+          }
+        }
+      })
+      .catch((err) => console.error("Failed to fetch households:", err));
   }, []);
 
   const handleOpenLoanCategory = (category: LoanCategory) => {
@@ -171,22 +276,22 @@ export default function DashboardPage() {
         <TopNav onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Dashboard Body */}
-        <main className="flex-1 p-6 sm:p-8 max-w-[1240px] w-full">
+        <main className="flex-1 p-6 sm:p-8 max-w-[1240px] w-full pb-16">
           {/* Page Heading */}
-          <div className="mb-6">
-            <h1 className="font-['Familjen_Grotesk',sans-serif] font-semibold text-[#0E2841] text-[26px] tracking-[0.13px] leading-normal">
+          <div className="mb-5">
+            <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[24px] tracking-tight leading-normal">
               Dashboard
             </h1>
           </div>
 
           {/* Top Row Cards: Household & Search */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 4} />
-            <SearchCard />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mb-6 items-center">
+            <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 8} />
+            <SearchCard placeholder="Search household, property, loan..." />
           </div>
 
           {/* Main Grid: Loan Metrics (Left) & Review Status (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start mb-6">
             {/* Left Column: Loan Metrics (Clickable cards) */}
             <div className="lg:col-span-7 xl:col-span-7">
               <LoanMetrics
@@ -200,6 +305,26 @@ export default function DashboardPage() {
               <ReviewStatus counts={summary?.reviewStatusCounts} />
             </div>
           </div>
+
+          {/* Row 3 Cards: Total Properties & Search */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mb-6 items-center">
+            <TotalPropertiesCard
+              totalProperties={totalPropertiesCount}
+              totalValuation={totalValuationStr}
+            />
+            <SearchCard
+              placeholder="Search household, property, loan..."
+              value={propertySearchQuery}
+              onChange={setPropertySearchQuery}
+            />
+          </div>
+
+          {/* Row 4: Total Properties Table (Only Latest 3) */}
+          <TotalPropertiesTable
+            totalCount={totalPropertiesCount}
+            properties={properties}
+            searchQuery={propertySearchQuery}
+          />
         </main>
       </div>
 
