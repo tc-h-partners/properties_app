@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Eye, MoreVertical, Trash2, ChevronDown, ExternalLink } from "lucide-react";
+import { Plus, Search, Trash2, ChevronDown, ExternalLink } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
 import AddHouseholdModal from "@/components/household/AddHouseholdModal";
@@ -524,15 +524,21 @@ export default function HouseholdPage() {
 
                       {/* Actions: Eye Pill and 3-dots Kebab Button */}
                       <td className="py-4 px-3 text-right">
-                        <div className="relative inline-flex items-center justify-end gap-2 text-[#556987]">
+                        <div className="relative inline-flex items-center justify-end gap-[5px]">
                           {/* View Button */}
                           <Link
                             href={`/household/${row.id}`}
                             onClick={() => setActiveHouseholdInfo(row.id, row.name)}
-                            className="size-[26px] rounded-full bg-[#EDF1F5] hover:bg-[#E2E8F0] flex items-center justify-center transition-colors"
+                            className="w-[24px] h-[24px] rotate-0 opacity-100 gap-[10px] rounded-[8px] p-[10px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
                             title="View Household"
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#556987]" />
+                            <img
+                              src="/images/household/eye-icon.svg"
+                              alt="View Household"
+                              width={12}
+                              height={12}
+                              className="w-[12px] h-[12px] max-w-none shrink-0 object-contain"
+                            />
                           </Link>
 
                           {/* Kebab More Menu Button */}
@@ -544,10 +550,16 @@ export default function HouseholdPage() {
                                   prev === row.id ? null : row.id
                                 )
                               }
-                              className="size-[26px] rounded-full bg-[#EDF1F5] hover:bg-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer"
+                              className="w-[24px] h-[24px] rotate-0 opacity-100 gap-[10px] rounded-[8px] p-[10px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors cursor-pointer"
                               title="More Options"
                             >
-                              <MoreVertical className="w-3.5 h-3.5 text-[#556987]" />
+                              <img
+                                src="/images/household/more-vertical-icon.svg"
+                                alt="More Options"
+                                width={12}
+                                height={12}
+                                className="w-[12px] h-[12px] max-w-none shrink-0 object-contain"
+                              />
                             </button>
 
                             {/* Dropdown Menu */}
