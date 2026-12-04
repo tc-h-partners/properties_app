@@ -450,7 +450,6 @@ export default function AddPropertyModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
               </div>
             </div>
 
@@ -496,7 +495,6 @@ export default function AddPropertyModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
               </div>
             </div>
 
@@ -525,7 +523,6 @@ export default function AddPropertyModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
               </div>
             </div>
           </div>
@@ -719,7 +716,6 @@ export default function AddPropertyModal({
                         className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none"
                       />
                     )}
-                    <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
                   </div>
                 </div>
 
@@ -777,7 +773,6 @@ export default function AddPropertyModal({
                         className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none"
                       />
                     )}
-                    <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
                   </div>
                 </div>
 

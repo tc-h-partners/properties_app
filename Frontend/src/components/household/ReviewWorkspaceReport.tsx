@@ -5896,51 +5896,44 @@ interface ReviewPropertyCard {
       {/* TAB 4: INTERACTIVE FUTURE OUTLOOK                                 */}
       {/* ================================================================= */}
       {activeTab === "future-outlook" && (
-        <div className="space-y-4 pt-2 font-['Inter',sans-serif]">
+        <div className="space-y-4 pt-1 font-['Inter',sans-serif]">
           {/* Top Subheader: Title on Left, 4 Scenario Controls on Right */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              {/* Bare 3-bar chart icon directly next to title (no background box) */}
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="shrink-0 text-[#0E2841]"
-              >
-                <rect x="2" y="13" width="4.5" height="9" rx="1.5" fill="#0E2841" />
-                <rect x="9.75" y="8" width="4.5" height="14" rx="1.5" fill="#0E2841" />
-                <rect x="17.5" y="3" width="4.5" height="19" rx="1.5" fill="#0E2841" />
-              </svg>
+              <img
+                src="/images/future-outlook/icon-future-outlook.png"
+                alt="Future Outlook"
+                className="w-[46px] h-[46px] object-contain shrink-0"
+              />
               <div>
                 <h2 className="font-['Poppins',sans-serif] text-[20px] font-bold text-[#0E2841] leading-tight">
                   Future Outlook
                 </h2>
-                <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                <p className="text-[12px] text-[#475569] mt-0.5">
                   Model your household&apos;s financial future with different scenarios.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {/* Card 1: Scenario a - current plan */}
               <button
                 type="button"
                 onClick={() => setActiveScenario("a")}
-                className={`px-4 py-2 rounded-[10px] text-left transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-[10px] text-left transition-all cursor-pointer min-w-[148px] ${
                   activeScenario === "a"
-                    ? "bg-[#0E2841] text-white shadow-sm ring-2 ring-[#0E2841]"
+                    ? "bg-[#0E2841] text-white shadow-sm border border-[#0E2841]"
                     : "bg-white border border-[#E2E8F0] text-[#0E2841] hover:border-[#0E2841]"
                 }`}
               >
                 <span
-                  className={`block text-[10px] uppercase tracking-wider font-semibold ${
-                    activeScenario === "a" ? "text-white/80" : "text-[#64748B]"
+                  className={`block text-[11px] font-medium leading-tight ${
+                    activeScenario === "a" ? "text-white/85" : "text-[#475569]"
                   }`}
                 >
                   Scenario a – current plan
                 </span>
-                <span className="block text-[15px] font-extrabold mt-0.5">
+                <span className="block text-[15px] font-bold mt-1 leading-tight tabular-nums">
                   {fmtMoney(dataA.projectIncomeTotal)} p.a.
                 </span>
               </button>
@@ -5949,31 +5942,32 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={() => setActiveScenario("b")}
-                className={`px-4 py-2 rounded-[10px] text-left transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-[10px] text-left transition-all cursor-pointer min-w-[132px] ${
                   activeScenario === "b"
-                    ? "bg-[#0E2841] text-white shadow-sm ring-2 ring-[#0E2841]"
+                    ? "bg-[#0E2841] text-white shadow-sm border border-[#0E2841]"
                     : "bg-white border border-[#E2E8F0] text-[#0E2841] hover:border-[#0E2841]"
                 }`}
               >
                 <span
-                  className={`block text-[10px] uppercase tracking-wider font-semibold ${
-                    activeScenario === "b" ? "text-white/80" : "text-[#64748B]"
+                  className={`block text-[11px] font-medium leading-tight ${
+                    activeScenario === "b" ? "text-white/85" : "text-[#475569]"
                   }`}
                 >
                   Scenario b – what if
                 </span>
-                <span className="block text-[15px] font-extrabold mt-0.5">
+                <span className="block text-[15px] font-bold mt-1 leading-tight tabular-nums">
                   {fmtMoney(dataB.projectIncomeTotal)} p.a.
                 </span>
               </button>
 
               {/* Card 3: What if surplus */}
-              <div className="px-4 py-2 rounded-[10px] bg-[#ECFDF5] border border-[#A7F3D0] text-left">
-                <span className="block text-[10px] font-semibold text-[#059669]">
+              <div className="px-4 py-2 rounded-[10px] bg-[#E5FAF0] border border-[#C6F1DE] text-left min-w-[132px]">
+                <span className="block text-[11px] font-medium text-[#047857] leading-tight">
                   What if surplus
                 </span>
-                <span className="block text-[15px] font-extrabold text-[#059669] mt-0.5">
-                  +{fmtMoney(surplus)} p.a.
+                <span className="block text-[15px] font-bold text-[#047857] mt-1 leading-tight tabular-nums">
+                  {surplus >= 0 ? "+" : ""}
+                  {fmtMoney(surplus)} p.a.
                 </span>
               </div>
 
@@ -5981,84 +5975,88 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={handleCopyPlanToWhatIf}
-                className="px-3.5 py-2.5 bg-white border border-[#CBD5E1] rounded-[8px] flex items-center gap-1.5 text-[12px] font-semibold text-[#0E2841] hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
+                className="px-3.5 py-2.5 bg-white border border-[#334155]/60 rounded-[10px] flex items-center gap-2 text-[12px] font-medium text-[#0E2841] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                 title="Copy current Scenario A levers into Scenario B"
               >
-                <Copy className="w-3.5 h-3.5 text-[#0E2841]" />
+                <img
+                  src="/images/future-outlook/icon-copy.png"
+                  alt=""
+                  className="w-[15px] h-[15px] object-contain shrink-0"
+                />
                 <span>{copiedToWhatIf ? "Copied!" : "Copy Plan to What If"}</span>
               </button>
             </div>
           </div>
 
           {/* Main 2-Column Grid: LEFT = Dark Navy Chart Card, RIGHT = 3 Asset Assumption Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* LEFT COLUMN: Dark Navy Chart Card (lg:col-span-5) */}
-            <div className="lg:col-span-5 bg-[#0E2841] rounded-[20px] p-5 sm:p-6 text-white flex flex-col justify-between border border-[#1A385C]/70 shadow-2xl h-full">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.06fr_1fr] gap-5 items-stretch">
+            {/* LEFT COLUMN: Dark Navy Chart Card */}
+            <div className="bg-[#0B233A] rounded-[16px] p-5 sm:p-6 text-white flex flex-col justify-between border border-[#173552] shadow-xl h-full">
               <div className="flex-1 flex flex-col justify-between">
                 <div>
                   {/* 1. Header Title */}
-                  <div className="text-[14.5px] font-medium text-white/90 tracking-normal">
+                  <div className="text-[14px] font-medium text-white/95 tracking-normal">
                     Projected Income – Scenario {activeScenario.toUpperCase()} ({activeScenario === "a" ? "Current Plan" : "What If"})
                   </div>
 
                   {/* 2. Big Amber/Gold Amount */}
-                  <div className="text-[42px] sm:text-[46px] font-extrabold text-[#E0A140] tracking-tight leading-none my-2">
+                  <div className="text-[40px] sm:text-[44px] font-extrabold text-[#E4A84B] tracking-tight leading-none my-2 tabular-nums">
                     {fmtMoney(futureOutlookData.projectIncomeTotal)}
                   </div>
 
                   {/* 3. Subtitle */}
-                  <p className="text-[12.5px] text-[#A0B3C6] font-normal leading-relaxed">
+                  <p className="text-[12px] text-[#B8C7D6] font-normal leading-relaxed">
                     per year after tax in FY{targetYear} · From total assets of $6.32M (in today&apos;s dollars)
                   </p>
 
                   {/* 4. Horizontal Divider Line 1 */}
-                  <div className="w-full h-px bg-[#203D5B] my-3" />
+                  <div className="w-full h-px bg-[#1E3B56] my-3" />
 
                   {/* 5. Income Goal & Percentage Row */}
-                  <div className="flex items-end justify-between">
+                  <div className="flex items-end gap-12 sm:gap-20">
                     <div>
-                      <span className="block text-[12px] text-[#A0B3C6] font-normal mb-0.5">
+                      <span className="block text-[11.5px] text-[#B8C7D6] font-normal mb-0.5">
                         Income goal
                       </span>
-                      <span className="block text-[17px] font-bold text-white tracking-tight">
+                      <span className="block text-[15.5px] font-bold text-white tracking-tight tabular-nums">
                         {fmtMoney(activeLevers.incomeGoal)} p.a.
                       </span>
                     </div>
-                    <div className="text-right sm:text-center pr-2 sm:pr-8">
-                      <span className="text-[17px] font-bold text-[#28CBAD] tracking-tight">
+                    <div>
+                      <span className="text-[15.5px] font-bold text-[#38D9A9] tracking-tight tabular-nums">
                         {Math.round((futureOutlookData.projectIncomeTotal / activeLevers.incomeGoal) * 100)}% of {fmtMoney(activeLevers.incomeGoal)}
                       </span>
                     </div>
                   </div>
 
                   {/* 6. Horizontal Divider Line 2 */}
-                  <div className="w-full h-px bg-[#203D5B] my-3" />
+                  <div className="w-full h-px bg-[#1E3B56] my-3" />
 
                   {/* 7. Legend Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-y-1.5 text-[12px] text-white/90 mb-2 select-none">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11.5px] text-[#CBD5E1] mb-2 select-none">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-[2.5px] bg-[#28CBAD] rounded-full inline-block" />
+                      <span className="w-4 h-[2px] bg-[#28CBAD] rounded-full inline-block" />
                       <span>Home equity</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-[2.5px] bg-[#F8A626] rounded-full inline-block" />
+                      <span className="w-4 h-[2px] bg-[#F5A623] rounded-full inline-block" />
                       <span>Investment net equity</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-[2.5px] bg-[#C560E3] rounded-full inline-block" />
+                      <span className="w-4 h-[2px] bg-[#C061E8] rounded-full inline-block" />
                       <span>Superannuation</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-0 border-t-2 border-dashed border-[#94A3B8] inline-block" />
-                      <span className="text-white/80">Target income (goal)</span>
+                      <span className="w-4 h-0 border-t-[2px] border-dashed border-[#94A3B8] inline-block" />
+                      <span>Target income (goal)</span>
                     </div>
                   </div>
                 </div>
 
                 {/* 8. SVG Chart */}
-                <div className="relative w-full flex-1 flex items-center justify-center py-1">
+                <div className="relative w-full flex-1 flex items-center justify-center py-2">
                   <svg
-                    viewBox="0 0 920 360"
+                    viewBox="0 0 920 355"
                     className="w-full h-auto overflow-visible select-none"
                   >
                     {/* Y-axis labels & solid horizontal grid lines */}
@@ -6072,10 +6070,10 @@ interface ReviewPropertyCard {
                     ].map((tick) => (
                       <g key={tick.val}>
                         <text
-                          x="70"
-                          y={tick.y + 4}
+                          x="72"
+                          y={tick.y + 5}
                           textAnchor="end"
-                          fontSize="12.5"
+                          fontSize="16"
                           fill="#94A3B8"
                           fontFamily="'Inter', sans-serif"
                         >
@@ -6086,8 +6084,8 @@ interface ReviewPropertyCard {
                           x2="890"
                           y1={tick.y}
                           y2={tick.y}
-                          stroke="#203D5B"
-                          strokeWidth="1"
+                          stroke="#1D3A54"
+                          strokeWidth="1.2"
                         />
                       </g>
                     ))}
@@ -6098,37 +6096,36 @@ interface ReviewPropertyCard {
                       x2="85"
                       y1="25"
                       y2="275"
-                      stroke="#203D5B"
-                      strokeWidth="1.2"
+                      stroke="#244462"
+                      strokeWidth="1.5"
                     />
 
-                    {/* 4 Curves matching screenshot: */}
                     {/* 1. Target Income Dashed Line */}
                     <path
                       d={futureOutlookData.pathTarget}
                       fill="none"
                       stroke="#CBD5E1"
                       strokeWidth="2.5"
-                      strokeDasharray="6 6"
-                      strokeOpacity="0.8"
+                      strokeDasharray="7 7"
+                      strokeOpacity="0.85"
                       strokeLinecap="round"
                     />
 
-                    {/* 2. Superannuation Curve (Purple #C560E3) */}
+                    {/* 2. Superannuation Curve (Purple #C061E8) */}
                     <path
                       d={futureOutlookData.pathPurple}
                       fill="none"
-                      stroke="#C560E3"
-                      strokeWidth="3"
+                      stroke="#C061E8"
+                      strokeWidth="3.5"
                       strokeLinecap="round"
                     />
 
-                    {/* 3. Investment Net Equity Curve (Orange #F8A626) */}
+                    {/* 3. Investment Net Equity Curve (Orange #F5A623) */}
                     <path
                       d={futureOutlookData.pathOrange}
                       fill="none"
-                      stroke="#F8A626"
-                      strokeWidth="3"
+                      stroke="#F5A623"
+                      strokeWidth="3.5"
                       strokeLinecap="round"
                     />
 
@@ -6137,64 +6134,57 @@ interface ReviewPropertyCard {
                       d={futureOutlookData.pathTeal}
                       fill="none"
                       stroke="#28CBAD"
-                      strokeWidth="3"
+                      strokeWidth="3.5"
                       strokeLinecap="round"
                     />
 
-                    {/* Vertical Dashed Line at Horizon Year (FY2046) */}
+                    {/* Vertical Dashed Line at Horizon Year */}
                     <line
                       x1={futureOutlookData.markerX}
                       x2={futureOutlookData.markerX}
                       y1="25"
                       y2="275"
                       stroke="#FFFFFF"
-                      strokeDasharray="4 4"
-                      strokeWidth="1.5"
+                      strokeDasharray="5 5"
+                      strokeWidth="1.8"
                       strokeOpacity="0.85"
                     />
 
                     {/* 4 Marker Dots with Solid Fills and Crisp White Borders */}
-                    {/* Top: Teal */}
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTeal}
-                      r="6.5"
+                      r="7.5"
                       fill="#28CBAD"
                       stroke="#FFFFFF"
-                      strokeWidth="2.5"
+                      strokeWidth="3"
                     />
-
-                    {/* Middle: Orange */}
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYOrange}
-                      r="6.5"
-                      fill="#F8A626"
+                      r="7.5"
+                      fill="#F5A623"
                       stroke="#FFFFFF"
-                      strokeWidth="2.5"
+                      strokeWidth="3"
                     />
-
-                    {/* Bottom: Purple */}
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYPurple}
-                      r="6.5"
-                      fill="#C560E3"
+                      r="7.5"
+                      fill="#C061E8"
                       stroke="#FFFFFF"
-                      strokeWidth="2.5"
+                      strokeWidth="3"
                     />
-
-                    {/* Target Goal: Silver/Gray */}
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTarget}
-                      r="6.5"
+                      r="7.5"
                       fill="#94A3B8"
                       stroke="#FFFFFF"
-                      strokeWidth="2.5"
+                      strokeWidth="3"
                     />
 
-                    {/* X-axis Tick Labels (2 lines per tick matching screenshot) */}
+                    {/* X-axis Tick Labels */}
                     {[
                       { l1: "Today", l2: "(FY2026)", x: 85 },
                       { l1: "+5 years", l2: "(FY2031)", x: 265 },
@@ -6205,9 +6195,9 @@ interface ReviewPropertyCard {
                       <g key={tick.l1}>
                         <text
                           x={tick.x}
-                          y="300"
+                          y="304"
                           textAnchor="middle"
-                          fontSize="12.5"
+                          fontSize="16"
                           fill="#94A3B8"
                           fontFamily="'Inter', sans-serif"
                         >
@@ -6215,9 +6205,9 @@ interface ReviewPropertyCard {
                         </text>
                         <text
                           x={tick.x}
-                          y="320"
+                          y="327"
                           textAnchor="middle"
-                          fontSize="12.5"
+                          fontSize="16"
                           fill="#94A3B8"
                           fontFamily="'Inter', sans-serif"
                         >
@@ -6230,18 +6220,18 @@ interface ReviewPropertyCard {
               </div>
 
               {/* 9. Bottom Sliders Box inside Dedicated Navy Rounded Container */}
-              <div className="bg-[#102B40] rounded-[14px] border border-[#203D5B] p-4 sm:p-4.5 mt-3">
+              <div className="bg-[#0E2942] rounded-[12px] border border-[#22415E] px-4 py-3.5 mt-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 relative">
                   {/* Vertical divider line between the two columns */}
-                  <div className="hidden md:block absolute top-1 bottom-1 left-1/2 w-px bg-[#203D5B] -translate-x-1/2" />
+                  <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-px bg-[#22415E] -translate-x-1/2" />
 
                   {/* Column 1: Years Until Retirement */}
                   <div className="md:pr-3">
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="text-[13.5px] sm:text-[14px] font-semibold text-white tracking-tight">
+                    <div className="flex items-baseline justify-between mb-3">
+                      <span className="text-[13px] font-medium text-white/95 tracking-tight">
                         Years Until Retirement
                       </span>
-                      <span className="text-[13.5px] sm:text-[14px] font-bold text-white tracking-tight">
+                      <span className="text-[13px] font-bold text-white tracking-tight tabular-nums">
                         {activeLevers.forecastHorizon} Years
                       </span>
                     </div>
@@ -6256,24 +6246,24 @@ interface ReviewPropertyCard {
                           updateActiveLever("forecastHorizon", Number(e.target.value))
                         }
                         style={{
-                          background: `linear-gradient(to right, #28CBAD 0%, #28CBAD ${
+                          background: `linear-gradient(to right, #5EEAD4 0%, #5EEAD4 ${
                             ((activeLevers.forecastHorizon - 5) / 30) * 100
-                          }%, #1D3B54 ${
+                          }%, #2B4761 ${
                             ((activeLevers.forecastHorizon - 5) / 30) * 100
-                          }%, #1D3B54 100%)`,
+                          }%, #2B4761 100%)`,
                         }}
-                        className="future-outlook-slider w-full h-2 rounded-full appearance-none cursor-pointer"
+                        className="future-outlook-slider w-full h-[7px] rounded-full appearance-none cursor-pointer"
                       />
                     </div>
                   </div>
 
                   {/* Column 2: Income Goal (p.a.) */}
                   <div className="md:pl-3">
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="text-[13.5px] sm:text-[14px] font-semibold text-white tracking-tight">
+                    <div className="flex items-baseline justify-between mb-3">
+                      <span className="text-[13px] font-medium text-white/95 tracking-tight">
                         Income Goal (p.a.)
                       </span>
-                      <span className="text-[13.5px] sm:text-[14px] font-bold text-white tracking-tight">
+                      <span className="text-[13px] font-bold text-white tracking-tight tabular-nums">
                         {fmtMoney(activeLevers.incomeGoal)}
                       </span>
                     </div>
@@ -6288,13 +6278,13 @@ interface ReviewPropertyCard {
                           updateActiveLever("incomeGoal", Number(e.target.value))
                         }
                         style={{
-                          background: `linear-gradient(to right, #28CBAD 0%, #28CBAD ${
+                          background: `linear-gradient(to right, #5EEAD4 0%, #5EEAD4 ${
                             ((activeLevers.incomeGoal - 20000) / 120000) * 100
-                          }%, #1D3B54 ${
+                          }%, #2B4761 ${
                             ((activeLevers.incomeGoal - 20000) / 120000) * 100
-                          }%, #1D3B54 100%)`,
+                          }%, #2B4761 100%)`,
                         }}
-                        className="future-outlook-slider w-full h-2 rounded-full appearance-none cursor-pointer"
+                        className="future-outlook-slider w-full h-[7px] rounded-full appearance-none cursor-pointer"
                       />
                     </div>
                   </div>
@@ -6302,316 +6292,430 @@ interface ReviewPropertyCard {
               </div>
             </div>
 
-            {/* RIGHT COLUMN: 3 Asset Assumption Cards (lg:col-span-7) */}
-            <div className="lg:col-span-7 flex flex-col gap-4 h-full">
+            {/* RIGHT COLUMN: 3 Asset Assumption Cards */}
+            <div className="flex flex-col gap-4 h-full justify-between">
               {/* Card 1: Home (Owner Occupied) */}
-              <div className="bg-[#F0F6FA] rounded-[14px] p-4 border border-[#DCE7F0] shadow-2xs flex-1 flex flex-col justify-between">
-                <div className="flex items-start justify-between pb-1.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-[36px] h-[36px] rounded-[8px] bg-[#0E2841] flex items-center justify-center text-white shrink-0">
-                      <Home className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
+              <div className="bg-white rounded-[14px] border border-[#DCE7F2] shadow-[0_2px_10px_rgba(14,40,65,0.04)] overflow-hidden flex flex-col">
+                {/* Tinted Top Header */}
+                <div className="bg-[#EEF5FB] px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src="/images/future-outlook/icon-home.png"
+                      alt="Home (Owner Occupied)"
+                      className="w-[46px] h-[46px] object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
                       <h3 className="font-['Poppins',sans-serif] text-[15px] font-bold text-[#0E2841] leading-tight">
                         Home (Owner Occupied)
                       </h3>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
-                        Home Value (Today): {fmtMoney(futureOutlookData.baseHomeVal)} | Net Equity: {fmtMoney(futureOutlookData.baseHomeEquity)}
+                      <p className="text-[11px] text-[#475569] mt-1 leading-snug">
+                        Home Value (Today):{" "}
+                        <span className="font-bold text-[#0E2841]">
+                          {fmtMoney(futureOutlookData.baseHomeVal)}
+                        </span>
+                        <span className="mx-1.5 text-[#94A3B8]">|</span>
+                        Net Equity:{" "}
+                        <span className="font-bold text-[#0E2841]">
+                          {fmtMoney(futureOutlookData.baseHomeEquity)}
+                        </span>
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="block text-[10px] font-medium text-[#64748B]">
-                      Projected Value – FY{targetYear}
+                  <div className="bg-[#DDEBF8] rounded-[10px] px-3.5 py-2 shrink-0 min-w-[138px]">
+                    <span className="block text-[10.5px] font-medium text-[#334155] leading-tight">
+                      Projected Value – Fy{targetYear}
                     </span>
-                    <span className="block text-[19px] font-extrabold text-[#0E2841]">
+                    <span className="block text-[18px] font-extrabold text-[#0E2841] leading-tight mt-0.5 tabular-nums">
                       {fmtMillions(futureOutlookData.projectedHomeVal)}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-3 pt-3 border-t border-[#E2E8F0]/70">
-                  {/* Slider: Home growth p.a. */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Home growth p.a.</span>
-                      <span className="font-bold text-[#0E2841]">
+                {/* White Slider Body */}
+                <div className="bg-white px-4 py-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* Slider 1: Home growth p.a. */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Home growth p.a.
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
                         {activeLevers.homeGrowthRate.toFixed(1)}%
                       </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="10"
-                      step="0.1"
-                      value={activeLevers.homeGrowthRate}
-                      onChange={(e) =>
-                        updateActiveLever("homeGrowthRate", parseFloat(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
-                          (activeLevers.homeGrowthRate / 10) * 100
-                        }%, #CBD5E1 ${(activeLevers.homeGrowthRate / 10) * 100}%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#0E2841]"
-                    />
-                  </div>
-
-                  {/* Slider: Extra repayments */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Extra repayments</span>
-                      <span className="font-bold text-[#0E2841]">
-                        {fmtMoney(activeLevers.homeExtraRepayment)} p.m.
+                      <input
+                        type="range"
+                        min="0"
+                        max="10"
+                        step="0.1"
+                        value={activeLevers.homeGrowthRate}
+                        onChange={(e) =>
+                          updateActiveLever("homeGrowthRate", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#0E2841",
+                            background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
+                              (activeLevers.homeGrowthRate / 10) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.homeGrowthRate / 10) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                      <span className="block text-[10.5px] text-[#475569] mt-1.5">
+                        Your Portfolio: {futureOutlookData.clientHomeGrowth.toFixed(1)}%
                       </span>
                     </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="5000"
-                      step="50"
-                      value={activeLevers.homeExtraRepayment}
-                      onChange={(e) =>
-                        updateActiveLever("homeExtraRepayment", Number(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
-                          (activeLevers.homeExtraRepayment / 5000) * 100
-                        }%, #CBD5E1 ${
-                          (activeLevers.homeExtraRepayment / 5000) * 100
-                        }%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#0E2841]"
-                    />
-                  </div>
 
-                  {/* Slider: Downsize price (today) */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Downsize price (today)</span>
-                      <span className="font-bold text-[#0E2841]">
+                    {/* Slider 2: Extra repayments */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Extra repayments
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                        {fmtMoney(activeLevers.homeExtraRepayment)} p.m.
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="5000"
+                        step="50"
+                        value={activeLevers.homeExtraRepayment}
+                        onChange={(e) =>
+                          updateActiveLever("homeExtraRepayment", Number(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#0E2841",
+                            background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
+                              (activeLevers.homeExtraRepayment / 5000) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.homeExtraRepayment / 5000) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                    </div>
+
+                    {/* Slider 3: Downsize price (today) */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Downsize price (today)
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
                         {fmtMoney(
                           activeLevers.homeDownsizerPrice <= 1000
                             ? activeLevers.homeDownsizerPrice * 1000
                             : activeLevers.homeDownsizerPrice
                         )}
                       </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="1500000"
+                        step="25000"
+                        value={
+                          activeLevers.homeDownsizerPrice <= 1000
+                            ? activeLevers.homeDownsizerPrice * 1000
+                            : activeLevers.homeDownsizerPrice
+                        }
+                        onChange={(e) =>
+                          updateActiveLever("homeDownsizerPrice", Number(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#0E2841",
+                            background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
+                              ((activeLevers.homeDownsizerPrice <= 1000
+                                ? activeLevers.homeDownsizerPrice * 1000
+                                : activeLevers.homeDownsizerPrice) /
+                                1500000) *
+                              100
+                            }%, #E2E8F0 ${
+                              ((activeLevers.homeDownsizerPrice <= 1000
+                                ? activeLevers.homeDownsizerPrice * 1000
+                                : activeLevers.homeDownsizerPrice) /
+                                1500000) *
+                              100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
                     </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="1500000"
-                      step="25000"
-                      value={
-                        activeLevers.homeDownsizerPrice <= 1000
-                          ? activeLevers.homeDownsizerPrice * 1000
-                          : activeLevers.homeDownsizerPrice
-                      }
-                      onChange={(e) =>
-                        updateActiveLever("homeDownsizerPrice", Number(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
-                          ((activeLevers.homeDownsizerPrice <= 1000
-                            ? activeLevers.homeDownsizerPrice * 1000
-                            : activeLevers.homeDownsizerPrice) /
-                            1500000) *
-                          100
-                        }%, #CBD5E1 ${
-                          ((activeLevers.homeDownsizerPrice <= 1000
-                            ? activeLevers.homeDownsizerPrice * 1000
-                            : activeLevers.homeDownsizerPrice) /
-                            1500000) *
-                          100
-                        }%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#0E2841]"
-                    />
                   </div>
                 </div>
               </div>
 
               {/* Card 2: Investment Properties */}
-              <div className="bg-[#F0FAF5] rounded-[14px] p-4 border border-[#D1EFE0] shadow-2xs flex-1 flex flex-col justify-between">
-                <div className="flex items-start justify-between pb-1.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-[36px] h-[36px] rounded-[8px] bg-[#059669] flex items-center justify-center text-white shrink-0">
-                      <Building2 className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
+              <div className="bg-white rounded-[14px] border border-[#CBEFE0] shadow-[0_2px_10px_rgba(14,40,65,0.04)] overflow-hidden flex flex-col">
+                {/* Tinted Top Header */}
+                <div className="bg-[#E9FBF2] px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src="/images/future-outlook/icon-investment.png"
+                      alt="Investment Properties"
+                      className="w-[46px] h-[46px] object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
                       <h3 className="font-['Poppins',sans-serif] text-[15px] font-bold text-[#0E2841] leading-tight">
                         Investment Properties
                       </h3>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
-                        Total: 3 properties | Current Value: $5.10M | Current Net Equity: $1.63M
+                      <p className="text-[11px] text-[#475569] mt-1 leading-snug">
+                        Total:{" "}
+                        <span className="font-bold text-[#0E2841]">
+                          {propertiesList.filter((p) => p.id !== "empty-prop" && !p.isOwnerOccupied).length || 3} properties
+                        </span>
+                        <span className="mx-1.5 text-[#94A3B8]">|</span>
+                        Current Value:{" "}
+                        <span className="font-bold text-[#0E2841]">
+                          {fmtMillions(futureOutlookData.baseInvVal)}
+                        </span>
+                        <span className="mx-1.5 text-[#94A3B8]">|</span>
+                        Current Net Equity:{" "}
+                        <span className="font-bold text-[#0E2841]">
+                          {fmtMillions(futureOutlookData.baseInvEquity)}
+                        </span>
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="block text-[10px] font-medium text-[#64748B]">
-                      Projected Net Equity – FY{targetYear}
+                  <div className="bg-[#D1F5E5] rounded-[10px] px-3.5 py-2 shrink-0 min-w-[152px]">
+                    <span className="block text-[10.5px] font-medium text-[#334155] leading-tight">
+                      Projected Net Equity – Fy{targetYear}
                     </span>
-                    <span className="block text-[19px] font-extrabold text-[#059669]">
+                    <span className="block text-[18px] font-extrabold text-[#0E2841] leading-tight mt-0.5 tabular-nums">
                       {fmtMillions(futureOutlookData.projectedInvEquity)}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-3 pt-3 border-t border-[#A7F3D0]/60">
-                  {/* Slider: Property growth (CAGR) */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Property growth (CAGR)</span>
-                      <span className="font-bold text-[#059669]">
+                {/* White Slider & Dropdown Body */}
+                <div className="bg-white px-4 py-4 space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* Slider 1: Property growth (CAGR) */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Property growth (CAGR)
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
                         {activeLevers.invGrowthRate.toFixed(1)}%
                       </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="12"
-                      step="0.1"
-                      value={activeLevers.invGrowthRate}
-                      onChange={(e) =>
-                        updateActiveLever("invGrowthRate", parseFloat(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #059669 0%, #059669 ${
-                          (activeLevers.invGrowthRate / 12) * 100
-                        }%, #CBD5E1 ${(activeLevers.invGrowthRate / 12) * 100}%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#059669]"
-                    />
-                  </div>
-
-                  {/* Slider: Extra repayments */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Extra repayments</span>
-                      <span className="font-bold text-[#059669]">
-                        {fmtMoney(activeLevers.invExtraRepayment)} p.m.
+                      <input
+                        type="range"
+                        min="0"
+                        max="12"
+                        step="0.1"
+                        value={activeLevers.invGrowthRate}
+                        onChange={(e) =>
+                          updateActiveLever("invGrowthRate", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#047857",
+                            background: `linear-gradient(to right, #047857 0%, #047857 ${
+                              (activeLevers.invGrowthRate / 12) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.invGrowthRate / 12) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                      <span className="block text-[10.5px] text-[#475569] mt-1.5">
+                        Your Portfolio: {futureOutlookData.clientPortfolioCagr.toFixed(1)}%
                       </span>
                     </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="5000"
-                      step="50"
-                      value={activeLevers.invExtraRepayment}
-                      onChange={(e) =>
-                        updateActiveLever("invExtraRepayment", Number(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #059669 0%, #059669 ${
-                          (activeLevers.invExtraRepayment / 5000) * 100
-                        }%, #CBD5E1 ${
-                          (activeLevers.invExtraRepayment / 5000) * 100
-                        }%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#059669]"
-                    />
+
+                    {/* Slider 2: Net Yield */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Net Yield
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                        {activeLevers.invNetYield.toFixed(1)}%
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="10"
+                        step="0.1"
+                        value={activeLevers.invNetYield}
+                        onChange={(e) =>
+                          updateActiveLever("invNetYield", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#047857",
+                            background: `linear-gradient(to right, #047857 0%, #047857 ${
+                              (activeLevers.invNetYield / 10) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.invNetYield / 10) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                    </div>
+
+                    {/* Slider 3: Extra repayments */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Extra repayments
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                        {fmtMoney(activeLevers.invExtraRepayment)} p.m.
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="5000"
+                        step="50"
+                        value={activeLevers.invExtraRepayment}
+                        onChange={(e) =>
+                          updateActiveLever("invExtraRepayment", Number(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#047857",
+                            background: `linear-gradient(to right, #047857 0%, #047857 ${
+                              (activeLevers.invExtraRepayment / 5000) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.invExtraRepayment / 5000) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                    </div>
                   </div>
 
-                  {/* Dropdown: Additional investment */}
+                  {/* Full-width Dropdown: Additional investment */}
                   <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Additional investment</span>
+                    <label className="block text-[11.5px] font-semibold text-[#0E2841] mb-1.5">
+                      Additional investment
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={activeLevers.invAddlInvestment}
+                        onChange={(e) =>
+                          updateActiveLever("invAddlInvestment", Number(e.target.value))
+                        }
+                        className="bg-transparent w-full h-[38px] pl-3 pr-9 border border-[#CBD5E1] rounded-[8px] text-[12.5px] font-medium text-[#0E2841] appearance-none cursor-pointer focus:outline-none focus:border-[#047857]"
+                      >
+                        <option value={0}>None</option>
+                        <option value={250000}>+$250k at yr 5</option>
+                        <option value={500000}>+$500k at yr 5</option>
+                        <option value={1000000}>+$1.0M at yr 5</option>
+                      </select>
                     </div>
-                    <select
-                      value={activeLevers.invAddlInvestment}
-                      onChange={(e) =>
-                        updateActiveLever("invAddlInvestment", Number(e.target.value))
-                      }
-                      className="w-full h-[32px] px-2.5 bg-white border border-[#CBD5E1] rounded-[6px] text-[12px] font-semibold text-[#0E2841] focus:outline-none focus:border-[#059669]"
-                    >
-                      <option value={0}>None</option>
-                      <option value={250000}>+$250k at yr 5</option>
-                      <option value={500000}>+$500k at yr 5</option>
-                      <option value={1000000}>+$1.0M at yr 5</option>
-                    </select>
                   </div>
                 </div>
               </div>
 
               {/* Card 3: Superannuation */}
-              <div className="bg-[#F7F3FF] rounded-[14px] p-4 border border-[#EAE2FA] shadow-2xs flex-1 flex flex-col justify-between">
-                <div className="flex items-start justify-between pb-1.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-[36px] h-[36px] rounded-[8px] bg-[#7C3AED] flex items-center justify-center text-white shrink-0">
-                      <PiggyBank className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
+              <div className="bg-white rounded-[14px] border border-[#E5D8FA] shadow-[0_2px_10px_rgba(14,40,65,0.04)] overflow-hidden flex flex-col">
+                {/* Tinted Top Header */}
+                <div className="bg-[#F5EEFD] px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src="/images/future-outlook/icon-super.png"
+                      alt="Superannuation"
+                      className="w-[46px] h-[46px] object-contain shrink-0"
+                    />
+                    <div className="min-w-0">
                       <h3 className="font-['Poppins',sans-serif] text-[15px] font-bold text-[#0E2841] leading-tight">
                         Superannuation
                       </h3>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
-                        Current Balance: {fmtMoney(futureOutlookData.baseSuper)} | Contributions: $1,250 p.m.
+                      <p className="text-[11px] text-[#475569] mt-1 leading-snug">
+                        Current Balance:{" "}
+                        <span className="font-bold text-[#0E2841]">
+                          {fmtMoney(futureOutlookData.baseSuper)}
+                        </span>
+                        <span className="mx-1.5 text-[#94A3B8]">|</span>
+                        Contributions:{" "}
+                        <span className="font-bold text-[#0E2841]">$1,250 p.m.</span>
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="block text-[10px] font-medium text-[#64748B]">
-                      Projected Balance – FY{targetYear}
+                  <div className="bg-[#E8DDFB] rounded-[10px] px-3.5 py-2 shrink-0 min-w-[144px]">
+                    <span className="block text-[10.5px] font-medium text-[#334155] leading-tight">
+                      Projected Balance – Fy{targetYear}
                     </span>
-                    <span className="block text-[19px] font-extrabold text-[#7C3AED]">
+                    <span className="block text-[18px] font-extrabold text-[#0E2841] leading-tight mt-0.5 tabular-nums">
                       {fmtMillions(futureOutlookData.projectedSuperBal)}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-[#DDD6FE]/60">
-                  {/* Slider: Return p.a. */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Return p.a.</span>
-                      <span className="font-bold text-[#7C3AED]">
+                {/* White Slider Body */}
+                <div className="bg-white px-4 py-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {/* Slider 1: Return p.a. */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Return p.a.
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
                         {activeLevers.superReturnRate.toFixed(1)}%
                       </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="12"
-                      step="0.1"
-                      value={activeLevers.superReturnRate}
-                      onChange={(e) =>
-                        updateActiveLever("superReturnRate", parseFloat(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${
-                          (activeLevers.superReturnRate / 12) * 100
-                        }%, #CBD5E1 ${(activeLevers.superReturnRate / 12) * 100}%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#7C3AED]"
-                    />
-                  </div>
-
-                  {/* Slider: Extra contribution */}
-                  <div>
-                    <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#0E2841] mb-1">
-                      <span>Extra contribution</span>
-                      <span className="font-bold text-[#7C3AED]">
-                        {fmtMoney(activeLevers.superExtraContrib)} p.m.
+                      <input
+                        type="range"
+                        min="0"
+                        max="12"
+                        step="0.1"
+                        value={activeLevers.superReturnRate}
+                        onChange={(e) =>
+                          updateActiveLever("superReturnRate", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#7C3AED",
+                            background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${
+                              (activeLevers.superReturnRate / 12) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.superReturnRate / 12) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                      <span className="block text-[10.5px] text-[#475569] mt-1.5">
+                        Your Portfolio: 6.0%
                       </span>
                     </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="5000"
-                      step="50"
-                      value={activeLevers.superExtraContrib}
-                      onChange={(e) =>
-                        updateActiveLever("superExtraContrib", Number(e.target.value))
-                      }
-                      style={{
-                        background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${
-                          (activeLevers.superExtraContrib / 5000) * 100
-                        }%, #CBD5E1 ${
-                          (activeLevers.superExtraContrib / 5000) * 100
-                        }%, #CBD5E1 100%)`,
-                      }}
-                      className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#7C3AED]"
-                    />
+
+                    {/* Slider 2: Extra contribution */}
+                    <div>
+                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                        Extra contribution
+                      </span>
+                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                        {fmtMoney(activeLevers.superExtraContrib)} p.m.
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="5000"
+                        step="50"
+                        value={activeLevers.superExtraContrib}
+                        onChange={(e) =>
+                          updateActiveLever("superExtraContrib", Number(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#7C3AED",
+                            background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${
+                              (activeLevers.superExtraContrib / 5000) * 100
+                            }%, #E2E8F0 ${
+                              (activeLevers.superExtraContrib / 5000) * 100
+                            }%, #E2E8F0 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -6669,13 +6773,6 @@ interface ReviewPropertyCard {
                         );
                       })}
                     </select>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none ${
-                        propertyFilter !== "All"
-                          ? "text-white"
-                          : "text-[#64748B]"
-                      }`}
-                    />
                   </div>
                 </div>
 
@@ -6709,11 +6806,6 @@ interface ReviewPropertyCard {
                       );
                     })}
                   </select>
-                  <ChevronDown
-                    className={`w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none ${
-                      yearFilter !== "All" ? "text-white" : "text-[#64748B]"
-                    }`}
-                  />
                 </div>
 
                 {/* Quick clear button if filtered */}
@@ -7210,7 +7302,6 @@ interface ReviewPropertyCard {
                               </option>
                             ))}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </div>
                   </div>
@@ -7291,7 +7382,6 @@ interface ReviewPropertyCard {
                           <option value="Medium">Medium</option>
                           <option value="Low">Low</option>
                         </select>
-                        <ChevronDown className="w-4 h-4 text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </div>
                   </div>

@@ -979,6 +979,7 @@ export default function HouseholdSingleViewPage() {
             />
           ) : selectedReviewStatusRow ? (
             <ReviewWorkspaceReport
+              key={`${selectedReviewStatusRow.id}-${isReportReadOnly ? "report" : "review"}`}
               householdId={householdId}
               reviewId={selectedReviewStatusRow.id}
               dbHousehold={dbHousehold}
@@ -987,6 +988,7 @@ export default function HouseholdSingleViewPage() {
               reviewYear={selectedReviewStatusRow.fy}
               reviewStatus={selectedReviewStatusRow.reviewStatus}
               readOnly={isReportReadOnly}
+              initialTab="executive-summary"
               onBack={() => {
                 setSelectedReviewStatusRow(null);
                 setIsReportReadOnly(false);
@@ -2074,31 +2076,34 @@ export default function HouseholdSingleViewPage() {
                               </span>
                             </td>
                             <td className="py-4 px-3 text-[14px]">
-                              {rep.reportStatus === "Available" ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIsReportReadOnly(true);
-                                    setSelectedReviewStatusRow({
-                                      id: rep.id,
-                                      fy: rep.fy,
-                                      finDataInput: "Completed",
-                                      reviewStatus: "Completed",
-                                      reviewDate: rep.shareDate,
-                                    });
-                                  }}
-                                  className="text-[#1A56DB] underline cursor-pointer font-medium hover:text-[#163859] transition-colors"
-                                >
-                                  {rep.share || "Launch"}
-                                </button>
-                              ) : (
-                                <span
-                                  className="text-[#8C9BA8] font-medium cursor-not-allowed select-none"
-                                  title="Report is not available until Review Workspace status is marked Complete"
-                                >
-                                  {rep.share || "Launch"}
-                                </span>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const matchingReview = reviews.find(
+                                    (rev) => rev.id === rep.id || rev.fy === rep.fy
+                                  );
+                                  setIsReportReadOnly(true);
+                                  setSelectedReviewStatusRow({
+                                    id: rep.id,
+                                    fy: rep.fy,
+                                    finDataInput:
+                                      matchingReview?.finDataInput ||
+                                      (rep.reportStatus === "Available"
+                                        ? "Completed"
+                                        : "In Progress"),
+                                    reviewStatus:
+                                      matchingReview?.reviewStatus ||
+                                      (rep.reportStatus === "Available"
+                                        ? "Completed"
+                                        : "In Progress"),
+                                    reviewDate:
+                                      matchingReview?.reviewDate || rep.shareDate,
+                                  });
+                                }}
+                                className="text-[#1A56DB] underline cursor-pointer font-medium hover:text-[#163859] transition-colors"
+                              >
+                                {rep.share || "Launch"}
+                              </button>
                             </td>
                             <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                               {rep.shareDate}

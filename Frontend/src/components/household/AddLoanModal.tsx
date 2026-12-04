@@ -472,7 +472,6 @@ export default function AddLoanModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
 
@@ -535,7 +534,6 @@ export default function AddLoanModal({
                   <option value="Investment">Investment</option>
                   <option value="Commercial">Commercial</option>
                 </select>
-                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
           </div>
@@ -556,7 +554,6 @@ export default function AddLoanModal({
                   <option value="Principal & Interest">Principal & Interest</option>
                   <option value="Interest only">Interest only</option>
                 </select>
-                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
 
@@ -575,7 +572,6 @@ export default function AddLoanModal({
                   <option value="Fixed">Fixed</option>
                   <option value="Split">Split</option>
                 </select>
-                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
           </div>
@@ -676,7 +672,6 @@ export default function AddLoanModal({
                       className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
                     />
                   )}
-                  <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
                 </div>
               </div>
 
@@ -709,7 +704,6 @@ export default function AddLoanModal({
                           className="w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
                         />
                       )}
-                      <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
                     </div>
                   </div>
                   <button

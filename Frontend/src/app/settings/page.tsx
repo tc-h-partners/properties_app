@@ -2520,7 +2520,6 @@ export default function SettingsPage() {
                     <option value="Capital Growth">Capital Growth</option>
                     <option value="Interest Rates">Interest Rates</option>
                   </select>
-                  <ChevronDown className="w-5 h-5 text-[#9EA5AD] absolute right-[14px] top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
@@ -2542,7 +2541,12 @@ export default function SettingsPage() {
                       ? bmSelectedMetrics.join(", ")
                       : "Gross yield"}
                   </span>
-                  <ChevronDown className="w-5 h-5 text-[#9EA5AD] absolute right-[14px] top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <img
+                    src="/images/ui/dropdown-chevron.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="w-[16px] h-[16px] object-contain absolute right-[12px] top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
                 </button>
 
                 {bmMultiDropdownOpen && (
@@ -2910,13 +2914,6 @@ export default function SettingsPage() {
                       Debt Serviceability
                     </option>
                   </select>
-                  <img
-                    src="/images/settings/modal-chevron-down.svg"
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="w-[24px] h-[24px] absolute right-[12px] top-1/2 -translate-y-1/2 pointer-events-none"
-                  />
                 </div>
               </div>
 

@@ -274,7 +274,6 @@ export default function AddEntityModal({
                     <option value="Company">Company / Corporate</option>
                     <option value="SMSF">Self-Managed Super (SMSF)</option>
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 </div>
               </div>
 

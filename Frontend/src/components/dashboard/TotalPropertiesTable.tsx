@@ -367,13 +367,12 @@ export default function TotalPropertiesTable({
                       <select
                         value={row.financialYear || "FY 2026"}
                         onChange={(e) => handleYearChange(row.id, e.target.value)}
-                        className="w-full appearance-none bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-[8px] h-[38px] px-3 pr-7 text-[13px] text-[#4B5563] font-medium focus:outline-none focus:border-[#0E2841] cursor-pointer"
+                        className="w-full appearance-none bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-[8px] h-[38px] px-3 pr-8 text-[13px] text-[#4B5563] font-medium focus:outline-none focus:border-[#0E2841] cursor-pointer"
                       >
                         <option value="FY 2026">FY 2026</option>
                         <option value="FY 2025">FY 2025</option>
                         <option value="FY 2024">FY 2024</option>
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
                   </td>
 

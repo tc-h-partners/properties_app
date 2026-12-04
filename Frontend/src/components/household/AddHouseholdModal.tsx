@@ -176,7 +176,6 @@ export default function AddHouseholdModal({
                     );
                   })}
                 </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
               </div>
             </div>
 
