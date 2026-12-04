@@ -323,16 +323,14 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = EXPENSE_CATEGORIES_C
 // Small dark solid dropdown arrow matching Figma's `arrow-down` in table headers
 function TableSortArrow() {
   return (
-    <svg
-      width="7"
-      height="5"
-      viewBox="0 0 8 5"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0"
-    >
-      <path d="M0.8 0.75L4 4.25L7.2 0.75H0.8Z" fill="#1A1C1E" />
-    </svg>
+    <img
+      src="/images/household/Vector.png"
+      alt=""
+      aria-hidden="true"
+      width={7}
+      height={4}
+      className="w-[7px] h-[4px] shrink-0 object-contain"
+    />
   );
 }
 
@@ -1479,31 +1477,31 @@ export default function FinancialDataInput({
             <table className="w-full text-left border-collapse min-w-[780px]">
               <thead>
                 <tr>
-                  <th className="py-3.5 px-2 font-medium text-[13.5px] text-[#ACB5BB] w-[22%]">
+                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[22%]">
                     <div className="flex items-center gap-2 cursor-pointer">
                       <span>Client</span>
                       <TableSortArrow />
                     </div>
                   </th>
-                  <th className="py-3.5 px-2 font-medium text-[13.5px] text-[#ACB5BB] w-[22%]">
+                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[22%]">
                     <div className="flex items-center gap-2 cursor-pointer">
                       <span>Entity</span>
                       <TableSortArrow />
                     </div>
                   </th>
-                  <th className="py-3.5 px-2 font-medium text-[13.5px] text-[#ACB5BB] w-[21%]">
+                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[21%]">
                     <div className="flex items-center gap-2 cursor-pointer">
                       <span>Salary ($)</span>
                       <TableSortArrow />
                     </div>
                   </th>
-                  <th className="py-3.5 px-2 font-medium text-[13.5px] text-[#ACB5BB] w-[21%]">
+                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[21%]">
                     <div className="flex items-center gap-2 cursor-pointer">
                       <span>Marginal Tax Rate</span>
                       <TableSortArrow />
                     </div>
                   </th>
-                  <th className="py-3.5 px-2 font-medium text-[13.5px] text-[#ACB5BB] w-[14%]">
+                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[14%]">
                     <div className="flex items-center gap-2 cursor-pointer">
                       <span>Super Balance</span>
                       <TableSortArrow />
@@ -2193,37 +2191,37 @@ export default function FinancialDataInput({
                 <table className="w-full text-left border-collapse min-w-[850px]">
                   <thead>
                     <tr>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>property name</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Type</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Purpose</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Rent</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Review Valuation</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Status</span>
                           <TableSortArrow />
@@ -2414,55 +2412,55 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse min-w-[820px]">
                     <thead>
                       <tr>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Lender</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>TC&amp;H Loan</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Purpose</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Repayment</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Rate Type</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>IO Expiry</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Fixed Expiry</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Maturity</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Security 1</span>
                             <TableSortArrow />
@@ -2531,25 +2529,25 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse min-w-[680px]">
                     <thead>
                       <tr>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[30%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[30%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Description</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[26%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[26%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>EOFY</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[28%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[28%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>REVIEW DATE</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[16%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[16%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>CURRENT MARKET RATE</span>
                             <TableSortArrow />
@@ -2736,49 +2734,49 @@ export default function FinancialDataInput({
                 <table className="w-full text-left border-collapse min-w-[950px]">
                   <thead>
                     <tr>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Lender</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Loan Reference</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Purpose</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Interest Rate</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Repayment</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Offset</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Review Balance</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-medium text-[13px] text-[#ACB5BB]">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                         <div className="flex items-center gap-1.5">
                           <span>Status</span>
                           <TableSortArrow />
@@ -2866,10 +2864,10 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="h-[52px]">
-                        <th className="py-[12px] px-[10px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px]">
+                        <th className="py-[12px] px-[10px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                           Property
                         </th>
-                        <th className="py-[12px] px-[10px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] w-[155px]">
+                        <th className="py-[12px] px-[10px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[155px]">
                           Status
                         </th>
                       </tr>
@@ -3241,19 +3239,19 @@ export default function FinancialDataInput({
                       <table className="w-full text-left border-collapse min-w-[780px]">
                         <thead>
                           <tr className="h-[52px]">
-                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                               Category
                             </th>
-                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                               Metric
                             </th>
-                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                               Purchase Date
                             </th>
-                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                               {shortFy}
                             </th>
-                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                               Assessment Dates
                             </th>
                           </tr>

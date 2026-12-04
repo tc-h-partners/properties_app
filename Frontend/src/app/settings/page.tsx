@@ -242,7 +242,7 @@ function ColumnHeader({
   return (
     <div className="flex items-center gap-[9px] min-h-[60px] py-[12px]">
       <span
-        className={`font-['Poppins',sans-serif] font-medium text-[#acb5bb] text-[14px] leading-[1.4] tracking-[-0.28px] ${
+        className={`font-['Poppins',sans-serif] font-medium text-[#acb5bb] text-[14px] leading-[140%] tracking-[-0.02em] text-center ${
           multiline ? "whitespace-pre-line" : "whitespace-nowrap"
         }`}
       >
@@ -250,9 +250,12 @@ function ColumnHeader({
       </span>
       {showArrow && (
         <img
-          src="/images/settings/8e936.svg"
+          src="/images/household/Vector.png"
           alt=""
-          className="shrink-0"
+          aria-hidden="true"
+          width={7}
+          height={4}
+          className="w-[7px] h-[4px] shrink-0 object-contain"
         />
       )}
     </div>
@@ -1558,19 +1561,19 @@ export default function SettingsPage() {
                   <table className="w-full text-left border-collapse min-w-[700px]">
                     <thead>
                       <tr className="bg-[#FAFBFD] border-b border-[#EBEBEB]">
-                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-semibold text-[13px] text-[#5A6876] w-[70px]">
+                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[70px]">
                           #
                         </th>
-                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-semibold text-[13px] text-[#5A6876]">
+                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                           Adviser Name
                         </th>
-                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-semibold text-[13px] text-[#5A6876]">
+                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                           Designation / Role
                         </th>
-                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-semibold text-[13px] text-[#5A6876]">
+                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                           Default Status
                         </th>
-                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-semibold text-[13px] text-[#5A6876] text-right">
+                        <th className="py-3.5 px-5 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                           Actions
                         </th>
                       </tr>

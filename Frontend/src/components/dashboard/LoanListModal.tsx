@@ -504,14 +504,14 @@ export default function LoanListModal({
             <div className="overflow-x-auto rounded-[12px] border border-[#EDEDF0]">
               <table className="w-full text-left border-collapse min-w-[980px]">
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b border-[#EDEDF0] text-[12px] font-semibold text-[#64748B] uppercase tracking-wider">
-                    <th className="py-3 px-4">Client Household</th>
-                    <th className="py-3 px-4">Lender &amp; Reference</th>
-                    <th className="py-3 px-4">Structure</th>
-                    <th className="py-3 px-4 text-right">Balance / Limit</th>
-                    <th className="py-3 px-4 text-right">Rate &amp; Repayments</th>
-                    <th className="py-3 px-4">Key Dates</th>
-                    <th className="py-3 px-4 text-right">Action</th>
+                  <tr className="bg-[#F8FAFC] border-b border-[#EDEDF0] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                    <th className="py-3 px-4 font-normal text-center">Client Household</th>
+                    <th className="py-3 px-4 font-normal text-center">Lender &amp; Reference</th>
+                    <th className="py-3 px-4 font-normal text-center">Structure</th>
+                    <th className="py-3 px-4 font-normal text-center">Balance / Limit</th>
+                    <th className="py-3 px-4 font-normal text-center">Rate &amp; Repayments</th>
+                    <th className="py-3 px-4 font-normal text-center">Key Dates</th>
+                    <th className="py-3 px-4 font-normal text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9] text-[13.5px]">

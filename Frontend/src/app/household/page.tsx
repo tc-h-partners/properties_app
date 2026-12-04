@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Search, ChevronDown, ExternalLink } from "lucide-react";
+import { Plus, Search, ExternalLink } from "lucide-react";
 import { DeleteIcon } from "@/components/ui/ActionIcons";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
@@ -363,14 +363,19 @@ export default function HouseholdPage() {
               <thead>
                 <tr className="border-b border-[#F1F5F9]">
                   {/* Household Name */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] tracking-tight">
+                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                     <div
                       onClick={() => handleSort("name")}
                       className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
                     >
                       <span>HOUSEHOLD</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
+                      <img
+                        src="/images/household/Vector.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={7}
+                        height={4}
+                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
                           sortField === "name" && sortDirection === "desc"
                             ? "rotate-180"
                             : ""
@@ -380,17 +385,22 @@ export default function HouseholdPage() {
                   </th>
 
                   {/* Latest Review Year */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] tracking-tight">
+                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                     <div
                       onClick={() => handleSort("reviewYear")}
-                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors leading-tight"
+                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
                     >
-                      <div className="flex flex-col">
+                      <div className="flex flex-col text-center">
                         <span>Latest</span>
                         <span>Review Year</span>
                       </div>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
+                      <img
+                        src="/images/household/Vector.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={7}
+                        height={4}
+                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
                           sortField === "reviewYear" && sortDirection === "desc"
                             ? "rotate-180"
                             : ""
@@ -400,14 +410,19 @@ export default function HouseholdPage() {
                   </th>
 
                   {/* Review Status */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] tracking-tight">
+                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                     <div
                       onClick={() => handleSort("reviewStatus")}
                       className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
                     >
                       <span>Review status</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
+                      <img
+                        src="/images/household/Vector.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={7}
+                        height={4}
+                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
                           sortField === "reviewStatus" &&
                           sortDirection === "desc"
                             ? "rotate-180"
@@ -418,14 +433,19 @@ export default function HouseholdPage() {
                   </th>
 
                   {/* Executive Report */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] tracking-tight">
+                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                     <div
                       onClick={() => handleSort("executiveReport")}
                       className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
                     >
                       <span>Executive Report</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
+                      <img
+                        src="/images/household/Vector.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={7}
+                        height={4}
+                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
                           sortField === "executiveReport" &&
                           sortDirection === "desc"
                             ? "rotate-180"
@@ -436,14 +456,19 @@ export default function HouseholdPage() {
                   </th>
 
                   {/* Workflow Status */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] tracking-tight">
+                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                     <div
                       onClick={() => handleSort("workflowStatus")}
                       className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
                     >
                       <span>Workflow Status</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
+                      <img
+                        src="/images/household/Vector.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={7}
+                        height={4}
+                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
                           sortField === "workflowStatus" &&
                           sortDirection === "desc"
                             ? "rotate-180"
@@ -454,10 +479,17 @@ export default function HouseholdPage() {
                   </th>
 
                   {/* Actions */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] tracking-tight text-right">
+                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                     <div className="flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
                       <span>Actions</span>
-                      <ChevronDown className="w-3.5 h-3.5" />
+                      <img
+                        src="/images/household/Vector.png"
+                        alt=""
+                        aria-hidden="true"
+                        width={7}
+                        height={4}
+                        className="w-[7px] h-[4px] shrink-0 object-contain"
+                      />
                     </div>
                   </th>
                 </tr>

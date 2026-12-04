@@ -309,34 +309,34 @@ export default function TotalPropertiesTable({
         <table className="w-full text-left border-collapse min-w-[760px]">
           <thead>
             <tr className="border-b border-[#F1F5F9]">
-              <th className="pb-3.5 pr-4 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] whitespace-nowrap">
+              <th className="pb-3.5 pr-4 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                 <div className="flex items-center gap-1 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
                   <span>Property Address</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8C9BA8]" />
+                  <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                 </div>
               </th>
-              <th className="pb-3.5 px-4 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] whitespace-nowrap">
+              <th className="pb-3.5 px-4 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                 <div className="flex items-center gap-1 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
                   <span>Household</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8C9BA8]" />
+                  <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                 </div>
               </th>
-              <th className="pb-3.5 px-4 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] whitespace-nowrap">
+              <th className="pb-3.5 px-4 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                 <div className="flex items-center gap-1 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
                   <span>FY Drop Down</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8C9BA8]" />
+                  <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                 </div>
               </th>
-              <th className="pb-3.5 px-4 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] whitespace-nowrap">
+              <th className="pb-3.5 px-4 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                 <div className="flex items-center gap-1 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
                   <span>Valuation</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8C9BA8]" />
+                  <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                 </div>
               </th>
-              <th className="pb-3.5 pl-4 font-['Poppins',sans-serif] font-normal text-[13px] text-[#8C9BA8] whitespace-nowrap">
+              <th className="pb-3.5 pl-4 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
                 <div className="flex items-center gap-1 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
                   <span>Market Rent</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8C9BA8]" />
+                  <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                 </div>
               </th>
             </tr>

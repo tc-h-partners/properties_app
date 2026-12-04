@@ -3981,84 +3981,90 @@ interface ReviewPropertyCard {
             <div className="bg-white rounded-[12px] px-[20px] py-[14px] overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[900px]">
                 <thead>
-                  <tr className="text-[14px] font-medium text-[#acb5bb] tracking-[-0.28px]">
-                    <th className="py-3.5 px-2.5">
+                  <tr className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                    <th className="py-3.5 px-2.5 font-normal text-center">
                       <div className="flex items-center gap-2">
                         <span>Property</span>
                         <img
-                          src="/images/settings/8e936.svg"
+                          src="/images/household/Vector.png"
                           alt=""
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
+                          aria-hidden="true"
+                          width={7}
+                          height={4}
+                          className="w-[7px] h-[4px] shrink-0 object-contain"
                         />
                       </div>
                     </th>
-                    <th className="py-3.5 px-2.5">
+                    <th className="py-3.5 px-2.5 font-normal text-center">
                       <div className="flex items-center gap-2">
                         <span>Equity</span>
                         <img
-                          src="/images/settings/8e936.svg"
+                          src="/images/household/Vector.png"
                           alt=""
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
+                          aria-hidden="true"
+                          width={7}
+                          height={4}
+                          className="w-[7px] h-[4px] shrink-0 object-contain"
                         />
                       </div>
                     </th>
-                    <th className="py-3.5 px-2.5">
+                    <th className="py-3.5 px-2.5 font-normal text-center">
                       <div className="flex items-center gap-2">
-                        <span className="leading-[1.35]">
+                        <span className="leading-[140%] text-center">
                           Total Property
                           <br />
                           Return
                         </span>
                         <img
-                          src="/images/settings/8e936.svg"
+                          src="/images/household/Vector.png"
                           alt=""
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
+                          aria-hidden="true"
+                          width={7}
+                          height={4}
+                          className="w-[7px] h-[4px] shrink-0 object-contain"
                         />
                       </div>
                     </th>
-                    <th className="py-3.5 px-2.5">
+                    <th className="py-3.5 px-2.5 font-normal text-center">
                       <div className="flex items-center gap-2">
-                        <span className="leading-[1.35]">
+                        <span className="leading-[140%] text-center">
                           Total Return
                           <br />
                           on Equity
                         </span>
                         <img
-                          src="/images/settings/8e936.svg"
+                          src="/images/household/Vector.png"
                           alt=""
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
+                          aria-hidden="true"
+                          width={7}
+                          height={4}
+                          className="w-[7px] h-[4px] shrink-0 object-contain"
                         />
                       </div>
                     </th>
-                    <th className="py-3.5 px-2.5">
+                    <th className="py-3.5 px-2.5 font-normal text-center">
                       <div className="flex items-center gap-2">
                         <span>Vs. Similar</span>
                         <img
-                          src="/images/settings/8e936.svg"
+                          src="/images/household/Vector.png"
                           alt=""
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
+                          aria-hidden="true"
+                          width={7}
+                          height={4}
+                          className="w-[7px] h-[4px] shrink-0 object-contain"
                         />
                       </div>
                     </th>
-                    <th className="py-3.5 px-2.5">
+                    <th className="py-3.5 px-2.5 font-normal text-center">
                       <div className="flex items-center gap-2">
                         <span>Strategic Role</span>
                         <img
-                          src="/images/settings/8e936.svg"
+                          src="/images/household/Vector.png"
                           alt=""
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
+                          aria-hidden="true"
+                          width={7}
+                          height={4}
+                          className="w-[7px] h-[4px] shrink-0 object-contain"
                         />
                       </div>
                     </th>
@@ -6851,27 +6857,27 @@ interface ReviewPropertyCard {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[1100px]">
                 <thead>
-                  <tr className="border-b border-[#F0F1F3] text-[12px] font-semibold text-[#8C9BA8] uppercase tracking-wider">
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        FY <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                  <tr className="border-b border-[#F0F1F3] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        FY <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Screen <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Screen <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 relative">
+                    <th className="py-3.5 px-3 font-normal text-center relative">
                       <div className="relative inline-block">
                         <button
                           type="button"
                           onClick={() => setIsPropertyHeaderMenuOpen((prev) => !prev)}
-                          className="inline-flex items-center gap-1 select-none text-[#0e2841] font-bold hover:text-[#163859] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 select-none font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-[#0e2841] hover:text-[#163859] transition-colors cursor-pointer"
                           title="Click to filter by property"
                         >
                           <span>Property</span>
-                          <ChevronDown className="w-3 h-3 text-[#0e2841]" />
+                          <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                         </button>
                         {isPropertyHeaderMenuOpen && (
                           <>
@@ -6958,47 +6964,47 @@ interface ReviewPropertyCard {
                         )}
                       </div>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Maintenance insight <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Maintenance insight <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Metric <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Metric <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Heading <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Heading <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Insight <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Insight <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Recommendation <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Recommendation <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none text-[#8C9BA8] font-semibold uppercase tracking-wider text-[12px]">
-                        PRIORITY <span className="text-[#1A1C1E] text-[8px] leading-none">▼</span>
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        PRIORITY <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Owner <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Owner <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 select-none">
-                        Action <ChevronDown className="w-3 h-3 text-[#A0AEC0]" />
+                    <th className="py-3.5 px-3 font-normal text-center">
+                      <span className="inline-flex items-center gap-1.5 select-none">
+                        Action <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3">Notes</th>
+                    <th className="py-3.5 px-3 font-normal text-center">Notes</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F6F7F9] text-[13px] text-[#1A1C1E]">

@@ -1071,14 +1071,19 @@ export default function HouseholdSingleViewPage() {
                     <table className="w-full text-left border-collapse min-w-[700px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleEntitySort("name")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Client /Entity Name</span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform ${entitySort?.field === "name" &&
+                              <img
+                                src="/images/household/Vector.png"
+                                alt=""
+                                aria-hidden="true"
+                                width={7}
+                                height={4}
+                                className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${entitySort?.field === "name" &&
                                   entitySort.dir === "desc"
                                   ? "rotate-180"
                                   : ""
@@ -1086,14 +1091,19 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleEntitySort("age")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Age</span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform ${entitySort?.field === "age" &&
+                              <img
+                                src="/images/household/Vector.png"
+                                alt=""
+                                aria-hidden="true"
+                                width={7}
+                                height={4}
+                                className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${entitySort?.field === "age" &&
                                   entitySort.dir === "desc"
                                   ? "rotate-180"
                                   : ""
@@ -1101,14 +1111,19 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleEntitySort("mobile")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Mobile</span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform ${entitySort?.field === "mobile" &&
+                              <img
+                                src="/images/household/Vector.png"
+                                alt=""
+                                aria-hidden="true"
+                                width={7}
+                                height={4}
+                                className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${entitySort?.field === "mobile" &&
                                   entitySort.dir === "desc"
                                   ? "rotate-180"
                                   : ""
@@ -1116,14 +1131,19 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleEntitySort("email")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Email</span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform ${entitySort?.field === "email" &&
+                              <img
+                                src="/images/household/Vector.png"
+                                alt=""
+                                aria-hidden="true"
+                                width={7}
+                                height={4}
+                                className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${entitySort?.field === "email" &&
                                   entitySort.dir === "desc"
                                   ? "rotate-180"
                                   : ""
@@ -1131,14 +1151,19 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleEntitySort("entityType")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Entity Type</span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform ${entitySort?.field === "entityType" &&
+                              <img
+                                src="/images/household/Vector.png"
+                                alt=""
+                                aria-hidden="true"
+                                width={7}
+                                height={4}
+                                className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${entitySort?.field === "entityType" &&
                                   entitySort.dir === "desc"
                                   ? "rotate-180"
                                   : ""
@@ -1146,10 +1171,17 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8] text-right">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div className="flex items-center justify-end gap-1.5 cursor-pointer">
                               <span>Actions</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img
+                                src="/images/household/Vector.png"
+                                alt=""
+                                aria-hidden="true"
+                                width={7}
+                                height={4}
+                                className="w-[7px] h-[4px] shrink-0 object-contain"
+                              />
                             </div>
                           </th>
                         </tr>
@@ -1256,34 +1288,34 @@ export default function HouseholdSingleViewPage() {
                       <table className="w-full text-left border-collapse min-w-[1100px]">
                         <thead>
                           <tr className="border-b border-[#F0F1F3]">
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("address")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Address</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("type")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Type</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("purpose")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Purpose</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() =>
                                   togglePropertySort("purchaseDate")
@@ -1291,10 +1323,10 @@ export default function HouseholdSingleViewPage() {
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Purchase Date</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() =>
                                   togglePropertySort("purchasePrice")
@@ -1302,10 +1334,10 @@ export default function HouseholdSingleViewPage() {
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Purchase price</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() =>
                                   togglePropertySort("purchaseCost")
@@ -1313,88 +1345,88 @@ export default function HouseholdSingleViewPage() {
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Purchase Cost</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("size")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Size</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("livingArea")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Living Area</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("beds")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Beds</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("baths")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Baths</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("cars")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Cars</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("owner1")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Owner 1</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("owner1Pct")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>%</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("owner2")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Owner 2</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("owner2Pct")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>%</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
                             <th className="py-3 px-3 text-right"></th>
@@ -1515,130 +1547,130 @@ export default function HouseholdSingleViewPage() {
                       <table className="w-full text-left border-collapse min-w-[1100px]">
                         <thead>
                           <tr className="border-b border-[#F0F1F3]">
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("lender")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Lendor</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("loanReferences")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Loan References</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("tchLoan")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>TC&amp;H Loan</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("loanAmount")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Loan Amount</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("purpose")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Purpose</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("repayment")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Repayment</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("rateType")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Rate Type</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("settlementDate")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Settlement Date</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("ioExpiry")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Io Expiry</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("fixedExpiry")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Fixed Expiry</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("maturity")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Maturity</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("security1")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Security 1</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("security2")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Security 2</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("security3")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Security 3</span>
-                                <ChevronDown className="w-3.5 h-3.5" />
+                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
                             <th className="py-3 px-3 text-right"></th>
@@ -1865,40 +1897,40 @@ export default function HouseholdSingleViewPage() {
                     <table className="w-full text-left border-collapse min-w-[650px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReviewSort("fy")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>FY</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReviewSort("finDataInput")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Fin Data Input</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReviewSort("reviewStatus")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Review Status</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReviewSort("reviewDate")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Review Date</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
                         </tr>
@@ -1972,43 +2004,43 @@ export default function HouseholdSingleViewPage() {
                     <table className="w-full text-left border-collapse min-w-[700px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReportSort("fy")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>FY</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReportSort("reportStatus")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Report status</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReportSort("share")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Share</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleReportSort("shareDate")}
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Share Date</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13.5px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() =>
                                 toggleReportSort("complianceAcknowledged")
@@ -2016,7 +2048,7 @@ export default function HouseholdSingleViewPage() {
                               className="flex items-center gap-1.5 cursor-pointer"
                             >
                               <span>Compliance Acknowledged</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
                         </tr>
@@ -2095,34 +2127,34 @@ export default function HouseholdSingleViewPage() {
                     <table className="w-full text-left border-collapse min-w-[1200px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("fy")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>FY</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("screen")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Screen</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("property")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Property</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() =>
                                 toggleInsightSort("maintenanceInsight")
@@ -2130,37 +2162,37 @@ export default function HouseholdSingleViewPage() {
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Maintenance insight</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("metric")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Metric</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("heading")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Heading</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("insight")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Insight</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() =>
                                 toggleInsightSort("recommendation")
@@ -2168,43 +2200,43 @@ export default function HouseholdSingleViewPage() {
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>RECOMMENDATION</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("priority")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>PRIORITY</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("owner")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Owner</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("action")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Action</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-medium text-[13px] text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                             <div
                               onClick={() => toggleInsightSort("notes")}
                               className="flex items-center gap-1 cursor-pointer"
                             >
                               <span>Notes</span>
-                              <ChevronDown className="w-3.5 h-3.5" />
+                              <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
                         </tr>
