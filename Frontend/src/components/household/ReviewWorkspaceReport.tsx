@@ -2264,16 +2264,16 @@ interface ReviewPropertyCard {
                 {sub}
               </p>
             </div>
-            <div className="bg-white border-[#ebebeb] border-[0.821px] border-solid flex gap-[4px] items-center pl-[10px] pr-[7px] py-[6.5px] rounded-[6.5px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] shrink-0 cursor-pointer">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[11.5px]">
+            <div className="bg-white border-[#07315b] border border-solid flex gap-[4px] items-center pl-[12px] pr-[8px] py-[6px] rounded-[8px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] shrink-0 cursor-pointer">
+              <span className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[11.5px]">
                 5 Years
               </span>
               <img
                 src="/images/settings/c739e.svg"
                 alt=""
-                width={16}
-                height={16}
-                className="w-[16px] h-[16px] shrink-0"
+                width={15}
+                height={15}
+                className="w-[15px] h-[15px] shrink-0"
               />
             </div>
           </div>
@@ -3414,10 +3414,10 @@ interface ReviewPropertyCard {
 
         return (
         <div className="space-y-6 pt-1">
-          {/* Card 1: Portfolio Performance & Strategic Roles (1388:7304) */}
-          <div className="bg-white rounded-[12px] p-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-[18px] font-bold text-[#0e2841] tracking-[-0.36px]">
+          {/* Section 1: Portfolio Performance & Strategic Roles */}
+          <div className="space-y-3.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[17px] font-bold text-[#0e2841] tracking-[-0.34px]">
                 Portfolio Performance &amp; Strategic Roles
               </h2>
               {canEdit && isEditingAllExec && (
@@ -3443,10 +3443,10 @@ interface ReviewPropertyCard {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
-              {/* Left: CEO / Lead Adviser Verdict (1388:7308) */}
-              <div className="bg-[#f0f4f8] rounded-[8.24px] px-[18px] py-[16px] min-h-[199px]">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-[18px] font-semibold text-[#07315b] tracking-[-0.36px]">
+              {/* Left: CEO / Lead Adviser Verdict */}
+              <div className="bg-[#f0f4f8] rounded-[10px] px-[20px] py-[18px] min-h-[190px]">
+                <div className="flex items-center justify-between mb-3.5">
+                  <h3 className="text-[17px] font-semibold text-[#07315b] tracking-[-0.34px]">
                     CEO / Lead Adviser Verdict
                   </h3>
                   {canEdit && (
@@ -3509,10 +3509,10 @@ interface ReviewPropertyCard {
                 )}
               </div>
 
-              {/* Right: Your Objective (1388:7322) */}
-              <div className="bg-[#f0f4f8] rounded-[8.24px] px-[18px] py-[16px] min-h-[199px]">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-[18px] font-semibold text-[#07315b] tracking-[-0.36px]">
+              {/* Right: Your Objective */}
+              <div className="bg-[#f0f4f8] rounded-[10px] px-[20px] py-[18px] min-h-[190px]">
+                <div className="flex items-center justify-between mb-3.5">
+                  <h3 className="text-[17px] font-semibold text-[#07315b] tracking-[-0.34px]">
                     Your Objective
                   </h3>
                   {canEdit && (
@@ -3577,14 +3577,14 @@ interface ReviewPropertyCard {
             </div>
           </div>
 
-          {/* Section Heading: Portfolio Overview (1388:7148) */}
-          <h2 className="text-[20px] font-bold text-[#0e2841] tracking-[-0.4px] pt-1">
+          {/* Section Heading: Portfolio Overview */}
+          <h2 className="text-[20px] font-bold text-[#0e2841] tracking-[-0.4px] pt-2">
             Portfolio Overview
           </h2>
 
-          {/* Card 2: 3 Colored KPI Cards + Investment Return Benchmark Comparison + Commentary (1388:7334) */}
-          <div className="bg-white rounded-[12px] p-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-6">
-            {/* 3 Colored KPI Cards (1388:7378) */}
+          {/* 3 Colored KPI Cards + Investment Return Benchmark Comparison + Commentary */}
+          <div className="space-y-5">
+            {/* 3 Colored KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
               {/* KPI 1: Total Property Return (1388:7389) */}
               <div
@@ -3786,15 +3786,15 @@ interface ReviewPropertyCard {
             </div>
           </div>
 
-          {/* Card 3: Property Performance & Strategic Role (1388:7512) */}
-          <div className="bg-white rounded-[12px] px-[22px] py-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-6">
+          {/* Section 3: Property Performance & Strategic Role */}
+          <div className="space-y-5 pt-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-[18px] font-bold text-[#0e2841] tracking-[-0.36px]">
+              <h3 className="text-[17px] font-bold text-[#0e2841] tracking-[-0.34px]">
                 Property Performance &amp; Strategic Role
               </h3>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="bg-white rounded-[12px] px-[20px] py-[14px] overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[900px]">
                 <thead>
                   <tr className="text-[14px] font-medium text-[#acb5bb] tracking-[-0.28px]">
@@ -3925,7 +3925,7 @@ interface ReviewPropertyCard {
                               {prop.address}
                             </p>
                             {prop.subtitle && (
-                              <p className="text-[12px] font-medium text-[#1a1c1e]">
+                              <p className="text-[12px] font-normal text-[#5a6573]">
                                 {prop.subtitle}
                               </p>
                             )}
@@ -3935,7 +3935,7 @@ interface ReviewPropertyCard {
                           {prop.totalEquity}
                         </td>
                         <td className="py-3 px-2.5 whitespace-nowrap">
-                          {prop.totalReturn}
+                          {`${retNum.toFixed(1)}%`}
                         </td>
                         <td className="py-3 px-2.5 whitespace-nowrap">
                           {roeEst}
@@ -4019,15 +4019,14 @@ interface ReviewPropertyCard {
             </div>
           </div>
 
-          {/* Card 4: Three Biggest Portfolio Opportunities & Key Risks to Manage (1388:7149) */}
-          <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
-              {/* Left: Three Biggest Portfolio Opportunities (1388:7154) */}
-              <div className="bg-[#f6f9fb] rounded-[12px] p-[18px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
-                <div className="flex items-center justify-between pb-4 border-b border-[#e5e9ee]">
-                  <h3 className="text-[18px] font-semibold text-[#1a1c1e] tracking-[-0.36px]">
-                    Three Biggest Portfolio Opportunities
-                  </h3>
+          {/* Section 4: Three Biggest Portfolio Opportunities & Key Risks to Manage */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px] pt-1">
+            {/* Left: Three Biggest Portfolio Opportunities */}
+            <div className="bg-[#f6f9fb] rounded-[14px] p-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#e5e9ee]">
+                <h3 className="text-[17px] font-semibold text-[#1a1c1e] tracking-[-0.34px]">
+                  Three Biggest Portfolio Opportunities
+                </h3>
                   {canEdit && (
                     <button
                       type="button"
@@ -4106,13 +4105,13 @@ interface ReviewPropertyCard {
                         </div>
                       ) : (
                         <>
-                          <p className="text-[17px] sm:text-[18px] font-semibold text-[#0e2841] leading-snug">
+                          <p className="text-[16px] font-semibold text-[#0e2841] leading-snug">
                             {opp.title}
                           </p>
-                          <p className="text-[14px] font-semibold text-[#1a1c1e] mt-1.5">
+                          <p className="text-[13px] font-medium text-[#1a1c1e] mt-1">
                             {opp.desc}
                           </p>
-                          <p className="text-[16px] font-semibold text-[#27a80d] text-right mt-2">
+                          <p className="text-[15px] font-semibold text-[#27a80d] text-right mt-1.5">
                             {opp.amount}
                           </p>
                         </>
@@ -4122,10 +4121,10 @@ interface ReviewPropertyCard {
                 </div>
               </div>
 
-              {/* Right: Key Risks to Manage (1388:7180) */}
-              <div className="bg-[#f6f9fb] rounded-[12px] p-[18px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+              {/* Right: Key Risks to Manage */}
+              <div className="bg-[#f6f9fb] rounded-[14px] p-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
                 <div className="flex items-center justify-between pb-4 border-b border-[#e5e9ee]">
-                  <h3 className="text-[18px] font-semibold text-[#1a1c1e] tracking-[-0.36px]">
+                  <h3 className="text-[17px] font-semibold text-[#1a1c1e] tracking-[-0.34px]">
                     Key Risks to Manage
                   </h3>
                   {canEdit && (
@@ -4205,10 +4204,10 @@ interface ReviewPropertyCard {
                             </div>
                           ) : (
                             <>
-                              <p className="text-[17px] sm:text-[18px] font-semibold text-[#0e2841] leading-snug">
+                              <p className="text-[16px] font-semibold text-[#0e2841] leading-snug">
                                 {risk.title}
                               </p>
-                              <p className="text-[14px] font-semibold text-[#1a1c1e] mt-1.5 leading-snug">
+                              <p className="text-[13px] font-medium text-[#1a1c1e] mt-1 leading-snug">
                                 {risk.desc}
                               </p>
                             </>
@@ -4220,10 +4219,9 @@ interface ReviewPropertyCard {
                   )}
                 </div>
               </div>
-            </div>
           </div>
 
-          {/* Card 5: Are You on Track? (1388:7245) */}
+          {/* Card 5: Are You on Track? */}
           <div className="bg-white rounded-[12px] p-[30px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
             <div className="flex flex-col lg:flex-row gap-[24px] items-stretch">
               <div className="flex-1 min-w-0">
@@ -4462,10 +4460,10 @@ interface ReviewPropertyCard {
                       </div>
                     ) : (
                       <>
-                        <p className="text-[17px] sm:text-[18px] font-semibold text-[#0e2841] leading-snug">
+                        <p className="text-[16px] font-semibold text-[#0e2841] leading-snug">
                           {item.title}
                         </p>
-                        <p className="text-[14px] font-semibold text-[#1a1c1e] mt-3 leading-snug">
+                        <p className="text-[13px] font-medium text-[#1a1c1e] mt-2 leading-snug">
                           {item.desc}
                         </p>
                       </>
@@ -4511,11 +4509,183 @@ interface ReviewPropertyCard {
       })()}
 
       {/* ================================================================= */}
-      {/* TAB 2: PORTFOLIO OVERVIEW (Figma 1044:10511)                      */}
+      {/* TAB 2: PORTFOLIO OVERVIEW (Summary / Property / Equity / Cash)    */}
       {/* ================================================================= */}
-      {activeTab === "portfolio-overview" && (
+      {activeTab === "portfolio-overview" && (() => {
+        const prevFyYear = Number(reviewYear || 2026) - 1;
+        const vsFyLabel = `12.4% vs FY${prevFyYear}`;
+
+        const contribProps = (
+          portfolioStats.invProps.length > 0
+            ? portfolioStats.invProps
+            : portfolioStats.validProps
+        )
+          .map((p) => {
+            const retNum =
+              parseFloat(String(p.totalReturn || "0").replace(/[^0-9.-]/g, "")) ||
+              p.yieldPct ||
+              0;
+            return { ...p, _retNum: retNum };
+          })
+          .sort((a, b) => b._retNum - a._retNum);
+
+        const netYieldPct =
+          portfolioStats.invVal > 0
+            ? portfolioStats.portfolioNetYield
+            : 4.2;
+        const cagrPct =
+          portfolioStats.validProps.length > 0 &&
+          portfolioStats.validProps.some((p) => (p.rawGrowthPct || 0) > 0)
+            ? portfolioStats.validProps.reduce(
+                (s, p) => s + (p.rawGrowthPct || 0),
+                0
+              ) / portfolioStats.validProps.length
+            : 7.1;
+        const totalPropRetPct =
+          portfolioStats.invVal > 0 ? netYieldPct + cagrPct : 10.8;
+
+        const leverageRatio =
+          portfolioStats.invEquity > 0 && portfolioStats.invVal > 0
+            ? portfolioStats.invVal / portfolioStats.invEquity
+            : 1.5;
+        const capGrowthRoePct =
+          portfolioStats.invEquity > 0
+            ? Math.min(35, cagrPct * Math.min(2.2, leverageRatio * 0.65))
+            : 7.1;
+        const cashRoePct =
+          portfolioStats.invEquity > 0
+            ? Math.max(
+                -20,
+                Math.min(
+                  25,
+                  (portfolioStats.preTaxCashFlow / portfolioStats.invEquity) *
+                    100 || netYieldPct
+                )
+              )
+            : 4.2;
+        const totalRoePct =
+          portfolioStats.invEquity > 0
+            ? capGrowthRoePct + cashRoePct
+            : 11.3;
+
+        const monthlyPreTax =
+          portfolioStats.invVal > 0
+            ? Math.round(portfolioStats.preTaxCashFlow / 12)
+            : -420;
+        const cashCoverMonths =
+          portfolioStats.invVal > 0 && portfolioStats.totalDebtService > 0
+            ? Math.max(
+                1.0,
+                Math.min(
+                  36,
+                  ((portfolioStats.superBal * 0.15 + 40000) /
+                    Math.max(1, portfolioStats.totalDebtService / 12))
+                )
+              )
+            : 8.2;
+        const investmentCapacityVal =
+          portfolioStats.invVal > 0
+            ? Math.round(portfolioStats.preTaxCashFlow / 12)
+            : -320;
+
+        const renderPortfolioSummaryCard = (
+          label: string,
+          value: string,
+          sub: string,
+          iconSrc: string,
+          metricKey: string
+        ) => {
+          const isSelected =
+            selectedMetric === metricKey ||
+            (metricKey.includes("LVR") && selectedMetric.includes("LVR"));
+          return (
+            <div
+              key={label}
+              onClick={() => handleSelectMetric(metricKey)}
+              className={`rounded-[12px] px-[20px] py-[16px] min-h-[106px] flex items-center gap-[18px] w-full cursor-pointer transition-all duration-150 border ${
+                isSelected
+                  ? "bg-[#eef4f9] border-[#0e2841] shadow-xs"
+                  : "bg-[#f6f9fb] border-transparent hover:border-[#dce4e8]"
+              }`}
+            >
+              <div className="bg-white border-[#dce4e8] border-[0.27px] border-solid drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[50px] h-[50px]">
+                <img
+                  src={iconSrc}
+                  alt={label}
+                  width={24}
+                  height={24}
+                  className="w-[24px] h-[24px] shrink-0 object-contain"
+                />
+              </div>
+              <div className="flex flex-col min-w-0 flex-1">
+                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15.5px] leading-snug truncate">
+                  {label}
+                </p>
+                <p className="font-['Poppins',sans-serif] font-extrabold text-[#0e2841] text-[14.5px] leading-none mt-2">
+                  {value}
+                </p>
+                <div className="w-full max-w-[165px] h-[1px] bg-[#e6edf2] my-2.5" />
+                <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[13.5px] leading-none truncate">
+                  {sub}
+                </p>
+              </div>
+            </div>
+          );
+        };
+
+        const renderPropertyContributionCard = () => (
+          <div className="bg-white rounded-[12px] p-[24px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] min-h-[290px] flex flex-col">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-[10px]">
+                <img
+                  src="/images/review/ce848.svg"
+                  alt=""
+                  width={18}
+                  height={18}
+                  className="w-[18px] h-[18px] shrink-0"
+                />
+                <h3 className="text-[15px] font-semibold text-[#0e2841] tracking-[-0.28px]">
+                  property contribution - Gross Field
+                </h3>
+              </div>
+              <span className="text-[13.5px] font-medium text-[#6b6b6b]">
+                Highest first
+              </span>
+            </div>
+
+            <div className="space-y-1 flex-1">
+              <div className="grid grid-cols-12 items-center text-[14px] text-[#a0a8b0] font-medium pb-3 px-1">
+                <div className="col-span-2">#</div>
+                <div className="col-span-7">Property</div>
+                <div className="col-span-3 text-right">Return</div>
+              </div>
+
+              {contribProps.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="grid grid-cols-12 items-center py-3.5 px-1 text-[14px] hover:bg-[#FAFBFD] rounded-[6px] transition-colors"
+                >
+                  <div className="col-span-2 text-[#4a5568] font-medium">
+                    {idx + 1}
+                  </div>
+                  <div
+                    className="col-span-7 text-[#4a5568] font-medium truncate pr-3"
+                    title={item.address}
+                  >
+                    {item.address}
+                  </div>
+                  <div className="col-span-3 text-right font-bold text-[#0e2841]">
+                    {`${item._retNum.toFixed(1)}%`}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+        return (
         <div className="space-y-6 pt-1">
-          {/* Secondary Sub-tabs (1044:10593) & + Add Insight button (1044:11806) */}
+          {/* Secondary Sub-tabs & + Add Insight button */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="bg-[#f2f1f2] rounded-[8px] p-[6.5px] inline-flex items-center gap-[6px] h-[53px]">
               {(["Summary", "Property", "Equity", "Cash"] as const).map(
@@ -4528,8 +4698,8 @@ interface ReviewPropertyCard {
                       onClick={() => setPortfolioSubTab(sub)}
                       className={`h-[40px] px-[20px] text-[14px] tracking-[-0.28px] transition-all cursor-pointer ${
                         isActive
-                          ? "bg-white rounded-[4px] font-semibold text-[#1a1c1e] shadow-2xs"
-                          : "bg-transparent rounded-[6px] font-medium text-[#a0a0a0] hover:text-[#1a1c1e]"
+                          ? "bg-white rounded-[6px] font-semibold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
+                          : "bg-transparent rounded-[6px] font-medium text-[#a0a0a0] hover:text-[#0e2841]"
                       }`}
                     >
                       {sub}
@@ -4543,638 +4713,142 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={() => openAddInsightModal()}
-                className="bg-[#0e2841] hover:bg-[#163859] text-white h-[40px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                className="bg-[#0e2841] hover:bg-[#163859] text-white h-[44px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
               >
                 + Add Insight
               </button>
             )}
           </div>
 
-          {/* ========================================================================= */}
-          {/* SUB-TAB 1: Summary (Balance Sheet & Contribution)                        */}
-          {/* ========================================================================= */}
-          {portfolioSubTab === "Summary" && (
-            <div className="space-y-6">
-              {/* Portfolio Summary (Balance Sheet) (1044:10771) */}
-              <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
-                <h2 className="text-[16px] font-medium text-[#0e2841] tracking-[-0.32px] mb-3.5">
-                  Portfolio Summary (Balance Sheet)
-                </h2>
+          {/* Top Card: Portfolio Summary (Balance Sheet) */}
+          <div className="bg-white rounded-[12px] p-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+            <h2 className="font-['Poppins',sans-serif] text-[16px] font-medium text-[#0e2841] tracking-[-0.32px] mb-4">
+              Portfolio Summary (Balance Sheet)
+            </h2>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-                  {renderMetricCard(
-                    "Property Value",
-                    fmtMoney(portfolioStats.invVal),
-                    "Investment Portfolio",
-                    "/images/review/90cea.svg",
-                    () => setSelectedMetric("Property Value"),
-                    selectedMetric === "Property Value"
-                  )}
-                  {renderMetricCard(
-                    "Total Loans",
-                    fmtMoney(portfolioStats.invLoans),
-                    "Investment Debt",
-                    "/images/review/89393.svg",
-                    () => setSelectedMetric("Total Loans"),
-                    selectedMetric === "Total Loans"
-                  )}
-                  {renderMetricCard(
-                    "Total Equity",
-                    fmtMoney(portfolioStats.invEquity),
-                    "Net Investment Equity",
-                    "/images/review/38829.svg",
-                    () => setSelectedMetric("Total Equity"),
-                    selectedMetric === "Total Equity"
-                  )}
-                  {renderMetricCard(
-                    "LVR",
-                    `${portfolioStats.invLvr.toFixed(2)}%`,
-                    "Loan-to-Value Ratio",
-                    "/images/review/30184.svg",
-                    () => setSelectedMetric("LVR (Loan-to-Value Ratio)"),
-                    selectedMetric.includes("LVR")
-                  )}
-                </div>
+            {portfolioSubTab === "Summary" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[16px]">
+                {renderPortfolioSummaryCard(
+                  "Property Value",
+                  fmtMoney(portfolioStats.invVal),
+                  vsFyLabel,
+                  "/images/review/90cea.svg",
+                  "Property Value"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Total Loans",
+                  fmtMoney(portfolioStats.invLoans),
+                  vsFyLabel,
+                  "/images/review/89393.svg",
+                  "Total Loans"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Total Equity",
+                  fmtMoney(portfolioStats.invEquity),
+                  vsFyLabel,
+                  "/images/review/38829.svg",
+                  "Total Equity"
+                )}
+                {renderPortfolioSummaryCard(
+                  "LVR",
+                  `${portfolioStats.invLvr.toFixed(2)}%`,
+                  vsFyLabel,
+                  "/images/review/30184.svg",
+                  "LVR (Loan-to-Value Ratio)"
+                )}
               </div>
+            )}
 
-              {/* Bottom 2-Column Grid (1044:10618) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
-                {renderNetYieldChart("Net Yield History & Trend")}
-
-                {/* Right: property contribution - Gross Field (1044:10674) */}
-                <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] min-h-[267px]">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-[10px]">
-                      <div className="bg-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-start p-[5px] rounded-full">
-                        <img
-                          src="/images/review/ce848.svg"
-                          alt=""
-                          className="w-[16px] h-[15.5px]"
-                        />
-                      </div>
-                      <h3 className="text-[14px] font-semibold text-[#0e2841] tracking-[-0.28px]">
-                        property contribution - Gross Field
-                      </h3>
-                    </div>
-                    <span className="text-[13px] font-medium text-[#6b6b6b]">
-                      Highest first
-                    </span>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="grid grid-cols-12 items-center text-[13px] text-[#8C9BA8] font-medium pb-2.5 border-b border-[#F0F1F3] px-2">
-                      <div className="col-span-2 flex items-center gap-1">
-                        <span>#</span>
-                        <ChevronDown className="w-3 h-3" />
-                      </div>
-                      <div className="col-span-7 flex items-center gap-1">
-                        <span>Property</span>
-                        <ChevronDown className="w-3 h-3" />
-                      </div>
-                      <div className="col-span-3 flex items-center justify-end gap-1">
-                        <span>Return</span>
-                        <ChevronDown className="w-3 h-3" />
-                      </div>
-                    </div>
-
-                    {portfolioStats.invProps.map((item, idx) => (
-                      <div
-                        key={item.id}
-                        className="grid grid-cols-12 items-center py-3 px-2 border-b border-[#F6F7F9] last:border-b-0 text-[13.5px]"
-                      >
-                        <div className="col-span-2">
-                          <span className="w-[24px] h-[24px] rounded-[4px] bg-[#f6f9fb] inline-flex items-center justify-center text-[12px] font-medium text-[#1a1c1e]">
-                            {idx + 1}
-                          </span>
-                        </div>
-                        <div className="col-span-7 text-[#1a1c1e] font-medium">
-                          {item.address}
-                        </div>
-                        <div className="col-span-3 text-right font-semibold text-[#22C55E]">
-                          {item.totalReturn}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+            {portfolioSubTab === "Property" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px]">
+                {renderPortfolioSummaryCard(
+                  "Total Property Return",
+                  `${totalPropRetPct.toFixed(1)}%`,
+                  vsFyLabel,
+                  "/images/review/90cea.svg",
+                  "Total Property Return"
+                )}
+                {renderPortfolioSummaryCard(
+                  "CAGR",
+                  `${cagrPct.toFixed(1)}%`,
+                  vsFyLabel,
+                  "/images/review/89393.svg",
+                  "Property Capital Growth (CAGR)"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Net Yield",
+                  `${netYieldPct.toFixed(1)}%`,
+                  vsFyLabel,
+                  "/images/review/38829.svg",
+                  "Net Rental Yield"
+                )}
               </div>
+            )}
 
-              {/* Bottom Insights & Recommendations Carousel for Portfolio Summary */}
-              {renderInsightsCarousel(selectedMetric, "Portfolio-Wide")}
-            </div>
-          )}
-
-          {/* ========================================================================= */}
-          {/* SUB-TAB 2: Property (Portfolio Property Valuation & Performance)          */}
-          {/* ========================================================================= */}
-          {portfolioSubTab === "Property" && (
-            <div className="space-y-6">
-              <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-[16px] font-semibold text-[#0e2841] tracking-[-0.32px]">
-                      Portfolio Property Performance &amp; Valuation
-                    </h2>
-                    <p className="text-[12px] text-[#6b6b6b] mt-0.5">
-                      Aggregated property metrics, rental yields, and capital performance across all holdings
-                    </p>
-                  </div>
-                  <span className="text-[12.5px] font-medium text-[#0e2841] bg-[#f6f9fb] px-3 py-1 rounded-full border border-[#e2e8f0]">
-                    {portfolioStats.validProps.length} Properties in Portfolio
-                  </span>
-                </div>
-
-                {/* Row 1: 4 Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-                  {renderMetricCard(
-                    "Gross Rental Yield",
-                    `${portfolioStats.portfolioGrossYield.toFixed(2)}%`,
-                    "Combined Investment Yield",
-                    "/images/review/90cea.svg"
-                  )}
-                  {renderMetricCard(
-                    "Total Weekly Rent",
-                    `${fmtMoney(portfolioStats.totalWeeklyRent)}/wk`,
-                    `${fmtMoney(portfolioStats.totalAnnualRent)} Annual Gross`,
-                    "/images/review/89393.svg"
-                  )}
-                  {renderMetricCard(
-                    "Average Property Value",
-                    fmtMoney(portfolioStats.avgValuation),
-                    `Across ${portfolioStats.validProps.length} Properties`,
-                    "/images/review/38829.svg"
-                  )}
-                  {renderMetricCard(
-                    "Capital Growth (CAGR)",
-                    "5.20%",
-                    "5-Yr Annualised Appreciation",
-                    "/images/review/61b85.svg"
-                  )}
-                </div>
-
-                {/* Row 2: 3 Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] pt-1">
-                  {renderMetricCard(
-                    "Portfolio Vacancy Rate",
-                    "1.8%",
-                    "Metro rental benchmark: 2.1%",
-                    "/images/review/90cea.svg"
-                  )}
-                  {renderMetricCard(
-                    "Total Portfolio Properties",
-                    `${portfolioStats.validProps.length}`,
-                    `${portfolioStats.invProps.length} Investment · ${portfolioStats.ooProps.length} Owner-Occupied`,
-                    "/images/review/89393.svg"
-                  )}
-                  {renderMetricCard(
-                    "Capital Appreciation",
-                    fmtMoney(
-                      Math.max(
-                        0,
-                        portfolioStats.totalVal - portfolioStats.totalPurchasePrice
-                      )
-                    ),
-                    `From ${fmtMoney(portfolioStats.totalPurchasePrice)} purchase cost`,
-                    "/images/review/30184.svg"
-                  )}
-                </div>
+            {portfolioSubTab === "Equity" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px]">
+                {renderPortfolioSummaryCard(
+                  "Total Roe",
+                  `${totalRoePct.toFixed(1)}%`,
+                  vsFyLabel,
+                  "/images/review/90cea.svg",
+                  "Leveraged Cash ROE"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Capital Growth RoE",
+                  `${capGrowthRoePct.toFixed(1)}%`,
+                  vsFyLabel,
+                  "/images/review/89393.svg",
+                  "Property Capital Growth (CAGR)"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Cash Roe",
+                  `${cashRoePct.toFixed(1)}%`,
+                  vsFyLabel,
+                  "/images/review/38829.svg",
+                  "Leveraged Cash ROE"
+                )}
               </div>
+            )}
 
-              {/* Bottom 2-Column Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
-                {renderNetYieldChart("Property Valuation Growth & Trend")}
-
-                {/* Right: Property Assets & Yield Contribution */}
-                <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] min-h-[267px]">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-[10px]">
-                      <div className="bg-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-start p-[5px] rounded-full">
-                        <img
-                          src="/images/review/ce848.svg"
-                          alt=""
-                          className="w-[16px] h-[15.5px]"
-                        />
-                      </div>
-                      <h3 className="text-[14px] font-semibold text-[#0e2841] tracking-[-0.28px]">
-                        Property Assets &amp; Yield Contribution
-                      </h3>
-                    </div>
-                    <span className="text-[13px] font-medium text-[#6b6b6b]">
-                      All Properties
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-[13px]">
-                      <thead>
-                        <tr className="border-b border-[#F0F1F3] text-[#8C9BA8] font-medium">
-                          <th className="pb-2.5 px-2">#</th>
-                          <th className="pb-2.5 px-2">Property Address</th>
-                          <th className="pb-2.5 px-2">Type</th>
-                          <th className="pb-2.5 px-2 text-right">Valuation</th>
-                          <th className="pb-2.5 px-2 text-right">Rent</th>
-                          <th className="pb-2.5 px-2 text-right">Gross Yield</th>
-                          <th className="pb-2.5 px-2 text-right">Share</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {portfolioStats.validProps.map((p, idx) => {
-                          const sharePct =
-                            portfolioStats.totalVal > 0
-                              ? (p.rawValue / portfolioStats.totalVal) * 100
-                              : 0;
-                          return (
-                            <tr
-                              key={p.id}
-                              className="border-b border-[#F6F7F9] last:border-b-0 hover:bg-[#FAFAFB]"
-                            >
-                              <td className="py-3 px-2 font-medium text-[#1a1c1e]">
-                                {idx + 1}
-                              </td>
-                              <td
-                                className="py-3 px-2 font-medium text-[#1a1c1e] max-w-[170px] truncate"
-                                title={p.address}
-                              >
-                                {p.address}
-                              </td>
-                              <td className="py-3 px-2 text-[#6B7280]">
-                                {p.isOwnerOccupied ? "Owner Occupied" : "Investment"}
-                              </td>
-                              <td className="py-3 px-2 text-right font-medium text-[#1a1c1e]">
-                                {fmtMoney(p.rawValue)}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#1a1c1e]">
-                                {p.isOwnerOccupied
-                                  ? "----"
-                                  : `${fmtMoney(p.rawWkRent)}/wk`}
-                              </td>
-                              <td className="py-3 px-2 text-right font-semibold text-[#18794E]">
-                                {p.isOwnerOccupied
-                                  ? "----"
-                                  : `${(p.yieldPct || 0).toFixed(2)}%`}
-                              </td>
-                              <td className="py-3 px-2 text-right font-medium text-[#0e2841]">
-                                {sharePct.toFixed(1)}%
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+            {portfolioSubTab === "Cash" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px]">
+                {renderPortfolioSummaryCard(
+                  "Before tax cash flow (p.m)",
+                  `${monthlyPreTax < 0 ? "-" : ""}${fmtMoney(Math.abs(monthlyPreTax))}`,
+                  vsFyLabel,
+                  "/images/review/90cea.svg",
+                  "Net Rental Yield"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Cash Cover",
+                  `${cashCoverMonths.toFixed(1)} months`,
+                  vsFyLabel,
+                  "/images/review/89393.svg",
+                  "Total Equity"
+                )}
+                {renderPortfolioSummaryCard(
+                  "Investment Capacity",
+                  `${investmentCapacityVal}`,
+                  vsFyLabel,
+                  "/images/review/38829.svg",
+                  "Total Loans"
+                )}
               </div>
+            )}
+          </div>
 
-              {/* Bottom Insights Carousel for Portfolio Property Performance */}
-              {renderInsightsCarousel(selectedMetric, "Portfolio-Wide")}
-            </div>
-          )}
+          {/* Bottom 2-Column Grid: Net Yield History & Trend + Property Contribution */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px] items-stretch">
+            {renderNetYieldChart("Net Yield History & Trend", true)}
+            {renderPropertyContributionCard()}
+          </div>
 
-          {/* ========================================================================= */}
-          {/* SUB-TAB 3: Equity (Portfolio Equity Position & Debt Structure)            */}
-          {/* ========================================================================= */}
-          {portfolioSubTab === "Equity" && (
-            <div className="space-y-6">
-              <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-[16px] font-semibold text-[#0e2841] tracking-[-0.32px]">
-                      Portfolio Equity Position &amp; Debt Structure
-                    </h2>
-                    <p className="text-[12px] text-[#6b6b6b] mt-0.5">
-                      Net asset equity, loan facilities, leverage distribution, and borrowable equity reserves
-                    </p>
-                  </div>
-                  <span className="text-[12.5px] font-medium text-[#18794E] bg-[#18794E]/10 px-3 py-1 rounded-full border border-[#18794E]/20">
-                    LVR: {portfolioStats.invLvr.toFixed(2)}% (Target: &lt; 80%)
-                  </span>
-                </div>
-
-                {/* Row 1: 4 Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-                  {renderMetricCard(
-                    "Total Net Equity",
-                    fmtMoney(portfolioStats.invEquity),
-                    `Total Debt: ${fmtMoney(portfolioStats.invLoans)}`,
-                    "/images/review/38829.svg"
-                  )}
-                  {renderMetricCard(
-                    "Portfolio LVR",
-                    `${portfolioStats.invLvr.toFixed(2)}%`,
-                    "Loan-to-Value Ratio",
-                    "/images/review/30184.svg"
-                  )}
-                  {renderMetricCard(
-                    "Usable Equity (80% LVR)",
-                    fmtMoney(portfolioStats.usableEquity80),
-                    "Borrowable Acquisition Buffer",
-                    "/images/review/90cea.svg"
-                  )}
-                  {renderMetricCard(
-                    "Pre-Tax ROE",
-                    "7.45%",
-                    "Return on Invested Equity",
-                    "/images/review/61b85.svg"
-                  )}
-                </div>
-
-                {/* Row 2: 3 Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] pt-1">
-                  {renderMetricCard(
-                    "Total Mortgage Debt",
-                    fmtMoney(portfolioStats.invLoans),
-                    `${portfolioStats.totalLoansCount} Active Facilities`,
-                    "/images/review/89393.svg"
-                  )}
-                  {renderMetricCard(
-                    "Superannuation & Reserves",
-                    fmtMoney(portfolioStats.superBal),
-                    "Household Super Liquidity",
-                    "/images/review/90cea.svg"
-                  )}
-                  {renderMetricCard(
-                    "Net Equity Ratio",
-                    `${(100 - portfolioStats.invLvr).toFixed(1)}%`,
-                    "Unencumbered Asset Coverage",
-                    "/images/review/30184.svg"
-                  )}
-                </div>
-              </div>
-
-              {/* Bottom 2-Column Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
-                {renderNetYieldChart("Debt Amortization & Equity Build-Up")}
-
-                {/* Right: Equity & Debt Breakdown Table */}
-                <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] min-h-[267px]">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-[10px]">
-                      <div className="bg-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-start p-[5px] rounded-full">
-                        <img
-                          src="/images/review/ce848.svg"
-                          alt=""
-                          className="w-[16px] h-[15.5px]"
-                        />
-                      </div>
-                      <h3 className="text-[14px] font-semibold text-[#0e2841] tracking-[-0.28px]">
-                        Equity &amp; Debt Breakdown by Property
-                      </h3>
-                    </div>
-                    <span className="text-[13px] font-medium text-[#6b6b6b]">
-                      Debt vs Equity
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-[13px]">
-                      <thead>
-                        <tr className="border-b border-[#F0F1F3] text-[#8C9BA8] font-medium">
-                          <th className="pb-2.5 px-2">#</th>
-                          <th className="pb-2.5 px-2">Property</th>
-                          <th className="pb-2.5 px-2 text-right">Valuation</th>
-                          <th className="pb-2.5 px-2 text-right">Loan Balance</th>
-                          <th className="pb-2.5 px-2 text-right">Net Equity</th>
-                          <th className="pb-2.5 px-2 text-right">LVR</th>
-                          <th className="pb-2.5 px-2 text-right">Usable (80%)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {portfolioStats.validProps.map((p, idx) => {
-                          const pUsable = Math.max(0, p.rawValue * 0.8 - p.rawLoans);
-                          const pLvr =
-                            p.rawValue > 0 ? (p.rawLoans / p.rawValue) * 100 : 0;
-                          return (
-                            <tr
-                              key={p.id}
-                              className="border-b border-[#F6F7F9] last:border-b-0 hover:bg-[#FAFAFB]"
-                            >
-                              <td className="py-3 px-2 font-medium text-[#1a1c1e]">
-                                {idx + 1}
-                              </td>
-                              <td
-                                className="py-3 px-2 font-medium text-[#1a1c1e] max-w-[170px] truncate"
-                                title={p.address}
-                              >
-                                {p.address}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#1a1c1e]">
-                                {fmtMoney(p.rawValue)}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#E11D48] font-medium">
-                                {fmtMoney(p.rawLoans)}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#0e2841] font-semibold">
-                                {fmtMoney(p.rawEquity)}
-                              </td>
-                              <td className="py-3 px-2 text-right font-medium text-[#1a1c1e]">
-                                {pLvr.toFixed(1)}%
-                              </td>
-                              <td className="py-3 px-2 text-right font-semibold text-[#18794E]">
-                                {fmtMoney(pUsable)}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Insights Carousel for Portfolio Equity */}
-              {renderInsightsCarousel(selectedMetric, "Portfolio-Wide")}
-            </div>
-          )}
-
-          {/* ========================================================================= */}
-          {/* SUB-TAB 4: Cash (Portfolio Cash Flow & Operating Efficiency)               */}
-          {/* ========================================================================= */}
-          {portfolioSubTab === "Cash" && (
-            <div className="space-y-6">
-              <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-[16px] font-semibold text-[#0e2841] tracking-[-0.32px]">
-                      Portfolio Cash Flow &amp; Operating Efficiency
-                    </h2>
-                    <p className="text-[12px] text-[#6b6b6b] mt-0.5">
-                      Gross rental revenue, outgoings, debt servicing, and net holding position
-                    </p>
-                  </div>
-                  <span
-                    className={`text-[12.5px] font-medium px-3 py-1 rounded-full border ${
-                      portfolioStats.preTaxCashFlow >= 0
-                        ? "text-[#18794E] bg-[#18794E]/10 border-[#18794E]/20"
-                        : "text-[#C66900] bg-[#C66900]/10 border-[#C66900]/20"
-                    }`}
-                  >
-                    Pre-Tax Cash: {portfolioStats.preTaxCashFlow >= 0 ? "+" : ""}
-                    {fmtMoney(portfolioStats.preTaxCashFlow)}/yr
-                  </span>
-                </div>
-
-                {/* Row 1: 4 Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
-                  {renderMetricCard(
-                    "Annual Gross Rent",
-                    fmtMoney(portfolioStats.totalAnnualRent),
-                    `${fmtMoney(portfolioStats.totalWeeklyRent)} / week`,
-                    "/images/review/90cea.svg"
-                  )}
-                  {renderMetricCard(
-                    "Operating Expenses",
-                    fmtMoney(portfolioStats.totalAnnualExpenses),
-                    `${(
-                      (portfolioStats.totalAnnualExpenses /
-                        Math.max(1, portfolioStats.totalAnnualRent)) *
-                      100
-                    ).toFixed(1)}% Expense Ratio`,
-                    "/images/review/89393.svg"
-                  )}
-                  {renderMetricCard(
-                    "Net Operating Income",
-                    fmtMoney(
-                      Math.max(
-                        0,
-                        portfolioStats.totalAnnualRent -
-                          portfolioStats.totalAnnualExpenses
-                      )
-                    ),
-                    "Pre-Debt Net Revenue",
-                    "/images/review/38829.svg"
-                  )}
-                  {renderMetricCard(
-                    "Net Rental Yield",
-                    `${portfolioStats.portfolioNetYield.toFixed(2)}%`,
-                    "Yield After Outgoings",
-                    "/images/review/61b85.svg"
-                  )}
-                </div>
-
-                {/* Row 2: 3 Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] pt-1">
-                  {renderMetricCard(
-                    "Annual Debt Service",
-                    fmtMoney(portfolioStats.totalDebtService),
-                    "Est. Mortgage Interest & Fees",
-                    "/images/review/90cea.svg"
-                  )}
-                  {renderMetricCard(
-                    "Net Pre-Tax Cash Flow",
-                    `${portfolioStats.preTaxCashFlow >= 0 ? "+" : ""}${fmtMoney(
-                      portfolioStats.preTaxCashFlow
-                    )}`,
-                    `${fmtMoney(
-                      Math.round(portfolioStats.preTaxCashFlow / 52)
-                    )}/wk Net Holding Position`,
-                    "/images/review/89393.svg"
-                  )}
-                  {renderMetricCard(
-                    "Cash Cover Buffer",
-                    "150 wks",
-                    "Reserve Liquidity Cover",
-                    "/images/review/30184.svg"
-                  )}
-                </div>
-              </div>
-
-              {/* Bottom 2-Column Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
-                {renderNetYieldChart("Portfolio Cash Flow & Revenue Trend")}
-
-                {/* Right: Property Cash Flow Breakdown Table */}
-                <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] min-h-[267px]">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-[10px]">
-                      <div className="bg-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-start p-[5px] rounded-full">
-                        <img
-                          src="/images/review/ce848.svg"
-                          alt=""
-                          className="w-[16px] h-[15.5px]"
-                        />
-                      </div>
-                      <h3 className="text-[14px] font-semibold text-[#0e2841] tracking-[-0.28px]">
-                        Property Cash Flow Breakdown
-                      </h3>
-                    </div>
-                    <span className="text-[13px] font-medium text-[#6b6b6b]">
-                      Annual Cash Flows
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-[13px]">
-                      <thead>
-                        <tr className="border-b border-[#F0F1F3] text-[#8C9BA8] font-medium">
-                          <th className="pb-2.5 px-2">#</th>
-                          <th className="pb-2.5 px-2">Property</th>
-                          <th className="pb-2.5 px-2 text-right">Gross Rent</th>
-                          <th className="pb-2.5 px-2 text-right">Expenses</th>
-                          <th className="pb-2.5 px-2 text-right">Debt Service</th>
-                          <th className="pb-2.5 px-2 text-right">Net Cash Flow</th>
-                          <th className="pb-2.5 px-2 text-right">Net Yield</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {portfolioStats.validProps.map((p, idx) => {
-                          return (
-                            <tr
-                              key={p.id}
-                              className="border-b border-[#F6F7F9] last:border-b-0 hover:bg-[#FAFAFB]"
-                            >
-                              <td className="py-3 px-2 font-medium text-[#1a1c1e]">
-                                {idx + 1}
-                              </td>
-                              <td
-                                className="py-3 px-2 font-medium text-[#1a1c1e] max-w-[170px] truncate"
-                                title={p.address}
-                              >
-                                {p.address}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#1a1c1e]">
-                                {p.isOwnerOccupied ? "----" : fmtMoney(p.rawGrossRent)}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#E11D48]">
-                                {p.isOwnerOccupied
-                                  ? "----"
-                                  : `-${fmtMoney(p.rawExpenses)}`}
-                              </td>
-                              <td className="py-3 px-2 text-right text-[#6B7280]">
-                                {fmtMoney(p.rawDebtService)}
-                              </td>
-                              <td
-                                className={`py-3 px-2 text-right font-semibold ${
-                                  (p.rawNetCashFlow || 0) >= 0
-                                    ? "text-[#18794E]"
-                                    : "text-[#C66900]"
-                                }`}
-                              >
-                                {p.isOwnerOccupied
-                                  ? "----"
-                                  : `${(p.rawNetCashFlow || 0) >= 0 ? "+" : ""}${fmtMoney(
-                                      p.rawNetCashFlow || 0
-                                    )}`}
-                              </td>
-                              <td className="py-3 px-2 text-right font-medium text-[#0e2841]">
-                                {p.isOwnerOccupied
-                                  ? "----"
-                                  : `${(p.rawNetYield || 0).toFixed(2)}%`}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Insights Carousel for Portfolio Cash */}
-              {renderInsightsCarousel(selectedMetric, "Portfolio-Wide")}
-            </div>
-          )}
+          {/* Bottom Insights & Recommendations Carousel */}
+          {renderInsightsCarousel(selectedMetric, "Portfolio-Wide")}
         </div>
-      )}
+        );
+      })()}
 
       {/* ================================================================= */}
       {/* TAB 3: PROPERTY ANALYSIS (Figma 1044:9276 + Cash & Capital Mgmt)  */}
