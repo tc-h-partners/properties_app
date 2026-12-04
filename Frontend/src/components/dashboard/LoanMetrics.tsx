@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { CalendarDays } from "lucide-react";
 import { LoanCategory } from "./LoanListModal";
 
 interface LoanMetricsProps {
@@ -205,7 +204,12 @@ export default function LoanMetrics({
           title="Click to view loans by settlement & maturity dates"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
-            <CalendarDays className="size-[20px] text-[#0E2841]" />
+            <img
+              src="/images/dashboard/calendar.png"
+              alt=""
+              aria-hidden="true"
+              className="size-[20px] object-contain"
+            />
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">

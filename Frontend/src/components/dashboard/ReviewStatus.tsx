@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 interface ReviewCounts {
   totalHouseholds: number;
@@ -125,7 +125,12 @@ export default function ReviewStatus({
             onClick={() => setDropdownOpen((prev) => !prev)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#D8E0E8] text-[13px] text-[#0E2841] font-medium bg-white hover:bg-[#F8FAFC] cursor-pointer transition-colors"
           >
-            <CalendarDays className="w-4 h-4 text-[#0E2841]/70" />
+            <img
+              src="/images/dashboard/calendar.png"
+              alt=""
+              aria-hidden="true"
+              className="w-4 h-4 object-contain shrink-0"
+            />
             <span>{selectedFy}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 text-[#0E2841]/70 transition-transform ${
