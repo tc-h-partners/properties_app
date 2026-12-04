@@ -1460,7 +1460,7 @@ export default function SettingsPage() {
                                   isMenuOpen ? null : item.id
                                 )
                               }
-                              className="w-[26px] h-[26px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#eaedf0] flex items-center justify-center cursor-pointer transition-colors"
+                              className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#eaedf0] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                               aria-label="Metric actions"
                             >
                               <img
@@ -1622,7 +1622,7 @@ export default function SettingsPage() {
                                   disabled={idx === 0}
                                   onClick={() => handleMoveAdvisor(idx, "up")}
                                   title="Move Up"
-                                  className="p-1.5 rounded-[6px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                  className="w-[24px] h-[24px] rounded-[6px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center shrink-0 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                                 >
                                   <ArrowUp className="w-3.5 h-3.5" />
                                 </button>
@@ -1631,7 +1631,7 @@ export default function SettingsPage() {
                                   disabled={idx === advisors.length - 1}
                                   onClick={() => handleMoveAdvisor(idx, "down")}
                                   title="Move Down"
-                                  className="p-1.5 rounded-[6px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                  className="w-[24px] h-[24px] rounded-[6px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center shrink-0 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                                 >
                                   <ArrowDown className="w-3.5 h-3.5" />
                                 </button>

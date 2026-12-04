@@ -6724,7 +6724,7 @@ interface ReviewPropertyCard {
                       setPropertyFilter("All");
                       setYearFilter("All");
                     }}
-                    className="p-1 text-[#64748B] hover:text-[#DC2626] rounded-[4px] hover:bg-white transition-colors cursor-pointer"
+                    className="w-[24px] h-[24px] text-[#64748B] hover:text-[#DC2626] rounded-[4px] hover:bg-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                     title="Clear property & year filters"
                   >
                     <X className="w-3.5 h-3.5" />
