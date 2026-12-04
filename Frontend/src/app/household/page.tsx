@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Search, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink } from "lucide-react";
 import { DeleteIcon } from "@/components/ui/ActionIcons";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
@@ -311,7 +311,12 @@ export default function HouseholdPage() {
               </button>
 
               <div className="bg-[#F2F1F2] h-[40px] px-3.5 rounded-[8px] flex items-center gap-2.5 w-[210px] shrink-0">
-                <Search className="w-4 h-4 text-[#A3A3A3] stroke-[2.2] shrink-0" />
+                <img
+                  src="/images/ui/search-icon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-[25px] h-[25px] object-contain shrink-0 pointer-events-none"
+                />
                 <input
                   type="text"
                   placeholder="Search..."

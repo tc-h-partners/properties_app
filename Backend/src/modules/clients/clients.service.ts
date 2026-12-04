@@ -85,6 +85,53 @@ export class ClientsService {
     let inProgress = 0;
     let notStarted = 0;
 
+    // Track per-FY review status counts so the FY dropdown filters accurately
+    const fySet = new Set<number>();
+    const currentYear = new Date().getFullYear();
+    fySet.add(currentYear);
+    for (const h of households) {
+      for (const r of h.reviews) {
+        if (r.financialYear) fySet.add(r.financialYear);
+      }
+    }
+    const availableFinancialYears = Array.from(fySet).sort((a, b) => b - a);
+
+    const reviewStatusByYear: Record<
+      string,
+      {
+        totalHouseholds: number;
+        completed: number;
+        inProgress: number;
+        notStarted: number;
+      }
+    > = {};
+
+    for (const fy of availableFinancialYears) {
+      let fyCompleted = 0;
+      let fyInProgress = 0;
+      let fyNotStarted = 0;
+
+      for (const h of households) {
+        const rev = h.reviews.find((r) => r.financialYear === fy);
+        if (!rev) {
+          fyNotStarted++;
+        } else if (rev.tchReviewStatus === WorkflowStatus.COMPLETED) {
+          fyCompleted++;
+        } else if (rev.tchReviewStatus === WorkflowStatus.IN_PROGRESS) {
+          fyInProgress++;
+        } else {
+          fyNotStarted++;
+        }
+      }
+
+      reviewStatusByYear[`FY ${fy}`] = {
+        totalHouseholds,
+        completed: fyCompleted,
+        inProgress: fyInProgress,
+        notStarted: fyNotStarted,
+      };
+    }
+
     let totalLoan = 0;
     let tchLoans = 0;
     let nonTchLoans = 0;
@@ -222,8 +269,10 @@ export class ClientsService {
 
     return {
       totalHouseholds,
-      totalProperties: allProperties.length > 0 ? allProperties.length : 62,
-      totalPropertyValue: totalPropertyVal > 0 ? totalPropertyVal : 120000000,
+      totalProperties: allProperties.length,
+      totalPropertyValue: totalPropertyVal,
+      availableFinancialYears: availableFinancialYears.map((fy) => `FY ${fy}`),
+      reviewStatusByYear,
       reviewStatusCounts: {
         totalHouseholds,
         completed,
@@ -242,7 +291,7 @@ export class ClientsService {
         ioExpiryCount,
         settlementDateAmount,
         settlementDateCount,
-        settlementDateNearest: settlementDateNearest || '24/10/2026',
+        settlementDateNearest: settlementDateNearest || '----',
       },
       loans: allLoans,
       properties: allProperties,

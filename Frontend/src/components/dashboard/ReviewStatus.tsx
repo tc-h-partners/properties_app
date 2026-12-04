@@ -1,114 +1,205 @@
 "use client";
 
-import React from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ChevronDown, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 
-interface ReviewStatusProps {
-  counts?: {
-    totalHouseholds: number;
-    completed: number;
-    inProgress: number;
-    notStarted: number;
-  };
+interface ReviewCounts {
+  totalHouseholds: number;
+  completed: number;
+  inProgress: number;
+  notStarted: number;
 }
 
-export default function ReviewStatus({ counts }: ReviewStatusProps) {
+interface ReviewStatusProps {
+  counts?: ReviewCounts;
+  reviewStatusByYear?: Record<string, ReviewCounts>;
+  availableFinancialYears?: string[];
+}
+
+export default function ReviewStatus({
+  counts,
+  reviewStatusByYear,
+  availableFinancialYears,
+}: ReviewStatusProps) {
+  const yearOptions = useMemo(() => {
+    const base =
+      availableFinancialYears && availableFinancialYears.length > 0
+        ? availableFinancialYears
+        : ["FY 2026", "FY 2025", "FY 2024"];
+    return ["All FYs", ...base];
+  }, [availableFinancialYears]);
+
+  const defaultYear = useMemo(() => {
+    if (availableFinancialYears?.includes("FY 2026")) return "FY 2026";
+    if (availableFinancialYears && availableFinancialYears.length > 0) {
+      return availableFinancialYears[0];
+    }
+    return "FY 2026";
+  }, [availableFinancialYears]);
+
+  const [selectedFy, setSelectedFy] = useState<string>(defaultYear);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selectedFy !== "All FYs" && !yearOptions.includes(selectedFy)) {
+      setSelectedFy(defaultYear);
+    }
+  }, [yearOptions, defaultYear, selectedFy]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const activeCounts: ReviewCounts = useMemo(() => {
+    if (selectedFy !== "All FYs" && reviewStatusByYear?.[selectedFy]) {
+      return reviewStatusByYear[selectedFy];
+    }
+    return (
+      counts ?? {
+        totalHouseholds: 0,
+        completed: 0,
+        inProgress: 0,
+        notStarted: 0,
+      }
+    );
+  }, [selectedFy, reviewStatusByYear, counts]);
+
   const statusItems = [
     {
       title: "Total Households",
-      value: String(counts?.totalHouseholds ?? 8),
+      value: String(activeCounts.totalHouseholds),
       subtitle: "Total managed client accounts",
       icon: "/images/dashboard/house-chimney.svg",
-      lineWidth: "w-[234px]",
       href: "/household",
       hasChevron: false,
     },
     {
       title: "Completed",
-      value: String(counts?.completed ?? 6),
+      value: String(activeCounts.completed),
       subtitle: "Reviews signed off & delivered",
       icon: "/images/dashboard/thumbs-up.svg",
-      lineWidth: "w-[234px]",
       href: "/household?tab=Completed",
       hasChevron: true,
     },
     {
       title: "In Progress",
-      value: String(counts?.inProgress ?? 6),
+      value: String(activeCounts.inProgress),
       subtitle: "Under active adviser review",
       icon: "/images/dashboard/sync.svg",
-      lineWidth: "w-[177px]",
       href: "/household?tab=In+Progress",
       hasChevron: true,
     },
     {
       title: "Not Started",
-      value: String(counts?.notStarted ?? 6),
+      value: String(activeCounts.notStarted),
       subtitle: "Awaiting data intake & onboarding",
       icon: "/images/dashboard/discover.svg",
-      lineWidth: "w-[177px]",
-      href: "/household",
+      href: "/household?tab=Not+Started",
       hasChevron: true,
     },
   ];
 
   return (
-    <div className="bg-white rounded-[12px] p-6 shadow-[0px_11px_9px_rgba(0,0,0,0.04)] select-none">
+    <div className="bg-white rounded-[16px] p-6 shadow-[0px_8px_28px_rgba(14,40,65,0.06)] border border-[#F1F5F9] select-none">
       {/* Title & FY Dropdown */}
-      <div className="flex items-center justify-between">
-        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[20px] tracking-[-0.64px]">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px] tracking-[-0.3px]">
           Review Status
         </h2>
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#E2E8F0] text-[13px] text-[#4B5563] font-medium bg-white hover:bg-gray-50 cursor-pointer">
-          <CalendarDays className="w-4 h-4 text-[#8C9BA8]" />
-          <span>FY 2026</span>
-          <ChevronDown className="w-3.5 h-3.5 text-[#8C9BA8]" />
+
+        <div className="relative" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setDropdownOpen((prev) => !prev)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#D8E0E8] text-[13px] text-[#0E2841] font-medium bg-white hover:bg-[#F8FAFC] cursor-pointer transition-colors"
+          >
+            <CalendarDays className="w-4 h-4 text-[#0E2841]/70" />
+            <span>{selectedFy}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-[#0E2841]/70 transition-transform ${
+                dropdownOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {dropdownOpen && (
+            <div className="absolute right-0 mt-1.5 w-[132px] bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_24px_rgba(14,40,65,0.12)] py-1 z-30">
+              {yearOptions.map((fy) => (
+                <button
+                  key={fy}
+                  type="button"
+                  onClick={() => {
+                    setSelectedFy(fy);
+                    setDropdownOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-1.5 text-[13px] font-['Poppins',sans-serif] transition-colors cursor-pointer ${
+                    selectedFy === fy
+                      ? "bg-[#EBF4FF] text-[#0E2841] font-semibold"
+                      : "text-[#475569] hover:bg-[#F8FAFC]"
+                  }`}
+                >
+                  {fy}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Top Divider */}
-      <div className="h-[1px] w-full bg-[#E2E8F0] my-4" />
+      <div className="h-[1px] w-full bg-[#EEF2F6] my-4" />
 
       {/* 4 Status Cards */}
-      <div className="space-y-3.5">
+      <div className="space-y-3">
         {statusItems.map((item) => (
           <Link
             key={item.title}
             href={item.href}
-            className="bg-[#F6F9FB] rounded-[12px] h-[86px] px-5 flex items-center justify-between transition-all hover:border hover:border-[#CBD5E1] block cursor-pointer group"
+            className="bg-[#F7F9FB] hover:bg-[#EFF5FA] border border-transparent hover:border-[#CBD5E1] rounded-[12px] px-4 py-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer group"
           >
-            <div className="flex items-center gap-[18px]">
-              <div className="bg-white border border-[#DCE4E8] shadow-[0px_4px_2px_rgba(0,0,0,0.05)] rounded-full size-[50px] flex items-center justify-center p-[5px] shrink-0">
+            <div className="flex items-center gap-[15px] min-w-0 flex-1">
+              <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
                 <Image
                   src={item.icon}
                   alt=""
-                  width={24}
-                  height={24}
-                  className="size-[24px] object-contain"
+                  width={22}
+                  height={22}
+                  className="size-[22px] object-contain"
                 />
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#8B8585] text-[15px] sm:text-[16px] leading-tight">
-                    {item.title}
-                  </p>
-                  <p className="font-['Poppins',sans-serif] font-extrabold text-[#8B8585] text-[14px]">
-                    {item.value}
-                  </p>
-                </div>
-                <div
-                  className={`h-[1px] ${item.lineWidth} max-w-full bg-[#CBD5E1] my-1.5`}
-                />
-                <p className="font-['Poppins',sans-serif] font-normal text-[#8B8585] text-[13px] sm:text-[14px] leading-none truncate">
+              <div className="min-w-0 flex-1">
+                <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+                  {item.title}
+                </p>
+                <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[14px] mt-1 leading-none">
+                  {item.value}
+                </p>
+                <div className="h-[1px] w-full max-w-[205px] bg-[#DCE4EC] my-1.5" />
+                <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12px] leading-tight truncate">
                   {item.subtitle}
                 </p>
               </div>
             </div>
 
             {item.hasChevron && (
-              <ChevronRight className="w-4 h-4 text-[#8C9BA8] group-hover:text-[#0E2841] transition-colors shrink-0" />
+              <img
+                src="/images/dashboard/chevron-right.png"
+                alt=""
+                aria-hidden="true"
+                className="w-[7px] h-[12px] object-contain shrink-0 opacity-85 group-hover:translate-x-0.5 transition-transform"
+              />
             )}
           </Link>
         ))}

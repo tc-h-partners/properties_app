@@ -4,7 +4,6 @@ import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   X,
-  Search,
   ExternalLink,
   Building2,
   Calendar,
@@ -400,13 +399,18 @@ export default function LoanListModal({
         <div className="px-6 sm:px-8 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 min-w-[240px] max-w-[420px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
+            <img
+              src="/images/ui/search-icon.png"
+              alt=""
+              aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-[25px] h-[25px] object-contain pointer-events-none"
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search lender, reference, household, suburb..."
-              className="w-full h-[38px] pl-9 pr-3 text-[13px] rounded-[8px] focus:outline-none"
+              className="w-full h-[38px] pl-[44px] pr-3 text-[13px] rounded-[8px] focus:outline-none"
             />
             {searchQuery && (
               <button

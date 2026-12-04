@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
 
 interface SearchCardProps {
   placeholder?: string;
@@ -45,31 +44,23 @@ export default function SearchCard({
   };
 
   return (
-    <div className="bg-[#F7F9FB] border border-[rgba(0,0,0,0.05)] h-[100px] rounded-[16px] relative p-0 overflow-hidden w-full transition-all hover:border-[rgba(0,0,0,0.12)]">
-      {/* Search Input styled strictly with Figma specs */}
-      <form
-        onSubmit={handleSearch}
-        style={{
-          width: "317px",
-          height: "47px",
-          top: "12px",
-          left: "15px",
-          borderRadius: "10px",
-          borderWidth: "0.8px",
-          borderStyle: "solid",
-          opacity: 1,
-        }}
-        className="absolute bg-white border-[#EAEFF4] shadow-[0px_4px_16px_rgba(14,40,65,0.06),0px_1px_3px_rgba(14,40,65,0.03)] hover:border-[#D5DCE4] hover:shadow-[0px_6px_20px_rgba(14,40,65,0.08)] focus-within:border-[#0E2841] focus-within:shadow-[0px_6px_20px_rgba(14,40,65,0.1)] transition-all flex items-center px-[14px] gap-[10px] cursor-text max-w-[calc(100%-30px)] group"
-      >
-        <Search className="w-[18px] h-[18px] text-[#717B8A] stroke-[2.2] shrink-0 transition-colors group-focus-within:text-[#0E2841]" />
-        <input
-          type="text"
-          value={query}
-          onChange={handleChange}
-          placeholder={placeholder}
-          className="w-full bg-transparent font-['Poppins',sans-serif] text-[13.5px] font-normal text-[#1A1C1E] placeholder:text-[#717B8A] focus:outline-none"
-        />
-      </form>
-    </div>
+    <form
+      onSubmit={handleSearch}
+      className="bg-white border border-[#EAEFF4] shadow-[0px_4px_16px_rgba(14,40,65,0.06),0px_1px_3px_rgba(14,40,65,0.03)] hover:border-[#D5DCE4] hover:shadow-[0px_6px_20px_rgba(14,40,65,0.08)] focus-within:border-[#0E2841] focus-within:shadow-[0px_6px_20px_rgba(14,40,65,0.1)] transition-all flex items-center px-[16px] gap-[12px] cursor-text w-full sm:w-[310px] h-[46px] rounded-[12px]"
+    >
+      <img
+        src="/images/ui/search-icon.png"
+        alt=""
+        aria-hidden="true"
+        className="w-[20px] h-[20px] object-contain shrink-0 pointer-events-none opacity-75"
+      />
+      <input
+        type="text"
+        value={query}
+        onChange={handleChange}
+        placeholder={placeholder}
+        className="w-full bg-transparent font-['Poppins',sans-serif] text-[13px] font-normal text-[#0E2841] placeholder:text-[#8C9BA8] focus:outline-none"
+      />
+    </form>
   );
 }
