@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { X, ChevronDown, Check, Calendar, Trash2 } from "lucide-react";
+import { X, ChevronDown, Check } from "lucide-react";
+import { DeleteIcon, DELETE_ICON_BTN_CLASS } from "@/components/ui/ActionIcons";
 import {
   DropdownOptionsSettings,
   getCachedDropdownSettings,
@@ -129,11 +130,11 @@ function DatePickerField({
 
   return (
     <div>
-      <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-        {label} {required && <span className="text-[#8C9BA8]">*</span>}
+      <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+        {label} {required && <span className="text-[#9E9E9E]">*</span>}
       </label>
       <div
-        className="relative w-full h-[46px] bg-white border border-[#E2E8F0] rounded-[8px] flex items-center px-3.5 cursor-pointer hover:border-[#CBD5E1] transition-colors"
+        className="input-global relative w-full h-[45.41px] rounded-[12px] flex items-center gap-[9.55px] px-[12px] py-[10px] cursor-pointer hover:border-[#C7C7C7] transition-colors"
         onClick={() => {
           try {
             inputRef.current?.showPicker();
@@ -143,8 +144,8 @@ function DatePickerField({
         }}
       >
         <span
-          className={`text-[13.5px] flex-1 select-none font-['Poppins',sans-serif] ${
-            displayVal ? "text-[#1A1C1E]" : "text-[#BCBCBC]"
+          className={`text-[14px] leading-none flex-1 select-none font-['Poppins',sans-serif] ${
+            displayVal ? "text-black" : "text-[#BCBCBC]"
           }`}
         >
           {displayVal || placeholder}
@@ -152,9 +153,15 @@ function DatePickerField({
         <button
           type="button"
           tabIndex={-1}
-          className="text-[#8C9BA8] hover:text-[#0E2841] transition-colors"
+          className="flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 transition-opacity"
         >
-          <Calendar className="w-4 h-4" />
+          <img
+            src="/images/household/calendar-input.png"
+            alt=""
+            width={18}
+            height={18}
+            className="w-[18px] h-[18px] object-contain shrink-0"
+          />
         </button>
         <input
           ref={inputRef}
@@ -407,37 +414,37 @@ export default function AddLoanModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none">
-      <div className="relative w-full max-w-[588px] sm:w-[588px] max-h-[90vh] overflow-y-auto bg-white rounded-[20px] shadow-2xl p-6 sm:p-9 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-[588px] sm:w-[588px] max-h-[92vh] overflow-y-auto bg-white rounded-[20px] shadow-2xl p-5 sm:px-[23px] sm:py-[28px] animate-in fade-in zoom-in-95 duration-150">
         {/* Figma Round Navy Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#183654] text-white flex items-center justify-center hover:bg-[#0E2841] transition-colors cursor-pointer"
+          className="absolute top-[16px] right-[18px] w-[34px] h-[34px] rounded-full bg-[#3A5978] border-[2.5px] border-[#0E2841] text-white flex items-center justify-center hover:bg-[#0E2841] transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-4 h-4 stroke-[2.5]" />
         </button>
 
         {/* Header */}
-        <div className="text-center mb-6">
-          <h2 className="text-[22px] font-bold text-[#071E36] tracking-tight font-['Poppins',sans-serif]">
+        <div className="text-center mb-[22px]">
+          <h2 className="text-[20px] font-bold text-[#071E36] tracking-tight font-['Poppins',sans-serif]">
             {initialData ? "Edit Loan Facility" : "Add Loan Facility"}
           </h2>
-          <p className="text-[13px] text-[#8C9BA8] font-normal mt-1 font-['Poppins',sans-serif]">
+          <p className="text-[13px] text-[#9E9E9E] font-normal mt-[4px] font-['Poppins',sans-serif]">
             {initialData
               ? "Update mortgage or investment loan facility details for this household."
               : "Create a new client/family profile and begin setup."}
           </p>
         </div>
 
-        {/* Form Fields matching updated UI mockup */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Form Fields matching exact Figma 542px width, 68px row height, 20px column gap */}
+        <form onSubmit={handleSubmit} className="space-y-[18px]">
           {/* Row 1: Lender * (Dropdown) & TC&H Loan * (Checkbox with text) */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-[20px]">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[13px] font-medium text-[#1A1C1E] font-['Poppins',sans-serif]">
-                  Lender <span className="text-[#8C9BA8]">*</span>
+              <div className="flex items-center justify-between mb-[6px]">
+                <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] font-['Poppins',sans-serif]">
+                  Lender <span className="text-[#9E9E9E]">*</span>
                 </label>
                 <Link
                   href="/settings?tab=dropdowns"
@@ -451,7 +458,7 @@ export default function AddLoanModal({
                 <select
                   value={lender}
                   onChange={(e) => setLender(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none appearance-none cursor-pointer font-['Poppins',sans-serif]"
                 >
                   {lendersList.map((opt) => (
                     <option key={opt} value={opt}>
@@ -459,17 +466,17 @@ export default function AddLoanModal({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
+                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
 
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                TC&amp;H Loan <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                TC&amp;H Loan <span className="text-[#9E9E9E]">*</span>
               </label>
               <div
                 onClick={() => setIsTchLoan(!isTchLoan)}
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center gap-2.5 cursor-pointer select-none hover:border-[#CBD5E1] transition-colors"
+                className="input-global w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] flex items-center gap-[9.55px] cursor-pointer select-none hover:border-[#C7C7C7] transition-colors"
                 title="Toggle TC&H Loan"
               >
                 <div
@@ -481,7 +488,11 @@ export default function AddLoanModal({
                 >
                   {isTchLoan && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                 </div>
-                <span className="text-[13px] text-[#8C9BA8] font-normal font-['Poppins',sans-serif] truncate">
+                <span
+                  className={`text-[14px] font-normal font-['Poppins',sans-serif] truncate ${
+                    isTchLoan ? "text-black" : "text-[#BCBCBC]"
+                  }`}
+                >
                   {isTchLoan ? "yes this loan written...." : "No"}
                 </span>
               </div>
@@ -489,111 +500,111 @@ export default function AddLoanModal({
           </div>
 
           {/* Row 2: Loan Reference * & Purpose * (Dropdown) */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-[20px]">
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Loan Reference <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                Loan Reference <span className="text-[#9E9E9E]">*</span>
               </label>
               <input
                 type="text"
                 value={loanReference}
                 onChange={(e) => setLoanReference(e.target.value)}
                 placeholder="select State"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
               />
             </div>
 
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Purpose <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                Purpose <span className="text-[#9E9E9E]">*</span>
               </label>
               <div className="relative">
                 <select
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none appearance-none cursor-pointer font-['Poppins',sans-serif]"
                 >
                   <option value="owner">owner</option>
                   <option value="Owner Occupied">Owner Occupied</option>
                   <option value="Investment">Investment</option>
                   <option value="Commercial">Commercial</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
+                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
           </div>
 
           {/* Row 3: Repayment * (Dropdown) & Rate Type * (Dropdown) */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-[20px]">
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Repayment <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                Repayment <span className="text-[#9E9E9E]">*</span>
               </label>
               <div className="relative">
                 <select
                   value={repayment}
                   onChange={(e) => setRepayment(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none appearance-none cursor-pointer font-['Poppins',sans-serif]"
                 >
                   <option value="Principal interest">Principal interest</option>
                   <option value="Principal & Interest">Principal & Interest</option>
                   <option value="Interest only">Interest only</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
+                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
 
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Rate Type <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                Rate Type <span className="text-[#9E9E9E]">*</span>
               </label>
               <div className="relative">
                 <select
                   value={rateType1}
                   onChange={(e) => setRateType1(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none appearance-none cursor-pointer font-['Poppins',sans-serif]"
                 >
                   <option value="owner">owner</option>
                   <option value="Variable">Variable</option>
                   <option value="Fixed">Fixed</option>
                   <option value="Split">Split</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
+                <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
               </div>
             </div>
           </div>
 
           {/* Row 4: Loan Amount ($) * & Interest Rate (%) * */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-[20px]">
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Loan Amount ($) <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                Loan Amount ($) <span className="text-[#9E9E9E]">*</span>
               </label>
               <input
                 type="text"
                 value={loanAmount}
                 onChange={(e) => setLoanAmount(e.target.value)}
                 placeholder="Variable"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
               />
             </div>
 
             <div>
-              <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Interest Rate (%) <span className="text-[#8C9BA8]">*</span>
+              <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                Interest Rate (%) <span className="text-[#9E9E9E]">*</span>
               </label>
               <input
                 type="text"
                 value={rateType2}
                 onChange={(e) => setRateType2(e.target.value)}
                 placeholder="e.g 5.34"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
               />
             </div>
           </div>
 
           {/* Row 5: Settlement Date * & IO Expiry * */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-[20px]">
             <DatePickerField
               label="Settlement Date"
               required
@@ -611,7 +622,7 @@ export default function AddLoanModal({
           </div>
 
           {/* Row 6: Fixed Expiry & Maturity Date */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-[20px]">
             <DatePickerField
               label="Fixed Expiry"
               value={fixedExpiry}
@@ -626,23 +637,23 @@ export default function AddLoanModal({
             />
           </div>
 
-          {/* Row 7: Loan Allocation & Security (Matching Screenshot) */}
-          <div className="pt-2">
-            <p className="text-[12.5px] font-semibold text-[#07315B] mb-2 font-['Poppins',sans-serif]">
+          {/* Row 7: Loan Allocation & Security (Matching Figma Screenshot) */}
+          <div className="pt-[2px]">
+            <p className="text-[11.5px] font-medium text-[#9E9E9E] mb-[6px] font-['Poppins',sans-serif]">
               Loan Allocation &amp; Security
             </p>
-            <div className="border border-[#E2E8F0] rounded-[12px] p-4 bg-[#FBFBFC] space-y-4">
+            <div className="border border-[#E6E8EC] rounded-[10px] p-[14px] bg-[#FCFCFD] space-y-[12px]">
               {/* Primary Security: Security 1 * */}
               <div>
-                <label className="block text-[12.5px] font-medium text-[#1A1C1E] mb-1 font-['Poppins',sans-serif]">
-                  Security 1 <span className="text-[#8C9BA8]">*</span>
+                <label className="block text-[12px] leading-[16px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
+                  Security 1 <span className="text-[#9E9E9E]">*</span>
                 </label>
                 <div className="relative">
                   {availableProperties.length > 0 ? (
                     <select
                       value={security1 || availableProperties[0]}
                       onChange={(e) => setSecurity1(e.target.value)}
-                      className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                      className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none appearance-none cursor-pointer font-['Poppins',sans-serif]"
                     >
                       {availableProperties.map((addr) => (
                         <option key={addr} value={addr}>
@@ -656,10 +667,10 @@ export default function AddLoanModal({
                       value={security1}
                       onChange={(e) => setSecurity1(e.target.value)}
                       placeholder="14 Bellevue Terrace, Paddington"
-                      className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
                     />
                   )}
-                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
+                  <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
                 </div>
               </div>
 
@@ -667,7 +678,7 @@ export default function AddLoanModal({
               {additionalSecurities.map((sec, idx) => (
                 <div key={`extra-sec-${idx}`} className="flex items-center gap-2">
                   <div className="flex-1">
-                    <label className="block text-[12.5px] font-medium text-[#1A1C1E] mb-1 font-['Poppins',sans-serif]">
+                    <label className="block text-[12px] leading-[16px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
                       Security {idx + 2} (Optional)
                     </label>
                     <div className="relative">
@@ -675,7 +686,7 @@ export default function AddLoanModal({
                         <select
                           value={sec}
                           onChange={(e) => handleUpdateSecurity(idx, e.target.value)}
-                          className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                          className="w-full h-[45.41px] px-[12px] py-[10px] pr-9 rounded-[12px] text-[14px] focus:outline-none appearance-none cursor-pointer font-['Poppins',sans-serif]"
                         >
                           {availableProperties.map((addr) => (
                             <option key={addr} value={addr}>
@@ -689,29 +700,29 @@ export default function AddLoanModal({
                           value={sec}
                           onChange={(e) => handleUpdateSecurity(idx, e.target.value)}
                           placeholder="Property Address"
-                          className="w-full h-[42px] px-3 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                          className="w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
                         />
                       )}
-                      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
+                      <ChevronDown className="absolute right-[12px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E9E9E] pointer-events-none" />
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveSecurity(idx)}
-                    className="mt-5 p-2 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                    className={`mt-5 ${DELETE_ICON_BTN_CLASS}`}
                     title="Remove Security"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <DeleteIcon />
                   </button>
                 </div>
               ))}
 
               {/* + Add Security Button */}
-              <div className="pt-1">
+              <div className="pt-[2px]">
                 <button
                   type="button"
                   onClick={handleAddSecurity}
-                  className="text-[12.5px] font-medium text-[#07315B] hover:text-[#0E2841] transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="text-[12px] font-semibold text-[#1A1C1E] hover:text-[#0E2841] transition-colors cursor-pointer flex items-center gap-1.5 font-['Poppins',sans-serif]"
                 >
                   <span>+ Add Security</span>
                 </button>
@@ -720,11 +731,11 @@ export default function AddLoanModal({
           </div>
 
           {/* Centered Add / Save Loan Button */}
-          <div className="pt-3 flex justify-center">
+          <div className="pt-[6px] flex justify-center">
             <button
               type="submit"
               disabled={submitting}
-              className="w-[335px] max-w-full h-[52px] bg-[#0E2841] hover:bg-[#153B5E] disabled:opacity-50 text-white font-['Poppins',sans-serif] font-semibold text-[14px] leading-[100%] tracking-[0px] rounded-[8px] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+              className="w-[335px] max-w-full h-[48px] bg-[#0E2841] hover:bg-[#153B5E] disabled:opacity-50 text-white font-['Poppins',sans-serif] font-semibold text-[14px] leading-[100%] tracking-[0px] rounded-[8px] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
             >
               {submitting
                 ? initialData

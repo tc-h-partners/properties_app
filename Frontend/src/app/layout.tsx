@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins, Familjen_Grotesk } from "next/font/google";
+import RouteProgressBar from "@/components/ui/RouteProgressBar";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${familjenGrotesk.variable}`}>
       <body className={`${poppins.className} min-h-screen bg-slate-900 font-sans`}>
+        <RouteProgressBar />
         {children}
       </body>
     </html>

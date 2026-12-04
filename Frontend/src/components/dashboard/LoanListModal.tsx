@@ -400,7 +400,7 @@ export default function LoanListModal({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search lender, reference, household, suburb..."
-              className="w-full h-[38px] pl-9 pr-3 text-[13px] bg-white border border-[#CBD5E1] rounded-[8px] focus:outline-none focus:border-[#0E2841] text-[#0E2841] placeholder-[#94A3B8]"
+              className="w-full h-[38px] pl-9 pr-3 text-[13px] rounded-[8px] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -421,7 +421,7 @@ export default function LoanListModal({
               <select
                 value={selectedLender}
                 onChange={(e) => setSelectedLender(e.target.value)}
-                className="h-[34px] px-2.5 bg-white border border-[#CBD5E1] rounded-[8px] text-[12.5px] text-[#0E2841] font-medium focus:outline-none focus:border-[#0E2841]"
+                className="h-[34px] px-2.5 rounded-[8px] text-[12.5px] font-medium focus:outline-none"
               >
                 <option value="ALL">All Lenders</option>
                 {lenders.map((l) => (

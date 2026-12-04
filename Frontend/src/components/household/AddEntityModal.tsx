@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { X, ChevronDown, Calendar } from "lucide-react";
+import { X, ChevronDown } from "lucide-react";
 
 export interface EntityFormData {
   name: string;
@@ -246,7 +246,7 @@ export default function AddEntityModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Abel Summers"
-                className="w-full h-[46px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
               />
             </div>
 
@@ -260,7 +260,7 @@ export default function AddEntityModal({
                     required
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="w-full h-[46px] px-3.5 pr-8 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] focus:outline-none appearance-none cursor-pointer"
+                    className="w-full h-[46px] px-3.5 pr-8 rounded-[10px] text-[14px] focus:outline-none appearance-none cursor-pointer"
                   >
                     <option value="Discretionary Trust">Discretionary Trust</option>
                     <option value="Individual">Individual</option>
@@ -281,7 +281,7 @@ export default function AddEntityModal({
                   value={abn}
                   onChange={(e) => setAbn(e.target.value)}
                   placeholder="e.g. 64 901 823 441"
-                  className="w-full h-[46px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841]"
+                  className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
                 />
               </div>
             </div>
@@ -297,7 +297,7 @@ export default function AddEntityModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter email address"
-                  className="w-full h-[46px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841]"
+                  className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
                 />
               </div>
 
@@ -311,7 +311,7 @@ export default function AddEntityModal({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="5985554445"
-                  className="w-full h-[46px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841]"
+                  className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
                 />
               </div>
             </div>
@@ -333,7 +333,7 @@ export default function AddEntityModal({
                       dateInputRef.current?.showPicker();
                     } catch {}
                   }}
-                  className="w-full h-[46px] px-3.5 pr-10 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841] cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="w-full h-[46px] px-3.5 pr-10 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                 />
                 <button
                   type="button"
@@ -345,9 +345,15 @@ export default function AddEntityModal({
                       dateInputRef.current?.focus();
                     }
                   }}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0E2841] transition-colors cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <img
+                    src="/images/household/calendar-input.png"
+                    alt=""
+                    width={18}
+                    height={18}
+                    className="w-[18px] h-[18px] object-contain shrink-0"
+                  />
                 </button>
               </div>
             </div>

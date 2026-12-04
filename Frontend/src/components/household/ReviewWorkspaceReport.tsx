@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Pencil,
   Clock,
   Route,
   Plus,
@@ -13,7 +12,6 @@ import {
   Home,
   Building2,
   PiggyBank,
-  Trash2,
   Filter,
   Check,
   CheckCircle2,
@@ -21,6 +19,11 @@ import {
   BarChart3,
   TrendingUp,
 } from "lucide-react";
+import {
+  EditIcon,
+  DeleteIcon,
+  EDIT_ICON_BTN_CLASS,
+} from "@/components/ui/ActionIcons";
 import {
   createInsightApi,
   updateInsightApi,
@@ -114,6 +117,316 @@ function fmtMillions(val: any): string {
     return `$${Math.round(num / 1000)}k`;
   }
   return `$${Math.round(num)}`;
+}
+
+type ChartTimeframe = "1 Year" | "3 Years" | "5 Years" | "10 Years" | "All Time";
+
+const CHART_TIMEFRAME_OPTIONS: ChartTimeframe[] = [
+  "1 Year",
+  "3 Years",
+  "5 Years",
+  "10 Years",
+  "All Time",
+];
+
+interface WaveChartPoint {
+  id: number;
+  label: string;
+  shortLabel: string;
+  numericValue: number;
+  value: string;
+  trend: "up" | "down";
+  x: number;
+  y: number;
+  showAxisLabel: boolean;
+}
+
+interface WaveChartSeries {
+  points: WaveChartPoint[];
+  yTicks: string[];
+  linePath: string;
+  areaPath: string;
+  plotW: number;
+  plotH: number;
+  padX: number;
+  padTop: number;
+  padBottom: number;
+}
+
+function buildSmoothSvgPath(
+  pts: Array<{ x: number; y: number }>,
+  minY: number,
+  maxY: number
+): string {
+  if (pts.length === 0) return "";
+  if (pts.length === 1) {
+    return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  }
+  if (pts.length === 2) {
+    return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)} L ${pts[1].x.toFixed(2)} ${pts[1].y.toFixed(2)}`;
+  }
+  const clampY = (val: number) => Math.max(minY, Math.min(maxY, val));
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const tension = 0.22;
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d;
+}
+
+function buildWaveChartSeries(
+  timeframe: ChartTimeframe,
+  metric: string,
+  endYear: number,
+  overrideTitle?: string
+): WaveChartSeries {
+  const plotW = 470;
+  const plotH = 156;
+  const padX = 12;
+  const padTop = 14;
+  const padBottom = 10;
+
+  type MetricProfile = {
+    annualValues: number[]; // 16 points: offset -15 .. 0 (endYear)
+    quarterlyValues: number[]; // 5 points for 1 Year: Q4 prev .. Q4 current
+    yMin: number;
+    yMax: number;
+    formatValue: (v: number) => string;
+    formatTick: (v: number) => string;
+  };
+
+  const fmtPct = (v: number) => `${v.toFixed(2)}%`;
+  const fmtPctTick = (v: number) => `${Math.round(v)}%`;
+  const fmtDollarK = (v: number) =>
+    v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}k`;
+  const fmtDollarKTick = (v: number) =>
+    v === 0
+      ? "$0"
+      : v >= 1000
+      ? `$${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}M`
+      : `$${Math.round(v)}k`;
+  const fmtCash = (v: number) =>
+    `${v < 0 ? "-" : ""}$${Math.abs(Math.round(v)).toLocaleString("en-AU")}`;
+
+  const PROFILES: Record<string, MetricProfile> = {
+    "Total Property Return": {
+      annualValues: [
+        3.15, 3.42, 2.98, 3.85, 4.12, 3.65, 4.2, 3.9, 3.1, 2.65, 2.1, 2.28,
+        5.84, 3.12, 2.95, 3.68,
+      ],
+      quarterlyValues: [2.95, 3.18, 3.52, 3.34, 3.68],
+      yMin: 0,
+      yMax: 10,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Property Value": {
+      annualValues: [
+        340, 365, 390, 425, 455, 480, 510, 535, 560, 590, 620, 680, 720, 780,
+        840, 890,
+      ],
+      quarterlyValues: [840, 852, 865, 878, 890],
+      yMin: 0,
+      yMax: 1000,
+      formatValue: fmtDollarK,
+      formatTick: fmtDollarKTick,
+    },
+    "Total Loans": {
+      annualValues: [
+        890, 875, 860, 842, 825, 810, 792, 775, 758, 740, 720, 705, 690, 670,
+        625, 595,
+      ],
+      quarterlyValues: [625, 618, 610, 603, 595],
+      yMin: 0,
+      yMax: 1000,
+      formatValue: fmtDollarK,
+      formatTick: fmtDollarKTick,
+    },
+    "Total Equity": {
+      annualValues: [
+        12, 16, 20, 24, 28, 30, 32, 34, 36, 38, 40, 65, 95, 125, 190, 245,
+      ],
+      quarterlyValues: [190, 204, 218, 232, 245],
+      yMin: 0,
+      yMax: 300,
+      formatValue: fmtDollarK,
+      formatTick: fmtDollarKTick,
+    },
+    "LVR (Loan-to-Value Ratio)": {
+      annualValues: [
+        96.5, 96.0, 95.5, 95.0, 94.5, 94.0, 93.6, 93.2, 92.8, 92.4, 92.0, 89.5,
+        86.0, 83.5, 77.0, 71.5,
+      ],
+      quarterlyValues: [77.0, 75.8, 74.4, 72.9, 71.5],
+      yMin: 0,
+      yMax: 100,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Debt Amortization": {
+      annualValues: [
+        2.4, 2.8, 3.1, 3.5, 3.9, 4.1, 4.4, 4.8, 5.1, 5.4, 5.7, 6.2, 6.8, 7.1,
+        7.6, 8.2,
+      ],
+      quarterlyValues: [7.6, 7.75, 7.9, 8.05, 8.2],
+      yMin: 0,
+      yMax: 10,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Cash Flow": {
+      annualValues: [
+        1450, 1580, 1720, 1640, 1890, 2050, 1920, 2180, 2340, 2210, 2150, 2310,
+        2680, 2490, 2610, 2877,
+      ],
+      quarterlyValues: [2610, 2680, 2745, 2810, 2877],
+      yMin: 0,
+      yMax: 3500,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+  };
+
+  let profileKey = "Total Property Return";
+  if (PROFILES[metric]) {
+    profileKey = metric;
+  } else if (
+    metric.toLowerCase().includes("loan") ||
+    metric.toLowerCase().includes("debt")
+  ) {
+    profileKey = "Total Loans";
+  } else if (
+    metric.toLowerCase().includes("equity") &&
+    !metric.toLowerCase().includes("roe") &&
+    !metric.toLowerCase().includes("return")
+  ) {
+    profileKey = "Total Equity";
+  } else if (metric.toLowerCase().includes("value")) {
+    profileKey = "Property Value";
+  } else if (metric.toLowerCase().includes("lvr")) {
+    profileKey = "LVR (Loan-to-Value Ratio)";
+  } else if (
+    metric.toLowerCase().includes("cash flow") ||
+    metric.toLowerCase().includes("rent")
+  ) {
+    profileKey = "Cash Flow";
+  } else if (
+    overrideTitle === "Debt Amortization & Equity Build-Up" &&
+    metric === "Total Property Return"
+  ) {
+    profileKey = "Debt Amortization";
+  }
+
+  const profile = PROFILES[profileKey];
+  const { yMin, yMax, formatValue, formatTick } = profile;
+
+  let rawSeries: Array<{
+    label: string;
+    shortLabel: string;
+    val: number;
+    showAxisLabel: boolean;
+  }> = [];
+
+  if (timeframe === "1 Year") {
+    const prevYrShort = String(endYear - 1).slice(-2);
+    const curYrShort = String(endYear).slice(-2);
+    const qLabels = [
+      `Q4 FY${prevYrShort}`,
+      `Q1 FY${curYrShort}`,
+      `Q2 FY${curYrShort}`,
+      `Q3 FY${curYrShort}`,
+      `Q4 FY${curYrShort}`,
+    ];
+    rawSeries = qLabels.map((lbl, idx) => ({
+      label: lbl,
+      shortLabel: lbl,
+      val: profile.quarterlyValues[idx] ?? profile.quarterlyValues[0],
+      showAxisLabel: true,
+    }));
+  } else {
+    const spanYears =
+      timeframe === "3 Years"
+        ? 3
+        : timeframe === "5 Years"
+        ? 5
+        : timeframe === "10 Years"
+        ? 10
+        : 15;
+    const count = spanYears + 1;
+    const startIdx = profile.annualValues.length - count;
+    const labelStep =
+      timeframe === "10 Years" ? 2 : timeframe === "All Time" ? 3 : 1;
+
+    for (let i = 0; i < count; i++) {
+      const fy = endYear - spanYears + i;
+      const val = profile.annualValues[startIdx + i] ?? profile.annualValues[0];
+      rawSeries.push({
+        label: `FY ${fy}`,
+        shortLabel: `FY ${fy}`,
+        val,
+        showAxisLabel: i % labelStep === 0 || i === count - 1,
+      });
+    }
+  }
+
+  const usableW = plotW - padX * 2;
+  const usableH = plotH - padTop - padBottom;
+  const valueSpan = Math.max(0.0001, yMax - yMin);
+
+  const points: WaveChartPoint[] = rawSeries.map((item, idx) => {
+    const x =
+      rawSeries.length === 1
+        ? padX + usableW / 2
+        : padX + (idx / (rawSeries.length - 1)) * usableW;
+    const clampedNorm = Math.max(0, Math.min(1, (item.val - yMin) / valueSpan));
+    const y = padTop + (1 - clampedNorm) * usableH;
+    const prevVal = idx > 0 ? rawSeries[idx - 1].val : item.val;
+    const trend: "up" | "down" = item.val >= prevVal ? "up" : "down";
+    return {
+      id: idx,
+      label: item.label,
+      shortLabel: item.shortLabel,
+      numericValue: item.val,
+      value: formatValue(item.val),
+      trend,
+      x,
+      y,
+      showAxisLabel: item.showAxisLabel,
+    };
+  });
+
+  const linePath = buildSmoothSvgPath(points, padTop, plotH - padBottom);
+  const areaPath =
+    points.length >= 2
+      ? `${linePath} L ${points[points.length - 1].x.toFixed(2)} ${plotH.toFixed(2)} L ${points[0].x.toFixed(2)} ${plotH.toFixed(2)} Z`
+      : "";
+
+  // 6 evenly spaced ticks from yMax down to yMin
+  const yTicks = Array.from({ length: 6 }, (_, i) => {
+    const v = yMax - (i / 5) * (yMax - yMin);
+    return formatTick(v);
+  });
+
+  return {
+    points,
+    yTicks,
+    linePath,
+    areaPath,
+    plotW,
+    plotH,
+    padX,
+    padTop,
+    padBottom,
+  };
 }
 
 const NET_YIELD_POINTS = [
@@ -1174,10 +1487,23 @@ interface ReviewPropertyCard {
     }
   };
 
-  // Hover states for interactive charts
+  // Hover states & timeframe selector for interactive charts
   const [hoveredYieldPointIndex, setHoveredYieldPointIndex] = useState<
     number | null
   >(null);
+  const [chartTimeframe, setChartTimeframe] =
+    useState<ChartTimeframe>("5 Years");
+  const [isChartTimeframeOpen, setIsChartTimeframeOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isChartTimeframeOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsChartTimeframeOpen(false);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isChartTimeframeOpen]);
+
   const [hoveredBenchmarkBarId, setHoveredBenchmarkBarId] = useState<
     string | null
   >(null);
@@ -2094,35 +2420,50 @@ interface ReviewPropertyCard {
     </div>
   );
 
-  // Exact Figma Wave Chart (from 1044:9552 & 768:5705 using downloaded Figma SVGs) — Interactive on Hover & Metric reactive
+  // Dynamic Interactive Wave Chart — Timeframe, Hover & Metric Reactive
   const renderNetYieldChart = (overrideTitle?: string, fullHeight = false) => {
     const config = METRIC_CHART_CONFIGS[selectedMetric];
     const title = overrideTitle || config?.waveTitle || "Net Yield History & Trend";
-    const sub = config?.waveSubtitle || "Annual net operating yield after all property outgoings across financial years";
-    const points = config?.points || NET_YIELD_POINTS;
+    const sub =
+      config?.waveSubtitle ||
+      "Annual net operating yield after all property outgoings across financial years";
 
+    const endYear = Number(reviewYear) || 2026;
+    const series = buildWaveChartSeries(
+      chartTimeframe,
+      selectedMetric,
+      endYear,
+      overrideTitle
+    );
+    const { points, yTicks, linePath, areaPath, plotW, plotH, padX } = series;
+
+    const defaultIdx = Math.max(
+      0,
+      Math.min(points.length - 1, Math.floor((points.length - 1) * 0.65))
+    );
     const activeIdx =
-      hoveredYieldPointIndex !== null ? hoveredYieldPointIndex : 4;
-    const activePoint = points[activeIdx] || points[4] || points[0];
+      hoveredYieldPointIndex !== null && hoveredYieldPointIndex < points.length
+        ? hoveredYieldPointIndex
+        : defaultIdx;
+    const activePoint = points[activeIdx] || points[0];
 
-    const dotContainerX = 21.82 + activePoint.cx;
-    const dotContainerY = (fullHeight ? 6.47 : 4) + activePoint.cy * (fullHeight ? 1 : 90 / 108.39);
-    const isTooltipFlippedBelow = dotContainerY < 45;
+    const dotLeftPct = (activePoint.x / plotW) * 100;
+    const dotTopPct = (activePoint.y / plotH) * 100;
+    const isTooltipFlippedBelow = dotTopPct < 30;
+    const tooltipLeftPct = Math.max(13, Math.min(87, dotLeftPct));
 
-    const rawTooltipLeft = dotContainerX - 41.657;
-    const tooltipLeft = Math.max(0, Math.min(426, rawTooltipLeft));
-    const tooltipTop = isTooltipFlippedBelow
-      ? dotContainerY + 9
-      : dotContainerY - (fullHeight ? 44 : 48.293);
+    const svgIdSuffix = `${title.replace(/[^a-zA-Z0-9]/g, "")}-${fullHeight ? "full" : "compact"}`;
+    const gradId = `waveGrad-${svgIdSuffix}`;
+    const shadowId = `waveShadow-${svgIdSuffix}`;
 
     const handleWaveMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const relX = e.clientX - rect.left;
+      if (rect.width <= 0) return;
+      const relX = ((e.clientX - rect.left) / rect.width) * plotW;
       let closestIdx = 0;
       let minDist = Infinity;
       points.forEach((pt, idx) => {
-        const ptX = 21.82 + pt.cx;
-        const dist = Math.abs(relX - ptX);
+        const dist = Math.abs(relX - pt.x);
         if (dist < minDist) {
           minDist = dist;
           closestIdx = idx;
@@ -2131,382 +2472,364 @@ interface ReviewPropertyCard {
       setHoveredYieldPointIndex(closestIdx);
     };
 
-    if (fullHeight) {
-      return (
-        <div className="bg-white flex flex-col gap-[13.6px] h-[290px] items-start overflow-hidden pl-[24px] pr-[20px] py-[20px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] w-full">
-          <div className="flex items-center justify-between w-full">
-            <div className="flex flex-col gap-[4px] items-start">
-              <p className="font-['Poppins',sans-serif] font-semibold leading-[1.4] text-[#0e2841] text-[10.5px] tracking-[-0.19px]">
-                {title}
-              </p>
-              <p className="font-['Poppins',sans-serif] font-medium leading-[1.4] text-[#bcbcbc] text-[10px] tracking-[-0.19px]">
-                {sub}
-              </p>
-            </div>
-            <div className="bg-white border-[#07315b] border border-solid flex gap-[4px] items-center pl-[12px] pr-[8px] py-[6px] rounded-[8px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] shrink-0 cursor-pointer">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[11.5px]">
-                5 Years
-              </span>
-              <img
-                src="/images/settings/c739e.svg"
-                alt=""
-                width={15}
-                height={15}
-                className="w-[15px] h-[15px] shrink-0"
-              />
-            </div>
-          </div>
+    const handleSelectTimeframe = (option: ChartTimeframe) => {
+      setChartTimeframe(option);
+      setHoveredYieldPointIndex(null);
+      setIsChartTimeframeOpen(false);
+    };
 
-          <div className="w-full overflow-x-auto">
+    const renderTimeframeDropdown = () => (
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsChartTimeframeOpen((prev) => !prev)}
+          aria-haspopup="listbox"
+          aria-expanded={isChartTimeframeOpen}
+          className={`bg-white border-[#07315b] border border-solid flex items-center shrink-0 cursor-pointer transition-colors hover:bg-[#f4f7fa] focus:outline-none focus:ring-2 focus:ring-[#07315b]/20 ${
+            fullHeight
+              ? "gap-[4px] pl-[12px] pr-[8px] py-[6px] rounded-[8px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)]"
+              : "gap-[3px] pl-[8px] pr-[5px] py-[4px] rounded-[6px] shadow-2xs"
+          }`}
+        >
+          <span
+            className={`font-['Poppins',sans-serif] font-medium text-[#0e2841] whitespace-nowrap ${
+              fullHeight ? "text-[11.5px]" : "text-[10.5px]"
+            }`}
+          >
+            {chartTimeframe}
+          </span>
+          <img
+            src={
+              fullHeight
+                ? "/images/settings/c739e.svg"
+                : "/images/review/282b5.svg"
+            }
+            alt=""
+            width={fullHeight ? 15 : 14}
+            height={fullHeight ? 15 : 14}
+            className={`${
+              fullHeight ? "w-[15px] h-[15px]" : "size-[14px]"
+            } shrink-0 transition-transform duration-150 ${
+              isChartTimeframeOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {isChartTimeframeOpen && (
+          <>
             <div
-              onMouseMove={handleWaveMouseMove}
-              onMouseLeave={() => setHoveredYieldPointIndex(null)}
-              className="relative flex flex-col gap-[8px] items-start w-[514px] h-[195px] cursor-crosshair"
+              className="fixed inset-0 z-40"
+              onClick={() => setIsChartTimeframeOpen(false)}
+            />
+            <div
+              role="listbox"
+              aria-label="Select chart timeframe"
+              className="absolute right-0 mt-1.5 w-[132px] bg-white rounded-[10px] shadow-[0px_10px_28px_rgba(7,49,91,0.14)] border border-[#dce4e8] p-1 z-50"
             >
-              <div className="flex gap-[9.7px] items-start">
-                <div className="flex flex-col font-semibold gap-[18px] items-start leading-normal text-[#6b6b6b] text-[9.7px] tracking-[-0.194px] whitespace-nowrap select-none">
-                  <span>10%</span>
-                  <span>8%</span>
-                  <span>6%</span>
-                  <span>4%</span>
-                  <span>2%</span>
-                  <span>0%</span>
-                </div>
-                <div className="h-[156.923px] relative shrink-0 w-[462.795px]">
-                  <img
-                    src="/images/review/80cb1.svg"
-                    alt=""
-                    className="absolute block inset-0 max-w-none size-full opacity-80"
-                  />
-                </div>
-              </div>
-
-              <div className="absolute h-[142.364px] left-[25.86px] top-[3.24px] w-[482.474px] pointer-events-none">
-                <img
-                  src="/images/review/9416d.svg"
-                  alt=""
-                  className="block max-w-none size-full"
-                />
-              </div>
-
-              {hoveredYieldPointIndex !== null && (
-                <div
-                  style={{ left: `${dotContainerX}px` }}
-                  className="absolute top-[4px] h-[155px] w-[1px] border-l border-dashed border-[#07315B]/40 pointer-events-none transition-all duration-150"
-                />
-              )}
-
-              <div className="absolute h-[108.39px] left-[21.82px] top-[6.47px] w-[492.172px]">
-                <svg
-                  width="492.172"
-                  height="108.39"
-                  viewBox="0 0 492.172 108.39"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="overflow-visible block size-full"
-                >
-                  {points.map((pt, idx) => {
-                    const isActive = idx === activeIdx;
-                    const isHovered = idx === hoveredYieldPointIndex;
-                    return (
-                      <g
-                        key={pt.id}
-                        onMouseEnter={() => setHoveredYieldPointIndex(idx)}
-                        className="cursor-pointer"
-                      >
-                        <circle cx={pt.cx} cy={pt.cy} r={16} fill="transparent" />
-                        {isHovered && (
-                          <circle
-                            cx={pt.cx}
-                            cy={pt.cy}
-                            r={9.5}
-                            fill="#07315B"
-                            fillOpacity={0.16}
-                          />
-                        )}
-                        <ellipse
-                          cx={pt.cx}
-                          cy={pt.cy}
-                          rx={isHovered ? 6.4 : 5.65715}
-                          ry={isHovered ? 6.4 : 5.66219}
-                          fill={isActive ? "#07315B" : "white"}
-                          stroke="#07315B"
-                          strokeWidth={2.42557}
-                          className="transition-all duration-150"
-                        />
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-
-              <div className="absolute bottom-[10px] flex gap-[37.97px] items-start left-[19.4px] text-[#6b6b6b] text-[9.7px] font-semibold tracking-[-0.194px] whitespace-nowrap">
-                {[
-                  "FY 2021",
-                  "FY 2022",
-                  "FY 2023",
-                  "FY 2024",
-                  "FY 2025",
-                  "FY 2026",
-                  "FY 2022",
-                ].map((lbl, lblIdx) => {
-                  const isLblActive =
-                    hoveredYieldPointIndex !== null &&
-                    activePoint.labelIndex === lblIdx;
-                  return (
-                    <span
-                      key={`${lbl}-${lblIdx}`}
-                      className={`transition-colors duration-150 ${
-                        isLblActive ? "text-[#0e2841] font-bold" : ""
-                      }`}
-                    >
-                      {lbl}
-                    </span>
-                  );
-                })}
-                <div
-                  style={{ left: `${activePoint.underlineLeft}px` }}
-                  className="absolute h-0 top-[18px] w-[13.74px] transition-all duration-150"
-                >
-                  <img
-                    src="/images/review/ceac1.svg"
-                    alt=""
-                    className="block max-w-none w-[14px] h-[2px]"
-                  />
-                </div>
-              </div>
-
-              <div
-                style={{
-                  left: `${tooltipLeft}px`,
-                  top: `${tooltipTop}px`,
-                }}
-                className="absolute h-[38.65px] w-[88px] pointer-events-none transition-all duration-150 z-10"
-              >
-                <img
-                  src="/images/review/85fe1.svg"
-                  alt=""
-                  className={`absolute block inset-0 max-w-none size-full ${
-                    isTooltipFlippedBelow ? "scale-y-[-1]" : ""
-                  }`}
-                />
-                <div
-                  style={{
-                    top: isTooltipFlippedBelow ? "14px" : "8.2px",
-                  }}
-                  className="absolute bg-white flex h-[14.5px] items-center justify-center left-[12px] rounded-full w-[14.5px]"
-                >
-                  <img
-                    src="/images/review/0d7f6.svg"
-                    alt=""
-                    className={`size-[8px] transition-transform duration-150 ${
-                      activePoint.trend === "down" ? "rotate-40" : "-rotate-40"
+              {CHART_TIMEFRAME_OPTIONS.map((option) => {
+                const isSelected = chartTimeframe === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectTimeframe(option)}
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[7px] font-['Poppins',sans-serif] text-[11.5px] transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#eef4f9] text-[#07315b] font-semibold"
+                        : "text-[#475569] font-medium hover:bg-[#f6f9fb] hover:text-[#0e2841]"
                     }`}
-                  />
-                </div>
-                <p
-                  style={{
-                    top: isTooltipFlippedBelow ? "12px" : "6.5px",
-                  }}
-                  className="absolute font-semibold leading-[1.4] left-[31px] text-[11.3px] text-white tracking-[-0.22px] whitespace-nowrap"
-                >
-                  P: {activePoint.value}
-                </p>
-              </div>
+                  >
+                    <span>{option}</span>
+                    {isSelected && (
+                      <Check className="w-3.5 h-3.5 text-[#07315b] shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          </div>
-        </div>
-      );
-    }
+          </>
+        )}
+      </div>
+    );
+
+    const gridPoints = points.filter((pt) => pt.showAxisLabel);
+    const plotHeightClass = fullHeight ? "h-[156px]" : "h-[82px]";
+    const dotSizeClass = fullHeight ? "w-[11px] h-[11px]" : "w-[9px] h-[9px]";
 
     return (
-      <div className="bg-white flex flex-col gap-[4px] h-[155px] items-start overflow-hidden px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)] w-full">
-        <div className="flex items-center justify-between w-full">
-          <div className="flex flex-col gap-[2px] items-start">
-            <p className="font-['Poppins',sans-serif] font-semibold leading-[1.3] text-[#0e2841] text-[11px] tracking-[-0.19px]">
+      <div
+        className={`bg-white flex flex-col items-start overflow-visible w-full ${
+          fullHeight
+            ? "gap-[13.6px] h-[290px] pl-[24px] pr-[20px] py-[20px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]"
+            : "gap-[4px] h-[155px] px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)]"
+        }`}
+      >
+        {/* Header Row */}
+        <div className="flex items-center justify-between gap-3 w-full">
+          <div
+            className={`flex flex-col items-start min-w-0 ${
+              fullHeight ? "gap-[4px]" : "gap-[2px]"
+            }`}
+          >
+            <p
+              className={`font-['Poppins',sans-serif] font-semibold text-[#0e2841] tracking-[-0.19px] truncate max-w-full ${
+                fullHeight
+                  ? "leading-[1.4] text-[10.5px]"
+                  : "leading-[1.3] text-[11px]"
+              }`}
+            >
               {title}
             </p>
-            <p className="font-['Poppins',sans-serif] font-medium leading-[1.3] text-[#8C9BA8] text-[9.5px] tracking-[-0.19px]">
+            <p
+              className={`font-['Poppins',sans-serif] font-medium tracking-[-0.19px] truncate max-w-full ${
+                fullHeight
+                  ? "leading-[1.4] text-[#bcbcbc] text-[10px]"
+                  : "leading-[1.3] text-[#8C9BA8] text-[9.5px]"
+              }`}
+            >
               {sub}
             </p>
           </div>
-          <div className="bg-white border-[#07315b] border-[0.821px] border-solid flex gap-[3px] items-center pl-[8px] pr-[5px] py-[4px] rounded-[6px] shadow-2xs shrink-0 cursor-pointer">
-            <span className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[10.5px]">
-              5 Years
-            </span>
-            <img
-              src="/images/review/282b5.svg"
-              alt=""
-              className="size-[14px]"
-            />
-          </div>
+          {renderTimeframeDropdown()}
         </div>
 
-        {/* Wave + Grid Area using exact coordinates */}
-        <div className="w-full overflow-x-auto">
-          <div
-            onMouseMove={handleWaveMouseMove}
-            onMouseLeave={() => setHoveredYieldPointIndex(null)}
-            className="relative flex flex-col gap-[6px] items-start w-[514px] h-[135px] cursor-crosshair"
-          >
-            <div className="flex gap-[9.7px] items-start">
-              <div className="flex flex-col font-semibold gap-[10px] items-start leading-normal text-[#6b6b6b] text-[9px] tracking-[-0.194px] whitespace-nowrap select-none">
-                <span>10%</span>
-                <span>8%</span>
-                <span>6%</span>
-                <span>4%</span>
-                <span>2%</span>
-                <span>0%</span>
-              </div>
-              <div className="h-[110px] relative shrink-0 w-[462.795px]">
-                <img
-                  src="/images/review/80cb1.svg"
-                  alt=""
-                  className="absolute block inset-0 max-w-none size-full opacity-80"
-                />
-              </div>
+        {/* Chart Area: Y-Axis + Responsive Dynamic Wave Plot + X-Axis */}
+        <div className="w-full flex-1 flex flex-col justify-between min-h-0">
+          <div className="flex items-stretch gap-[10px] w-full">
+            {/* Y-Axis Labels */}
+            <div
+              className={`flex flex-col justify-between font-semibold text-[#6b6b6b] tracking-[-0.194px] whitespace-nowrap select-none text-right min-w-[28px] py-[2px] ${
+                fullHeight ? "text-[9.7px] h-[156px]" : "text-[8.5px] h-[82px]"
+              }`}
+            >
+              {yTicks.map((tick, idx) => (
+                <span key={`${tick}-${idx}`} className="leading-none">
+                  {tick}
+                </span>
+              ))}
             </div>
 
-            <div className="absolute h-[105px] left-[25.86px] top-[2px] w-[482.474px] pointer-events-none">
-              <img
-                src="/images/review/9416d.svg"
-                alt=""
-                className="block max-w-none size-full"
-              />
-            </div>
-
-            {/* Vertical hover indicator line */}
-            {hoveredYieldPointIndex !== null && (
-              <div
-                style={{ left: `${dotContainerX}px` }}
-                className="absolute top-[4px] h-[110px] w-[1px] border-l border-dashed border-[#07315B]/40 pointer-events-none transition-all duration-150"
-              />
-            )}
-
-            {/* Interactive SVG Dots along the wave */}
-            <div className="absolute h-[90px] left-[21.82px] top-[4px] w-[492.172px]">
+            {/* Interactive SVG Plot Container */}
+            <div
+              onMouseMove={handleWaveMouseMove}
+              onMouseLeave={() => setHoveredYieldPointIndex(null)}
+              className={`relative flex-1 ${plotHeightClass} cursor-crosshair select-none`}
+            >
+              {/* Dynamic Grid + Gradient Area + Smooth Curve SVG */}
               <svg
-                width="492.172"
-                height="90"
-                viewBox="0 0 492.172 108.39"
+                viewBox={`0 0 ${plotW} ${plotH}`}
+                preserveAspectRatio="none"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="overflow-visible block size-full"
+                className="block size-full overflow-visible pointer-events-none"
               >
-                {points.map((pt, idx) => {
-                  const isActive = idx === activeIdx;
-                  const isHovered = idx === hoveredYieldPointIndex;
-                  return (
-                    <g
-                      key={pt.id}
-                      onMouseEnter={() => setHoveredYieldPointIndex(idx)}
-                      className="cursor-pointer"
-                    >
-                      <circle
-                        cx={pt.cx}
-                        cy={pt.cy}
-                        r={16}
-                        fill="transparent"
-                      />
-                      {isHovered && (
-                        <circle
-                          cx={pt.cx}
-                          cy={pt.cy}
-                          r={9.5}
-                          fill="#07315B"
-                          fillOpacity={0.16}
-                        />
-                      )}
-                      <ellipse
-                        cx={pt.cx}
-                        cy={pt.cy}
-                        rx={isHovered ? 6.4 : 5.65715}
-                        ry={isHovered ? 6.4 : 5.66219}
-                        fill={isActive ? "#07315B" : "white"}
-                        stroke="#07315B"
-                        strokeWidth={2.42557}
-                        className="transition-all duration-150"
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
+                <defs>
+                  <linearGradient
+                    id={gradId}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor="#07315B" stopOpacity="0.42" />
+                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </linearGradient>
+                  <filter
+                    id={shadowId}
+                    x="-5%"
+                    y="-25%"
+                    width="110%"
+                    height="160%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="4"
+                      stdDeviation="4"
+                      floodColor="#4D5BD4"
+                      floodOpacity="0.24"
+                    />
+                  </filter>
+                </defs>
 
-            {/* X-Axis Labels + Active Underline */}
-            <div className="absolute bottom-[2px] flex gap-[37.97px] items-start left-[19.4px] text-[#6b6b6b] text-[9px] font-semibold tracking-[-0.194px] whitespace-nowrap">
-              {[
-                "FY 2021",
-                "FY 2022",
-                "FY 2023",
-                "FY 2024",
-                "FY 2025",
-                "FY 2026",
-                "FY 2022",
-              ].map((lbl, lblIdx) => {
-                const isLblActive =
-                  hoveredYieldPointIndex !== null &&
-                  activePoint.labelIndex === lblIdx;
+                {/* Vertical Grid Lines at Axis Ticks */}
+                {gridPoints.map((pt) => (
+                  <line
+                    key={`grid-${pt.id}`}
+                    x1={pt.x}
+                    y1={0}
+                    x2={pt.x}
+                    y2={plotH}
+                    stroke="#E8E8E8"
+                    strokeWidth="0.9"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+
+                {/* Left Y-Axis Spine & Bottom X-Axis Baseline */}
+                <line
+                  x1={padX}
+                  y1={0}
+                  x2={padX}
+                  y2={plotH}
+                  stroke="#E8E8E8"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <line
+                  x1={padX}
+                  y1={plotH}
+                  x2={plotW - padX}
+                  y2={plotH}
+                  stroke="#E8E8E8"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Gradient Area Fill */}
+                {areaPath && (
+                  <path d={areaPath} fill={`url(#${gradId})`} />
+                )}
+
+                {/* Smooth Wave Stroke */}
+                {linePath && (
+                  <path
+                    d={linePath}
+                    stroke="#0E2841"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                    filter={`url(#${shadowId})`}
+                  />
+                )}
+              </svg>
+
+              {/* Vertical Hover Crosshair Line */}
+              {hoveredYieldPointIndex !== null && (
+                <div
+                  style={{ left: `${dotLeftPct}%` }}
+                  className="absolute top-0 bottom-0 w-[1px] border-l border-dashed border-[#07315B]/40 pointer-events-none transition-all duration-150"
+                />
+              )}
+
+              {/* Perfectly Circular Interactive Data Points */}
+              {points.map((pt, idx) => {
+                const isActive = idx === activeIdx;
+                const isHovered = idx === hoveredYieldPointIndex;
+                const xPct = (pt.x / plotW) * 100;
+                const yPct = (pt.y / plotH) * 100;
+                const showCompactDot =
+                  points.length <= 7 || pt.showAxisLabel || isActive || isHovered;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    aria-label={`${pt.label}: ${pt.value}`}
+                    onMouseEnter={() => setHoveredYieldPointIndex(idx)}
+                    onFocus={() => setHoveredYieldPointIndex(idx)}
+                    style={{ left: `${xPct}%`, top: `${yPct}%` }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 p-2 cursor-pointer focus:outline-none z-10"
+                  >
+                    {isHovered && (
+                      <span className="absolute inset-0.5 rounded-full bg-[#07315B]/16 pointer-events-none" />
+                    )}
+                    <span
+                      className={`block rounded-full border-[2.2px] border-[#07315B] transition-all duration-150 ${
+                        showCompactDot
+                          ? dotSizeClass
+                          : "w-[7px] h-[7px] opacity-85"
+                      } ${isActive ? "bg-[#07315B] scale-110" : "bg-white"}`}
+                    />
+                  </button>
+                );
+              })}
+
+              {/* Floating Dark Navy Tooltip */}
+              <div
+                style={{
+                  left: `${tooltipLeftPct}%`,
+                  ...(isTooltipFlippedBelow
+                    ? { top: `calc(${dotTopPct}% + 12px)` }
+                    : { bottom: `calc(${100 - dotTopPct}% + 12px)` }),
+                }}
+                className="absolute -translate-x-1/2 pointer-events-none transition-all duration-150 z-20"
+              >
+                <div className="relative bg-[#0e2841] text-white rounded-[8px] px-2.5 py-1.5 shadow-[0px_6px_14px_rgba(14,40,65,0.28)] flex items-center gap-1.5 whitespace-nowrap">
+                  <div className="bg-white flex items-center justify-center rounded-full shrink-0 w-[14px] h-[14px]">
+                    <img
+                      src="/images/review/0d7f6.svg"
+                      alt=""
+                      className={`size-[8px] transition-transform duration-150 ${
+                        activePoint.trend === "down" ? "rotate-40" : "-rotate-40"
+                      }`}
+                    />
+                  </div>
+                  <div className="flex items-baseline gap-1.5 leading-none">
+                    <span className="font-['Poppins',sans-serif] font-semibold text-[11px] tracking-[-0.2px]">
+                      P: {activePoint.value}
+                    </span>
+                    <span className="font-['Poppins',sans-serif] font-normal text-[9px] text-white/75">
+                      {activePoint.shortLabel}
+                    </span>
+                  </div>
+                  {/* Speech-bubble pointer triangle */}
+                  <span
+                    className={`absolute left-1/2 -translate-x-1/2 w-2 h-2 bg-[#0e2841] rotate-45 ${
+                      isTooltipFlippedBelow ? "-top-1" : "-bottom-1"
+                    }`}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* X-Axis Tick Labels + Active Underline Indicator */}
+          <div className="flex items-start gap-[10px] w-full mt-1">
+            <div className="min-w-[28px] shrink-0" />
+            <div
+              className={`relative flex-1 ${
+                fullHeight ? "h-[24px]" : "h-[18px]"
+              }`}
+            >
+              {gridPoints.map((pt, tickIdx) => {
+                const xPct = (pt.x / plotW) * 100;
+                const isFirst = tickIdx === 0;
+                const isLast = tickIdx === gridPoints.length - 1;
+                const isLblActive = activePoint.id === pt.id;
                 return (
                   <span
-                    key={`${lbl}-${lblIdx}`}
-                    className={`transition-colors duration-150 ${
-                      isLblActive ? "text-[#0e2841] font-bold" : ""
+                    key={`xlabel-${pt.id}`}
+                    style={{ left: `${xPct}%` }}
+                    className={`absolute top-0 font-semibold tracking-[-0.194px] whitespace-nowrap transition-colors duration-150 ${
+                      fullHeight ? "text-[9.7px]" : "text-[8.5px]"
+                    } ${
+                      isFirst
+                        ? "translate-x-0"
+                        : isLast
+                        ? "-translate-x-full"
+                        : "-translate-x-1/2"
+                    } ${
+                      isLblActive
+                        ? "text-[#0e2841] font-bold"
+                        : "text-[#6b6b6b]"
                     }`}
                   >
-                    {lbl}
+                    {pt.shortLabel}
                   </span>
                 );
               })}
-              <div
-                style={{ left: `${activePoint.underlineLeft}px` }}
-                className="absolute h-0 top-[14px] w-[13.74px] transition-all duration-150"
-              >
-                <img
-                  src="/images/review/ceac1.svg"
-                  alt=""
-                  className="block max-w-none w-[14px] h-[2px]"
-                />
-              </div>
-            </div>
 
-            {/* Interactive Floating Tooltip Union */}
-            <div
-              style={{
-                left: `${tooltipLeft}px`,
-                top: `${tooltipTop}px`,
-              }}
-              className="absolute h-[34px] w-[84px] pointer-events-none transition-all duration-150 z-10"
-            >
-              <img
-                src="/images/review/85fe1.svg"
-                alt=""
-                className={`absolute block inset-0 max-w-none size-full ${
-                  isTooltipFlippedBelow ? "scale-y-[-1]" : ""
-                }`}
-              />
+              {/* Active Navy Underline Bar */}
               <div
-                style={{
-                  top: isTooltipFlippedBelow ? "13px" : "7px",
-                }}
-                className="absolute bg-white flex h-[13px] items-center justify-center left-[11px] rounded-full w-[13px]"
+                style={{ left: `${Math.max(4, Math.min(96, dotLeftPct))}%` }}
+                className={`absolute -translate-x-1/2 transition-all duration-150 ${
+                  fullHeight ? "top-[17px]" : "top-[13px]"
+                }`}
               >
-                <img
-                  src="/images/review/0d7f6.svg"
-                  alt=""
-                  className={`size-[7px] transition-transform duration-150 ${
-                    activePoint.trend === "down" ? "rotate-40" : "-rotate-40"
-                  }`}
-                />
+                <div className="w-[14px] h-[2px] rounded-full bg-[#0e2841]" />
               </div>
-              <p
-                style={{
-                  top: isTooltipFlippedBelow ? "11px" : "5px",
-                }}
-                className="absolute font-semibold leading-[1.4] left-[28px] text-[10.5px] text-white tracking-[-0.2px] whitespace-nowrap"
-              >
-                P: {activePoint.value}
-              </p>
             </div>
           </div>
         </div>
@@ -3332,16 +3655,10 @@ interface ReviewPropertyCard {
                     <button
                       type="button"
                       onClick={() => setIsEditingVerdict(!isEditingVerdict)}
-                      className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#e2e9ef] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      className={EDIT_ICON_BTN_CLASS}
                       title={isEditingVerdict ? "Done" : "Edit Verdict"}
                     >
-                      <img
-                        src="/images/executive-summary/pencil-line.svg"
-                        alt="Edit Verdict"
-                        width={12}
-                        height={12}
-                        className="w-[12px] h-[12px] shrink-0"
-                      />
+                      <EditIcon />
                     </button>
                   )}
                 </div>
@@ -3398,16 +3715,10 @@ interface ReviewPropertyCard {
                     <button
                       type="button"
                       onClick={() => setIsEditingObjective(!isEditingObjective)}
-                      className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#e2e9ef] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      className={EDIT_ICON_BTN_CLASS}
                       title={isEditingObjective ? "Done" : "Edit Objective"}
                     >
-                      <img
-                        src="/images/executive-summary/pencil-line.svg"
-                        alt="Edit Objective"
-                        width={12}
-                        height={12}
-                        className="w-[12px] h-[12px] shrink-0"
-                      />
+                      <EditIcon />
                     </button>
                   )}
                 </div>
@@ -3633,13 +3944,7 @@ interface ReviewPropertyCard {
                   commentary
                 </span>
                 {canEdit && (
-                  <img
-                    src="/images/executive-summary/pencil-line.svg"
-                    alt="Edit commentary"
-                    width={12}
-                    height={12}
-                    className="w-[12px] h-[12px] shrink-0"
-                  />
+                  <EditIcon className="w-3.5 h-3.5 text-[#0E3A66] shrink-0" />
                 )}
               </div>
               <div className="bg-[#f9f9f9] border-[1.2px] border-dashed border-[#dedede] rounded-[12px] min-h-[61px] px-[16px] py-[10px] flex items-center">
@@ -3866,13 +4171,7 @@ interface ReviewPropertyCard {
                   commentary
                 </span>
                 {canEdit && (
-                  <img
-                    src="/images/executive-summary/pencil-line.svg"
-                    alt="Edit commentary"
-                    width={12}
-                    height={12}
-                    className="w-[12px] h-[12px] shrink-0"
-                  />
+                  <EditIcon className="w-3.5 h-3.5 text-[#0E3A66] shrink-0" />
                 )}
               </div>
               <div className="bg-[#f9f9f9] border-[1.2px] border-dashed border-[#dedede] rounded-[12px] min-h-[61px] px-[16px] py-[10px] flex items-center">
@@ -3910,16 +4209,10 @@ interface ReviewPropertyCard {
                     <button
                       type="button"
                       onClick={() => setIsEditingOpps(!isEditingOpps)}
-                      className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#e2e9ef] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      className={EDIT_ICON_BTN_CLASS}
                       title="Edit Opportunities"
                     >
-                      <img
-                        src="/images/executive-summary/pencil-line.svg"
-                        alt="Edit Opportunities"
-                        width={12}
-                        height={12}
-                        className="w-[12px] h-[12px] shrink-0"
-                      />
+                      <EditIcon />
                     </button>
                   )}
                 </div>
@@ -4010,16 +4303,10 @@ interface ReviewPropertyCard {
                     <button
                       type="button"
                       onClick={() => setIsEditingRisks(!isEditingRisks)}
-                      className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#e2e9ef] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      className={EDIT_ICON_BTN_CLASS}
                       title="Edit Risks"
                     >
-                      <img
-                        src="/images/executive-summary/pencil-line.svg"
-                        alt="Edit Risks"
-                        width={12}
-                        height={12}
-                        className="w-[12px] h-[12px] shrink-0"
-                      />
+                      <EditIcon />
                     </button>
                   )}
                 </div>
@@ -4122,16 +4409,10 @@ interface ReviewPropertyCard {
                       <button
                         type="button"
                         onClick={() => setIsEditingTrack(!isEditingTrack)}
-                        className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#e2e9ef] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                        className={EDIT_ICON_BTN_CLASS}
                         title="Edit Goals & Narrative"
                       >
-                        <img
-                          src="/images/executive-summary/pencil-line.svg"
-                          alt="Edit Track"
-                          width={12}
-                          height={12}
-                          className="w-[12px] h-[12px] shrink-0"
-                        />
+                        <EditIcon />
                       </button>
                     )}
                   </div>
@@ -4285,16 +4566,10 @@ interface ReviewPropertyCard {
                 <button
                   type="button"
                   onClick={() => setIsEditingInitiatives(!isEditingInitiatives)}
-                  className="w-[24px] h-[24px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#e2e9ef] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                  className={EDIT_ICON_BTN_CLASS}
                   title="Edit Initiatives"
                 >
-                  <img
-                    src="/images/executive-summary/pencil-line.svg"
-                    alt="Edit Initiatives"
-                    width={12}
-                    height={12}
-                    className="w-[12px] h-[12px] shrink-0"
-                  />
+                  <EditIcon />
                 </button>
               )}
             </div>
@@ -6956,7 +7231,7 @@ interface ReviewPropertyCard {
                       loadInsightFromItem(nextList[0], 0);
                     }
                   }}
-                  className="h-[28px] px-2 rounded-[6px] bg-white border border-[#CBD5E1] text-[#0e2841] font-medium text-[12px] focus:outline-none cursor-pointer max-w-[140px] truncate"
+                  className="h-[28px] px-2 rounded-[6px] font-medium text-[12px] focus:outline-none cursor-pointer max-w-[140px] truncate"
                   title="Filter insights by property"
                 >
                   <option value="All">All Properties</option>
@@ -6986,7 +7261,7 @@ interface ReviewPropertyCard {
                       loadInsightFromItem(nextList[0], 0);
                     }
                   }}
-                  className="h-[28px] px-2 rounded-[6px] bg-white border border-[#CBD5E1] text-[#0e2841] font-medium text-[12px] focus:outline-none cursor-pointer"
+                  className="h-[28px] px-2 rounded-[6px] font-medium text-[12px] focus:outline-none cursor-pointer"
                   title="Filter insights by financial year"
                 >
                   <option value="All">All Years</option>
@@ -7015,7 +7290,7 @@ interface ReviewPropertyCard {
                       loadInsightFromItem(nextList[0], 0);
                     }
                   }}
-                  className="h-[28px] px-2 rounded-[6px] bg-white border border-[#CBD5E1] text-[#0e2841] font-medium text-[12px] focus:outline-none cursor-pointer"
+                  className="h-[28px] px-2 rounded-[6px] font-medium text-[12px] focus:outline-none cursor-pointer"
                   title="Filter insights by priority"
                 >
                   <option value="All">All Priorities</option>
@@ -7062,7 +7337,7 @@ interface ReviewPropertyCard {
                   <select
                     value={newInsightFy}
                     onChange={(e) => setNewInsightFy(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841] transition-colors cursor-pointer"
+                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
                   >
                     {availableYears.map((fy) => (
                       <option key={fy} value={fy}>
@@ -7079,7 +7354,7 @@ interface ReviewPropertyCard {
                   <select
                     value={newInsightProperty}
                     onChange={(e) => setNewInsightProperty(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841] transition-colors cursor-pointer"
+                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
                   >
                     <option value="Portfolio-Wide">Portfolio-Wide</option>
                     {propertiesList
@@ -7099,7 +7374,7 @@ interface ReviewPropertyCard {
                   <select
                     value={newInsightMetric}
                     onChange={(e) => setNewInsightMetric(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841] transition-colors cursor-pointer"
+                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
                   >
                     <option value="Rental Income">Rental Income</option>
                     <option value="Rental Yield">Rental Yield</option>
@@ -7133,7 +7408,7 @@ interface ReviewPropertyCard {
                   placeholder={`e.g. ${
                     newInsightMetric || "Rental Income"
                   } Review`}
-                  className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none"
                 />
               </div>
 
@@ -7146,7 +7421,7 @@ interface ReviewPropertyCard {
                   value={newInsightObservation}
                   onChange={(e) => setNewInsightObservation(e.target.value)}
                   placeholder="Enter observation..."
-                  className="w-full p-2.5 sm:p-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full p-2.5 sm:p-3 rounded-[8px] text-[13px] focus:outline-none"
                 />
               </div>
 
@@ -7159,7 +7434,7 @@ interface ReviewPropertyCard {
                   value={newInsightRecommendation}
                   onChange={(e) => setNewInsightRecommendation(e.target.value)}
                   placeholder="Enter recommendation..."
-                  className="w-full p-2.5 sm:p-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full p-2.5 sm:p-3 rounded-[8px] text-[13px] focus:outline-none"
                 />
               </div>
 
@@ -7193,7 +7468,7 @@ interface ReviewPropertyCard {
                   <select
                     value={newInsightOwner}
                     onChange={(e) => setNewInsightOwner(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841] transition-colors cursor-pointer"
+                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
                   >
                     <option value="Adviser">Adviser</option>
                     <option value="Client">Client</option>
@@ -7211,7 +7486,7 @@ interface ReviewPropertyCard {
                     value={newInsightAction}
                     onChange={(e) => setNewInsightAction(e.target.value)}
                     placeholder="e.g. Reset rent Q3"
-                    className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841]"
+                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none"
                   />
                 </div>
               </div>
@@ -7225,7 +7500,7 @@ interface ReviewPropertyCard {
                   value={newInsightNotes}
                   onChange={(e) => setNewInsightNotes(e.target.value)}
                   placeholder="Optional notes..."
-                  className="w-full h-[40px] px-3 rounded-[8px] bg-[#f6f9fb] border border-[#dce4e8] text-[#1a1c1e] text-[13px] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none"
                 />
               </div>
               </div>
@@ -7239,7 +7514,7 @@ interface ReviewPropertyCard {
                       onClick={handleDeleteCurrentInsight}
                       className="h-[38px] px-3.5 rounded-[8px] border border-red-200 text-red-600 hover:bg-red-50 text-[12.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <DeleteIcon className="w-3.5 h-3.5" />
                       <span>Delete</span>
                     </button>
                   )}

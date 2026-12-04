@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
-  Calendar,
   Check,
   ChevronLeft,
   Plus,
-  Trash2,
 } from "lucide-react";
+import { DeleteIcon, DELETE_ICON_BTN_CLASS } from "@/components/ui/ActionIcons";
 import AddPropertyModal, { NewPropertyFormPayload } from "./AddPropertyModal";
 import AddLoanModal, { NewLoanFormPayload } from "./AddLoanModal";
 import {
@@ -1925,9 +1924,15 @@ export default function FinancialDataInput({
                               soldDateInputRef.current?.focus();
                             }
                           }}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0E2841] transition-colors cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                         >
-                          <Calendar className="w-[18px] h-[18px]" />
+                          <img
+                            src="/images/household/calendar-input.png"
+                            alt=""
+                            width={18}
+                            height={18}
+                            className="w-[18px] h-[18px] object-contain shrink-0"
+                          />
                         </button>
                       </div>
                     </div>
@@ -2099,9 +2104,9 @@ export default function FinancialDataInput({
                                     type="button"
                                     onClick={() => handleDeleteExpenseItem(item.id)}
                                     title="Delete custom item"
-                                    className="text-[#9AA5B1] hover:text-[#DC2626] transition-colors cursor-pointer"
+                                    className={DELETE_ICON_BTN_CLASS}
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <DeleteIcon />
                                   </button>
                                 )}
                               </div>
@@ -2389,10 +2394,16 @@ export default function FinancialDataInput({
                             loanClosedDateInputRef.current?.focus();
                           }
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#1A1C1E] hover:text-[#0E2841] transition-colors cursor-pointer"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                         title="Choose date"
                       >
-                        <Calendar className="w-[17px] h-[17px]" />
+                        <img
+                          src="/images/household/calendar-input.png"
+                          alt=""
+                          width={18}
+                          height={18}
+                          className="w-[18px] h-[18px] object-contain shrink-0"
+                        />
                       </button>
                     </div>
                   </div>

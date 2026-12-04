@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
 import ReviewWorkspaceReport from "@/components/household/ReviewWorkspaceReport";
+import ScreenLoader from "@/components/ui/ScreenLoader";
 import {
   fetchHouseholds,
   fetchHouseholdById,
@@ -14,9 +15,14 @@ import {
 export default function ReviewWorkspacePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dbHousehold, setDbHousehold] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const hasLoadedRef = useRef(false);
   const router = useRouter();
 
   const loadActiveHousehold = useCallback(async () => {
+    if (!hasLoadedRef.current) {
+      setIsLoading(true);
+    }
     try {
       const stored = getActiveHouseholdInfo();
       if (stored?.id) {
@@ -31,6 +37,9 @@ export default function ReviewWorkspacePage() {
       }
     } catch (err) {
       console.error("Failed to load review workspace household from DB:", err);
+    } finally {
+      hasLoadedRef.current = true;
+      setIsLoading(false);
     }
   }, []);
 
@@ -61,24 +70,32 @@ export default function ReviewWorkspacePage() {
         <TopNav onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         <main className="flex-1 p-6 sm:p-9 max-w-[1440px] w-full mx-auto">
-          <ReviewWorkspaceReport
-            householdId={dbHousehold?.id}
-            reviewId={latestReview?.id}
-            dbHousehold={dbHousehold}
-            onDataChanged={loadActiveHousehold}
-            householdName={householdName}
-            reviewYear={reviewYear}
-            reviewStatus={
-              latestReview?.tchReviewStatus === "COMPLETED"
-                ? "Completed"
-                : "In Progress"
-            }
-            onBack={() =>
-              router.push(
-                dbHousehold?.id ? `/household/${dbHousehold.id}` : "/household"
-              )
-            }
-          />
+          {isLoading ? (
+            <ScreenLoader
+              variant="content"
+              label="Loading Review Workspace"
+              sublabel="Preparing annual report, portfolio metrics, and insights..."
+            />
+          ) : (
+            <ReviewWorkspaceReport
+              householdId={dbHousehold?.id}
+              reviewId={latestReview?.id}
+              dbHousehold={dbHousehold}
+              onDataChanged={loadActiveHousehold}
+              householdName={householdName}
+              reviewYear={reviewYear}
+              reviewStatus={
+                latestReview?.tchReviewStatus === "COMPLETED"
+                  ? "Completed"
+                  : "In Progress"
+              }
+              onBack={() =>
+                router.push(
+                  dbHousehold?.id ? `/household/${dbHousehold.id}` : "/household"
+                )
+              }
+            />
+          )}
         </main>
       </div>
     </div>

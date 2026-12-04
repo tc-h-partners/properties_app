@@ -107,3 +107,52 @@ table,
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   border: none;
 }
+
+/* 7. Global Input Field Styling */
+.input-global,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not(.bg-transparent),
+textarea:not(.bg-transparent),
+select:not(.bg-transparent) {
+  background-color: #f9f9f9;
+  color: #000000;
+  border: 1.19px solid #dedede;
+}
+
+input.bg-transparent,
+textarea.bg-transparent {
+  color: #000000;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #bcbcbc;
+  opacity: 1;
+}
+
+.input-global:focus,
+.input-global:focus-within,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not(.bg-transparent):focus,
+textarea:not(.bg-transparent):focus,
+select:not(.bg-transparent):focus {
+  border-color: #07315b;
+}
+
+input[class*="border-red"],
+textarea[class*="border-red"],
+select[class*="border-red"],
+input[class*="border-[#DC2626]"],
+textarea[class*="border-[#DC2626]"],
+select[class*="border-[#DC2626]"] {
+  border-color: #ef4444;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  background-image: url("/images/household/calendar-input.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  color: transparent;
+}

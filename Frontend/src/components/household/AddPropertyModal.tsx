@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { X, ChevronDown, Trash2, AlertCircle, Calendar } from "lucide-react";
+import { X, ChevronDown, AlertCircle } from "lucide-react";
+import { DeleteIcon } from "@/components/ui/ActionIcons";
 import {
   DropdownOptionsSettings,
   getCachedDropdownSettings,
@@ -412,7 +413,7 @@ export default function AddPropertyModal({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="17 Learmonth Street Moonee Ponds"
-              className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+              className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
             />
           </div>
 
@@ -435,7 +436,7 @@ export default function AddPropertyModal({
                 <select
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[46px] px-3.5 pr-8 rounded-[8px] text-[13.5px] focus:outline-none appearance-none cursor-pointer"
                 >
                   {dropdownSettings.states.map((st) => (
                     <option key={st} value={st}>
@@ -457,7 +458,7 @@ export default function AddPropertyModal({
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value)}
                 placeholder="3039"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
           </div>
@@ -481,7 +482,7 @@ export default function AddPropertyModal({
                 <select
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[46px] px-3.5 pr-8 rounded-[8px] text-[13.5px] focus:outline-none appearance-none cursor-pointer"
                 >
                   {dropdownSettings.propertyTypes.map((t) => (
                     <option key={t} value={t}>
@@ -510,7 +511,7 @@ export default function AddPropertyModal({
                 <select
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="w-full h-[46px] px-3.5 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                  className="w-full h-[46px] px-3.5 pr-8 rounded-[8px] text-[13.5px] focus:outline-none appearance-none cursor-pointer"
                 >
                   {dropdownSettings.propertyPurposes.map((p) => (
                     <option key={p} value={p}>
@@ -540,7 +541,7 @@ export default function AddPropertyModal({
                       dateInputRef.current?.showPicker();
                     } catch {}
                   }}
-                  className="w-full h-[46px] px-3.5 pr-10 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="w-full h-[46px] px-3.5 pr-10 rounded-[8px] text-[13.5px] focus:outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                 />
                 <button
                   type="button"
@@ -552,9 +553,15 @@ export default function AddPropertyModal({
                       dateInputRef.current?.focus();
                     }
                   }}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8C9BA8] hover:text-[#0E2841] transition-colors cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <img
+                    src="/images/household/calendar-input.png"
+                    alt=""
+                    width={18}
+                    height={18}
+                    className="w-[18px] h-[18px] object-contain shrink-0"
+                  />
                 </button>
               </div>
             </div>
@@ -568,7 +575,7 @@ export default function AddPropertyModal({
                 value={purchasePrice}
                 onChange={(e) => setPurchasePrice(e.target.value)}
                 placeholder="800000"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
           </div>
@@ -584,7 +591,7 @@ export default function AddPropertyModal({
                 value={purchaseCosts}
                 onChange={(e) => setPurchaseCosts(e.target.value)}
                 placeholder="45936"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
 
@@ -597,7 +604,7 @@ export default function AddPropertyModal({
                 value={livingArea}
                 onChange={(e) => setLivingArea(e.target.value)}
                 placeholder="e.g. 220"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
           </div>
@@ -613,7 +620,7 @@ export default function AddPropertyModal({
                 value={landSize}
                 onChange={(e) => setLandSize(e.target.value)}
                 placeholder="600"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
 
@@ -626,7 +633,7 @@ export default function AddPropertyModal({
                 value={beds}
                 onChange={(e) => setBeds(e.target.value)}
                 placeholder="3"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
           </div>
@@ -642,7 +649,7 @@ export default function AddPropertyModal({
                 value={baths}
                 onChange={(e) => setBaths(e.target.value)}
                 placeholder="2"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
 
@@ -655,7 +662,7 @@ export default function AddPropertyModal({
                 value={cars}
                 onChange={(e) => setCars(e.target.value)}
                 placeholder="2"
-                className="w-full h-[46px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0E2841]"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>
           </div>
@@ -688,7 +695,7 @@ export default function AddPropertyModal({
                         required
                         value={owner1}
                         onChange={(e) => setOwner1(e.target.value)}
-                        className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                        className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none appearance-none cursor-pointer"
                       >
                         {availableEntities.map((ent) => (
                           <option key={ent.id} value={ent.name}>
@@ -703,7 +710,7 @@ export default function AddPropertyModal({
                         value={owner1}
                         onChange={(e) => setOwner1(e.target.value)}
                         placeholder="e.g. Anthony Acfield"
-                        className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                        className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none"
                       />
                     )}
                     <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
@@ -720,7 +727,7 @@ export default function AddPropertyModal({
                       value={owner1Pct}
                       onChange={(e) => handleOwner1PctChange(e.target.value)}
                       placeholder="100%"
-                      className="w-full h-[42px] px-3 pr-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[42px] px-3 pr-4 rounded-[8px] text-[13px] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -746,7 +753,7 @@ export default function AddPropertyModal({
                             setOwner2Pct("0%");
                           }
                         }}
-                        className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                        className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none appearance-none cursor-pointer"
                       >
                         <option value="">None / 100% Single Owner</option>
                         {availableEntities.map((ent) => (
@@ -761,7 +768,7 @@ export default function AddPropertyModal({
                         value={owner2}
                         onChange={(e) => setOwner2(e.target.value)}
                         placeholder="None / 100% Single Owner"
-                        className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                        className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none"
                       />
                     )}
                     <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
@@ -778,7 +785,7 @@ export default function AddPropertyModal({
                       value={owner2Pct}
                       onChange={(e) => handleOwner2PctChange(e.target.value)}
                       placeholder="0%"
-                      className="w-full h-[42px] px-3 pr-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[42px] px-3 pr-4 rounded-[8px] text-[13px] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -801,7 +808,7 @@ export default function AddPropertyModal({
                         className="text-xs text-red-500 hover:text-red-700 cursor-pointer flex items-center gap-0.5"
                         title="Remove related person"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <DeleteIcon className="w-3.5 h-3.5" />
                         <span>Remove</span>
                       </button>
                     </div>
@@ -816,7 +823,7 @@ export default function AddPropertyModal({
                               e.target.value
                             )
                           }
-                          className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] appearance-none cursor-pointer"
+                          className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none appearance-none cursor-pointer"
                         >
                           <option value="">Select Entity...</option>
                           {availableEntities.map((ent) => (
@@ -837,7 +844,7 @@ export default function AddPropertyModal({
                             )
                           }
                           placeholder="Owner Name"
-                          className="w-full h-[42px] px-3 pr-8 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                          className="w-full h-[42px] px-3 pr-8 rounded-[8px] text-[13px] focus:outline-none"
                         />
                       )}
                       <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C9BA8] pointer-events-none" />
@@ -859,7 +866,7 @@ export default function AddPropertyModal({
                         )
                       }
                       placeholder="0%"
-                      className="w-full h-[42px] px-3 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[42px] px-3 rounded-[8px] text-[13px] focus:outline-none"
                     />
                   </div>
                 </div>

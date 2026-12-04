@@ -6,16 +6,21 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  Pencil,
-  Trash2,
   Plus,
   ArrowUp,
   ArrowDown,
   Star,
   UserCheck,
 } from "lucide-react";
+import {
+  EditIcon,
+  DeleteIcon,
+  EDIT_ICON_BTN_CLASS,
+  DELETE_ICON_BTN_CLASS,
+} from "@/components/ui/ActionIcons";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
+import ScreenLoader from "@/components/ui/ScreenLoader";
 import {
   fetchSystemSettingsApi,
   saveSystemSettingsApi,
@@ -395,8 +400,10 @@ export default function SettingsPage() {
   const [editingAdvisor, setEditingAdvisor] = useState<AdvisorItem | null>(null);
   const [advisorNameInput, setAdvisorNameInput] = useState("");
   const [advisorRoleInput, setAdvisorRoleInput] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadSettings = useCallback(async () => {
+    setIsLoading(true);
     try {
       const data = await fetchSystemSettingsApi();
       if (data) {
@@ -447,6 +454,8 @@ export default function SettingsPage() {
       }
     } catch (err) {
       console.error("Failed to fetch system settings from DB:", err);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -912,7 +921,15 @@ export default function SettingsPage() {
         <TopNav onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         <main className="flex-1 px-6 sm:px-8 lg:px-10 pt-[26px] pb-[60px] w-full min-w-0">
-          {/* Top Super-Title (Figma 922:8247) */}
+          {isLoading ? (
+            <ScreenLoader
+              variant="content"
+              label="Loading System Settings"
+              sublabel="Fetching benchmarks, PICFO metrics, and global assumptions..."
+            />
+          ) : (
+            <>
+              {/* Top Super-Title (Figma 922:8247) */}
           <div className="mb-[9px]">
             <p className="font-['Familjen_Grotesk',sans-serif] font-semibold text-[#1a1c1e] text-[16px] tracking-[0.08px] leading-normal">
               Institutional Governance &amp; Parameters
@@ -1479,7 +1496,7 @@ export default function SettingsPage() {
                                     }
                                     className="w-full px-3 py-1.5 text-left text-[12px] font-['Poppins',sans-serif] text-[#1a1c1e] hover:bg-[#F8FAFC] flex items-center gap-2 cursor-pointer"
                                   >
-                                    <Pencil className="w-3.5 h-3.5" />
+                                    <EditIcon className="w-3.5 h-3.5 text-[#0E3A66]" />
                                     <span>Edit</span>
                                   </button>
                                   <button
@@ -1489,7 +1506,7 @@ export default function SettingsPage() {
                                     }
                                     className="w-full px-3 py-1.5 text-left text-[12px] font-['Poppins',sans-serif] text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <DeleteIcon className="w-3.5 h-3.5" />
                                     <span>Delete</span>
                                   </button>
                                 </div>
@@ -1631,18 +1648,18 @@ export default function SettingsPage() {
                                     setShowAddAdvisorModal(true);
                                   }}
                                   title="Edit Adviser"
-                                  className="p-1.5 rounded-[6px] text-[#07315B] hover:bg-[#EEF4FF] cursor-pointer"
+                                  className={EDIT_ICON_BTN_CLASS}
                                 >
-                                  <Pencil className="w-4 h-4" />
+                                  <EditIcon />
                                 </button>
                                 <button
                                   type="button"
                                   disabled={advisors.length <= 1}
                                   onClick={() => handleDeleteAdvisor(adv.id)}
                                   title="Delete Adviser"
-                                  className="p-1.5 rounded-[6px] text-red-500 hover:bg-red-50 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                  className={`${DELETE_ICON_BTN_CLASS} disabled:opacity-30 disabled:pointer-events-none`}
                                 >
-                                  <Trash2 className="w-4 h-4" />
+                                  <DeleteIcon />
                                 </button>
                               </div>
                             </td>
@@ -1817,15 +1834,9 @@ export default function SettingsPage() {
                                   }
                                 }}
                                 title={`Edit ${opt}`}
-                                className="w-[24px] h-[24px] rounded-[6px] hover:bg-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                                className={EDIT_ICON_BTN_CLASS}
                               >
-                                <img
-                                  src="/images/settings/pencil-line.svg"
-                                  alt="Edit"
-                                  width={12}
-                                  height={12}
-                                  className="w-[12px] h-[12px]"
-                                />
+                                <EditIcon />
                               </button>
                               <button
                                 type="button"
@@ -1834,15 +1845,9 @@ export default function SettingsPage() {
                                   handleDeleteDropdownOption(fieldKey, idx)
                                 }
                                 title={`Delete ${opt}`}
-                                className="w-[24px] h-[24px] rounded-[6px] hover:bg-red-50 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                                className={`${DELETE_ICON_BTN_CLASS} disabled:opacity-35 disabled:pointer-events-none`}
                               >
-                                <img
-                                  src="/images/settings/trash-icon.svg"
-                                  alt="Delete"
-                                  width={12}
-                                  height={12}
-                                  className="w-[12px] h-[12px]"
-                                />
+                                <DeleteIcon />
                               </button>
                             </div>
                           </div>
@@ -2176,15 +2181,9 @@ export default function SettingsPage() {
                         ? "Save & Done Editing"
                         : "Edit Compliance Content"
                     }
-                    className="w-[26px] h-[26px] rounded-[6px] bg-white hover:bg-[#e6eef6] shadow-2xs flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    className={EDIT_ICON_BTN_CLASS}
                   >
-                    <img
-                      src="/images/settings/pencil-line.svg"
-                      alt="Edit"
-                      width={12}
-                      height={12}
-                      className="w-[12px] h-[12px]"
-                    />
+                    <EditIcon />
                   </button>
                 </div>
 
@@ -2427,15 +2426,9 @@ export default function SettingsPage() {
                               )
                             }
                             title="Delete Assumption"
-                            className="w-[26px] h-[26px] rounded-[8px] bg-[#f5f7f8] hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            className={DELETE_ICON_BTN_CLASS}
                           >
-                            <img
-                              src="/images/settings/trash-icon.svg"
-                              alt="Delete"
-                              width={12}
-                              height={12}
-                              className="w-[12px] h-[12px]"
-                            />
+                            <DeleteIcon />
                           </button>
                         </div>
                       </div>
@@ -2461,6 +2454,8 @@ export default function SettingsPage() {
                 </button>
               </div>
             </form>
+          )}
+            </>
           )}
         </main>
       </div>
@@ -2494,7 +2489,7 @@ export default function SettingsPage() {
                   value={bmMeasureName}
                   onChange={(e) => setBmMeasureName(e.target.value)}
                   placeholder="e.g. S&P/ASX 200 AREIT Index"
-                  className="w-full h-[48px] px-[14px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[14px] rounded-[10px] font-['Poppins',sans-serif] text-[14px] focus:outline-none"
                 />
               </div>
 
@@ -2509,7 +2504,7 @@ export default function SettingsPage() {
                   value={bmDefinition}
                   onChange={(e) => setBmDefinition(e.target.value)}
                   placeholder="Benchmark calculation scope and charting purpose"
-                  className="w-full h-[48px] px-[14px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[14px] rounded-[10px] font-['Poppins',sans-serif] text-[14px] focus:outline-none"
                 />
               </div>
 
@@ -2522,7 +2517,7 @@ export default function SettingsPage() {
                   <select
                     value={bmCategory}
                     onChange={(e) => setBmCategory(e.target.value)}
-                    className="w-full h-[48px] px-[14px] pr-[38px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#8E959E] focus:text-[#1a1c1e] focus:outline-none appearance-none cursor-pointer"
+                    className="w-full h-[48px] px-[14px] pr-[38px] rounded-[10px] font-['Poppins',sans-serif] text-[14px] focus:outline-none appearance-none cursor-pointer"
                   >
                     <option value="Property Yield">Property Yield</option>
                     <option value="Equities">Equities</option>
@@ -2542,7 +2537,9 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setBmMultiDropdownOpen(!bmMultiDropdownOpen)}
-                  className="w-full min-h-[48px] px-[14px] pr-[38px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#8E959E] flex items-center justify-between text-left relative cursor-pointer"
+                  className={`input-global w-full min-h-[48px] px-[14px] pr-[38px] rounded-[10px] font-['Poppins',sans-serif] text-[14px] flex items-center justify-between text-left relative cursor-pointer ${
+                    bmSelectedMetrics.length > 0 ? "!text-black" : "!text-[#BCBCBC]"
+                  }`}
                 >
                   <span className="truncate">
                     {bmSelectedMetrics.length > 0
@@ -2670,7 +2667,7 @@ export default function SettingsPage() {
                       placeholder="e.g. 30/6/2025"
                       value={newFyDate}
                       onChange={(e) => setNewFyDate(e.target.value)}
-                      className="w-full h-[36px] px-2.5 bg-white border border-[#CBD5E1] rounded-[6px] text-[13px] text-[#1E293B] placeholder-[#94A3B8] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -2683,7 +2680,7 @@ export default function SettingsPage() {
                       placeholder="e.g. 2025"
                       value={newFyLabel}
                       onChange={(e) => setNewFyLabel(e.target.value)}
-                      className="w-full h-[36px] px-2.5 bg-white border border-[#CBD5E1] rounded-[6px] text-[13px] text-[#1E293B] placeholder-[#94A3B8] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -2696,7 +2693,7 @@ export default function SettingsPage() {
                       placeholder="e.g. 21,450 or 4.8%"
                       value={newFyValue}
                       onChange={(e) => setNewFyValue(e.target.value)}
-                      className="w-full h-[36px] px-2.5 bg-white border border-[#CBD5E1] rounded-[6px] text-[13px] text-[#1E293B] placeholder-[#94A3B8] focus:outline-none focus:border-[#0E2841]"
+                      className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -2736,7 +2733,7 @@ export default function SettingsPage() {
                             type="text"
                             value={editingHistoryDate}
                             onChange={(e) => setEditingHistoryDate(e.target.value)}
-                            className="w-full h-[32px] px-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[5px] text-[12.5px] text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
+                            className="w-full h-[32px] px-2 rounded-[5px] text-[12.5px] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -2747,7 +2744,7 @@ export default function SettingsPage() {
                             type="text"
                             value={editingHistoryFy}
                             onChange={(e) => setEditingHistoryFy(e.target.value)}
-                            className="w-full h-[32px] px-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[5px] text-[12.5px] text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
+                            className="w-full h-[32px] px-2 rounded-[5px] text-[12.5px] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -2758,7 +2755,7 @@ export default function SettingsPage() {
                             type="text"
                             value={editingHistoryValue}
                             onChange={(e) => setEditingHistoryValue(e.target.value)}
-                            className="w-full h-[32px] px-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[5px] text-[12.5px] text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
+                            className="w-full h-[32px] px-2 rounded-[5px] text-[12.5px] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -2810,18 +2807,18 @@ export default function SettingsPage() {
                           setEditingHistoryFy(hv.fy || "");
                           setEditingHistoryValue(hv.value);
                         }}
-                        className="w-[28px] h-[28px] rounded-[6px] hover:bg-white flex items-center justify-center text-[#475569] hover:text-[#0e2841] transition-colors cursor-pointer"
+                        className={EDIT_ICON_BTN_CLASS}
                         title="Edit Historical Value"
                       >
-                        <Pencil className="w-[14px] h-[14px]" />
+                        <EditIcon />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteHistoricalValue(hv.id)}
-                        className="w-[28px] h-[28px] rounded-[6px] hover:bg-white flex items-center justify-center text-[#94A3B8] hover:text-red-600 transition-colors cursor-pointer"
+                        className={DELETE_ICON_BTN_CLASS}
                         title="Delete Historical Value"
                       >
-                        <Trash2 className="w-[14px] h-[14px]" />
+                        <DeleteIcon />
                       </button>
                     </div>
                   </div>
@@ -2861,7 +2858,7 @@ export default function SettingsPage() {
                   value={metricNameInput}
                   onChange={(e) => setMetricNameInput(e.target.value)}
                   placeholder="e.g. Debt Service Coverage Ratio"
-                  className="w-full h-[48px] px-[12px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#1a1c1e] placeholder-[#bcbcbc] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[12px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] focus:outline-none"
                 />
               </div>
 
@@ -2877,7 +2874,7 @@ export default function SettingsPage() {
                   value={metricDefInput}
                   onChange={(e) => setMetricDefInput(e.target.value)}
                   placeholder="What this metric measures and when it is evaluated"
-                  className="w-full h-[48px] px-[12px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#1a1c1e] placeholder-[#bcbcbc] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[12px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] focus:outline-none"
                 />
               </div>
 
@@ -2893,7 +2890,7 @@ export default function SettingsPage() {
                   value={metricFormulaInput}
                   onChange={(e) => setMetricFormulaInput(e.target.value)}
                   placeholder="e.g. Net Property Income ÷ Annual Debt Service × 100"
-                  className="w-full h-[48px] px-[12px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#1a1c1e] placeholder-[#bcbcbc] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[12px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] focus:outline-none"
                 />
               </div>
 
@@ -2906,7 +2903,7 @@ export default function SettingsPage() {
                   <select
                     value={metricCategoryInput}
                     onChange={(e) => setMetricCategoryInput(e.target.value)}
-                    className="w-full h-[48px] px-[12px] pr-[40px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#bcbcbc] focus:text-[#1a1c1e] focus:outline-none focus:border-[#0e2841] appearance-none cursor-pointer"
+                    className="w-full h-[48px] px-[12px] pr-[40px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] focus:outline-none appearance-none cursor-pointer"
                   >
                     <option value="Property Yield">Property Yield</option>
                     <option value="Equities">Equities</option>
@@ -2973,7 +2970,7 @@ export default function SettingsPage() {
                   value={advisorNameInput}
                   onChange={(e) => setAdvisorNameInput(e.target.value)}
                   placeholder="e.g. Sarah Jenkins"
-                  className="w-full h-[48px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-3.5 rounded-[10px] font-['Poppins',sans-serif] text-[14px] focus:outline-none"
                 />
               </div>
 
@@ -2986,7 +2983,7 @@ export default function SettingsPage() {
                   value={advisorRoleInput}
                   onChange={(e) => setAdvisorRoleInput(e.target.value)}
                   placeholder="e.g. Senior Property CFO, Property Strategist"
-                  className="w-full h-[48px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-3.5 rounded-[10px] font-['Poppins',sans-serif] text-[14px] focus:outline-none"
                 />
               </div>
 

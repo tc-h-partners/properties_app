@@ -137,7 +137,7 @@ export default function AddHouseholdModal({
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
                 placeholder="e.g. The Harrison Family"
-                className="w-full h-[48px] px-3.5 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841] transition-all"
+                className="w-full h-[48px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
               />
             </div>
 
@@ -159,7 +159,7 @@ export default function AddHouseholdModal({
                 <select
                   value={adviser}
                   onChange={(e) => setAdviser(e.target.value)}
-                  className="w-full h-[48px] px-3.5 pr-10 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841] transition-all appearance-none cursor-pointer"
+                  className="w-full h-[48px] px-3.5 pr-10 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all appearance-none cursor-pointer"
                 >
                   {advisors.map((adv) => {
                     const label = formatAdvisorLabel(adv);
@@ -184,7 +184,7 @@ export default function AddHouseholdModal({
                 value={objectives}
                 onChange={(e) => setObjectives(e.target.value)}
                 placeholder="Key portfolio expansion goals, tax planning requirements, or debt reduction targets..."
-                className="w-full p-3 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] text-[14px] text-[#1A1C1E] placeholder-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 focus:border-[#0E2841] transition-all resize-none"
+                className="w-full p-3 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all resize-none"
               />
             </div>
           </div>

@@ -15,6 +15,7 @@ import LoanListModal, {
   LoanCategory,
   LoanItem,
 } from "@/components/dashboard/LoanListModal";
+import ScreenLoader from "@/components/ui/ScreenLoader";
 import { fetchDashboardSummary, fetchHouseholds } from "@/lib/api";
 
 const DEFAULT_LOANS: LoanItem[] = [
@@ -172,10 +173,15 @@ export default function DashboardPage() {
   const [isLoanModalOpen, setIsLoanModalOpen] = useState(false);
   const [selectedLoanCategory, setSelectedLoanCategory] =
     useState<LoanCategory>("total");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetchDashboardSummary()
+    let isMounted = true;
+    setIsLoading(true);
+
+    const summaryPromise = fetchDashboardSummary()
       .then((data: any) => {
+        if (!isMounted) return;
         setSummary(data);
         if (data) {
           if (data.totalProperties) {
@@ -205,8 +211,9 @@ export default function DashboardPage() {
       })
       .catch((err) => console.error("Failed to fetch dashboard summary:", err));
 
-    fetchHouseholds()
+    const householdsPromise = fetchHouseholds()
       .then((householdsList) => {
+        if (!isMounted) return;
         if (Array.isArray(householdsList) && householdsList.length > 0) {
           const extracted: PropertyItem[] = [];
           let propCount = 0;
@@ -247,6 +254,14 @@ export default function DashboardPage() {
         }
       })
       .catch((err) => console.error("Failed to fetch households:", err));
+
+    Promise.allSettled([summaryPromise, householdsPromise]).finally(() => {
+      if (isMounted) setIsLoading(false);
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleOpenLoanCategory = (category: LoanCategory) => {
@@ -277,54 +292,64 @@ export default function DashboardPage() {
 
         {/* Dashboard Body */}
         <main className="flex-1 p-6 sm:p-8 max-w-[1240px] w-full pb-16">
-          {/* Page Heading */}
-          <div className="mb-5">
-            <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[24px] tracking-tight leading-normal">
-              Dashboard
-            </h1>
-          </div>
+          {isLoading ? (
+            <ScreenLoader
+              variant="content"
+              label="Loading Dashboard"
+              sublabel="Fetching portfolio summary, loan metrics, and properties..."
+            />
+          ) : (
+            <>
+              {/* Page Heading */}
+              <div className="mb-5">
+                <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[24px] tracking-tight leading-normal">
+                  Dashboard
+                </h1>
+              </div>
 
-          {/* Top Row Cards: Household & Search */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mb-6 items-center">
-            <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 8} />
-            <SearchCard placeholder="Search household, property, loan..." />
-          </div>
+              {/* Top Row Cards: Household & Search */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mb-6 items-center">
+                <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 8} />
+                <SearchCard placeholder="Search household, property, loan..." />
+              </div>
 
-          {/* Main Grid: Loan Metrics (Left) & Review Status (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start mb-6">
-            {/* Left Column: Loan Metrics (Clickable cards) */}
-            <div className="lg:col-span-7 xl:col-span-7">
-              <LoanMetrics
-                metrics={summary?.loanMetrics}
-                onSelectCategory={handleOpenLoanCategory}
+              {/* Main Grid: Loan Metrics (Left) & Review Status (Right) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start mb-6">
+                {/* Left Column: Loan Metrics (Clickable cards) */}
+                <div className="lg:col-span-7 xl:col-span-7">
+                  <LoanMetrics
+                    metrics={summary?.loanMetrics}
+                    onSelectCategory={handleOpenLoanCategory}
+                  />
+                </div>
+
+                {/* Right Column: Review Status */}
+                <div className="lg:col-span-5 xl:col-span-5">
+                  <ReviewStatus counts={summary?.reviewStatusCounts} />
+                </div>
+              </div>
+
+              {/* Row 3 Cards: Total Properties & Search */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mb-6 items-center">
+                <TotalPropertiesCard
+                  totalProperties={totalPropertiesCount}
+                  totalValuation={totalValuationStr}
+                />
+                <SearchCard
+                  placeholder="Search household, property, loan..."
+                  value={propertySearchQuery}
+                  onChange={setPropertySearchQuery}
+                />
+              </div>
+
+              {/* Row 4: Total Properties Table (Only Latest 3) */}
+              <TotalPropertiesTable
+                totalCount={totalPropertiesCount}
+                properties={properties}
+                searchQuery={propertySearchQuery}
               />
-            </div>
-
-            {/* Right Column: Review Status */}
-            <div className="lg:col-span-5 xl:col-span-5">
-              <ReviewStatus counts={summary?.reviewStatusCounts} />
-            </div>
-          </div>
-
-          {/* Row 3 Cards: Total Properties & Search */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mb-6 items-center">
-            <TotalPropertiesCard
-              totalProperties={totalPropertiesCount}
-              totalValuation={totalValuationStr}
-            />
-            <SearchCard
-              placeholder="Search household, property, loan..."
-              value={propertySearchQuery}
-              onChange={setPropertySearchQuery}
-            />
-          </div>
-
-          {/* Row 4: Total Properties Table (Only Latest 3) */}
-          <TotalPropertiesTable
-            totalCount={totalPropertiesCount}
-            properties={properties}
-            searchQuery={propertySearchQuery}
-          />
+            </>
+          )}
         </main>
       </div>
 

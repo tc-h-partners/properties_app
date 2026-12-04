@@ -3,10 +3,12 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Trash2, ChevronDown, ExternalLink } from "lucide-react";
+import { Plus, Search, ChevronDown, ExternalLink } from "lucide-react";
+import { DeleteIcon } from "@/components/ui/ActionIcons";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
 import AddHouseholdModal from "@/components/household/AddHouseholdModal";
+import ScreenLoader from "@/components/ui/ScreenLoader";
 import {
   fetchHouseholds,
   createHouseholdApi,
@@ -141,7 +143,7 @@ export default function HouseholdPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [households, setHouseholds] = useState<HouseholdRow[]>(DEFAULT_HOUSEHOLDS);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTab, setSelectedTab] = useState<
     "All" | "In Progress" | "Completed"
@@ -281,12 +283,20 @@ export default function HouseholdPage() {
         <TopNav onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         <main className="flex-1 p-6 sm:p-8 max-w-[1240px] w-full">
-          {/* Page Heading */}
-          <div className="mb-5">
-            <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[22px] tracking-tight">
-              Households
-            </h1>
-          </div>
+          {loading ? (
+            <ScreenLoader
+              variant="content"
+              label="Loading Households"
+              sublabel="Fetching client households and review statuses..."
+            />
+          ) : (
+            <>
+              {/* Page Heading */}
+              <div className="mb-5">
+                <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[22px] tracking-tight">
+                  Households
+                </h1>
+              </div>
 
           {/* Controls Bar matching Figma: Add Button + Search + Filter Pills */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
@@ -584,7 +594,7 @@ export default function HouseholdPage() {
                                   onClick={() => handleDeleteHousehold(row.id)}
                                   className="w-full flex items-center gap-2 px-3.5 py-2 text-[13px] text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                  <DeleteIcon className="w-3.5 h-3.5 text-red-500" />
                                   <span>Delete</span>
                                 </button>
                               </div>
@@ -598,6 +608,8 @@ export default function HouseholdPage() {
               </tbody>
             </table>
           </div>
+            </>
+          )}
         </main>
       </div>
 

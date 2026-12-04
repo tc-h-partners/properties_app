@@ -2,7 +2,13 @@
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
-import { Plus, ChevronDown, Trash2, Pencil, X, Calendar } from "lucide-react";
+import { Plus, ChevronDown, X } from "lucide-react";
+import {
+  EditIcon,
+  DeleteIcon,
+  EDIT_ICON_BTN_CLASS,
+  DELETE_ICON_BTN_CLASS,
+} from "@/components/ui/ActionIcons";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
 import AddEntityModal, {
@@ -16,6 +22,7 @@ import AddLoanModal, {
 } from "@/components/household/AddLoanModal";
 import FinancialDataInput from "@/components/household/FinancialDataInput";
 import ReviewWorkspaceReport from "@/components/household/ReviewWorkspaceReport";
+import ScreenLoader from "@/components/ui/ScreenLoader";
 import {
   fetchHouseholdById,
   createEntityApi,
@@ -950,7 +957,13 @@ export default function HouseholdSingleViewPage() {
             selectedReviewStatusRow ? "px-4 sm:px-6 py-2" : "p-6 sm:p-9"
           }`}
         >
-          {selectedFinDataReview ? (
+          {loading ? (
+            <ScreenLoader
+              variant="content"
+              label="Loading Household"
+              sublabel="Fetching entities, properties, loans, and review workspace..."
+            />
+          ) : selectedFinDataReview ? (
             <FinancialDataInput
               householdId={householdId}
               reviewId={selectedFinDataReview.id}
@@ -1146,7 +1159,7 @@ export default function HouseholdSingleViewPage() {
                           <tr>
                             <td
                               colSpan={6}
-                              className="py-6 text-center text-[13.5px] text-[#8C9BA8]"
+                              className="py-6 text-center text-[14px] text-[#8C9BA8]"
                             >
                               Loading client &amp; entities from database...
                             </td>
@@ -1155,7 +1168,7 @@ export default function HouseholdSingleViewPage() {
                           <tr>
                             <td
                               colSpan={6}
-                              className="py-6 text-center text-[13.5px] text-[#8C9BA8]"
+                              className="py-6 text-center text-[14px] text-[#8C9BA8]"
                             >
                               No client/entities in database yet. Click &quot;+
                               Add Client / Entity&quot; to add one.
@@ -1183,25 +1196,27 @@ export default function HouseholdSingleViewPage() {
                                 {row.entityType}
                               </td>
                               <td className="py-4 px-3 text-right">
-                                <div className="flex items-center justify-end gap-2">
+                                <div className="flex items-center justify-end gap-[8px]">
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setEditingEntity(row);
                                       setIsEntityModalOpen(true);
                                     }}
-                                    className="p-1 text-[#8C9BA8] hover:text-[#0E2841] transition-colors cursor-pointer"
+                                    className={EDIT_ICON_BTN_CLASS}
                                     title="Edit"
+                                    aria-label={`Edit ${row.name}`}
                                   >
-                                    <Pencil className="w-4 h-4" />
+                                    <EditIcon />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteEntity(row.id)}
-                                    className="p-1 text-[#8C9BA8] hover:text-red-500 transition-colors cursor-pointer"
+                                    className={DELETE_ICON_BTN_CLASS}
                                     title="Delete"
+                                    aria-label={`Delete ${row.name}`}
                                   >
-                                    <Trash2 className="w-4 h-4" />
+                                    <DeleteIcon />
                                   </button>
                                 </div>
                               </td>
@@ -1390,7 +1405,7 @@ export default function HouseholdSingleViewPage() {
                             <tr>
                               <td
                                 colSpan={16}
-                                className="py-6 text-center text-[13.5px] text-[#8C9BA8]"
+                                className="py-6 text-center text-[14px] text-[#8C9BA8]"
                               >
                                 No properties in database for this household.
                                 Click &quot;+ Add Property&quot; to add one.
@@ -1402,71 +1417,71 @@ export default function HouseholdSingleViewPage() {
                                 key={p.id}
                                 className="hover:bg-[#FBFBFC] transition-colors"
                               >
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] font-medium max-w-[210px] leading-snug">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium max-w-[210px] leading-snug">
                                   {p.address}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.type}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.purpose}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.purchaseDate}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.purchasePrice}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.purchaseCost}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.size}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.livingArea}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.beds}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.baths}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.cars}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.owner1}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.owner1Pct}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.owner2}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.owner2Pct}
                                 </td>
                                 <td className="py-4 px-3 text-right">
-                                  <div className="flex items-center justify-end gap-2">
+                                  <div className="flex items-center justify-end gap-[8px]">
                                     <button
                                       type="button"
                                       onClick={() => {
                                         setEditingProperty(p);
                                         setIsPropertyModalOpen(true);
                                       }}
-                                      className="p-1 text-[#8C9BA8] hover:text-[#0E2841] transition-colors cursor-pointer"
+                                      className={EDIT_ICON_BTN_CLASS}
                                       title="Edit"
                                     >
-                                      <Pencil className="w-4 h-4" />
+                                      <EditIcon />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteProperty(p.id)}
-                                      className="p-1 text-[#8C9BA8] hover:text-red-500 transition-colors cursor-pointer"
+                                      className={DELETE_ICON_BTN_CLASS}
                                       title="Delete"
                                     >
-                                      <Trash2 className="w-4 h-4" />
+                                      <DeleteIcon />
                                     </button>
                                   </div>
                                 </td>
@@ -1634,7 +1649,7 @@ export default function HouseholdSingleViewPage() {
                             <tr>
                               <td
                                 colSpan={15}
-                                className="py-6 text-center text-[13.5px] text-[#8C9BA8]"
+                                className="py-6 text-center text-[14px] text-[#8C9BA8]"
                               >
                                 No loans in database for this household. Click
                                 &quot;+ Add Loan&quot; to add one.
@@ -1646,46 +1661,46 @@ export default function HouseholdSingleViewPage() {
                                 key={l.id}
                                 className="hover:bg-[#FBFBFC] transition-colors"
                               >
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] font-medium">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
                                   {l.lender}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.loanReferences}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.tchLoan}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.loanAmount}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.purpose}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.repayment}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.rateType}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.settlementDate}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.ioExpiry}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.fixedExpiry}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.maturity}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] font-medium">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
                                   {l.security1}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.security2}
                                 </td>
-                                <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.security3}
                                 </td>
                                 <td className="py-4 px-3 text-right">
@@ -1696,18 +1711,18 @@ export default function HouseholdSingleViewPage() {
                                         setEditingLoan(l);
                                         setIsLoanModalOpen(true);
                                       }}
-                                      className="p-1 text-[#8C9BA8] hover:text-[#0E2841] transition-colors cursor-pointer"
+                                      className={EDIT_ICON_BTN_CLASS}
                                       title="Edit"
                                     >
-                                      <Pencil className="w-4 h-4" />
+                                      <EditIcon />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteLoan(l.id)}
-                                      className="p-1 text-[#8C9BA8] hover:text-red-500 transition-colors cursor-pointer"
+                                      className={DELETE_ICON_BTN_CLASS}
                                       title="Delete"
                                     >
-                                      <Trash2 className="w-4 h-4" />
+                                      <DeleteIcon />
                                     </button>
                                   </div>
                                 </td>
@@ -1784,7 +1799,13 @@ export default function HouseholdSingleViewPage() {
                           <div className="pt-2 border-t border-[#F0F1F3] mb-3">
                             <label className="block text-[11.5px] font-medium text-[#4A5568] mb-1.5 flex items-center justify-between">
                               <span className="flex items-center gap-1.5">
-                                <Calendar className="w-3.5 h-3.5 text-[#0E2841]" />
+                                <img
+                                  src="/images/household/calendar-input.png"
+                                  alt=""
+                                  width={14}
+                                  height={14}
+                                  className="w-[14px] h-[14px] object-contain shrink-0"
+                                />
                                 Date Selector (Calendar)
                               </span>
                               <span className="text-[10.5px] text-[#8C9BA8]">Picks Year</span>
@@ -1887,7 +1908,7 @@ export default function HouseholdSingleViewPage() {
                           <tr>
                             <td
                               colSpan={4}
-                              className="py-8 text-center text-[13.5px] text-[#8C9BA8]"
+                              className="py-8 text-center text-[14px] text-[#8C9BA8]"
                             >
                               No review workspaces created yet. Click &quot; ADD REVIEW YEAR&quot; above to select a year.
                             </td>
@@ -2193,7 +2214,7 @@ export default function HouseholdSingleViewPage() {
                           <tr>
                             <td
                               colSpan={12}
-                              className="py-6 text-center text-[13.5px] text-[#8C9BA8]"
+                              className="py-6 text-center text-[14px] text-[#8C9BA8]"
                             >
                               No insights recorded in database yet. Open Review
                               Workspace to add insights.
@@ -2205,40 +2226,40 @@ export default function HouseholdSingleViewPage() {
                               key={item.id}
                               className="hover:bg-[#FBFBFC] transition-colors"
                             >
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                 {item.fy}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
                                 {item.screen}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] font-medium whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium whitespace-nowrap">
                                 {item.property}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                 {item.maintenanceInsight}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
                                 {item.metric}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] font-medium whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium whitespace-nowrap">
                                 {item.heading}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
                                 {item.insight}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
                                 {item.recommendation}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] font-medium">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
                                 {item.priority}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                 {item.owner}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
                                 {item.action}
                               </td>
-                              <td className="py-4 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
                                 {item.notes}
                               </td>
                             </tr>
