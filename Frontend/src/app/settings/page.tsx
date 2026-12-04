@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Check,
   Pencil,
-  MoreVertical,
   Trash2,
   Plus,
   ArrowUp,
   ArrowDown,
   Star,
   UserCheck,
-  RotateCcw,
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
@@ -29,9 +29,14 @@ import {
   getCachedDropdownSettings,
   setCachedDropdownSettings,
   FutureOutlookGlobalAssumptions,
+  FutureOutlookSliderRangeItem,
+  FutureOutlookOtherAssumptionItem,
   DEFAULT_FUTURE_OUTLOOK_ASSUMPTIONS,
   getCachedFutureOutlookAssumptions,
   setCachedFutureOutlookAssumptions,
+  ComplianceSettings,
+  getCachedComplianceSettings,
+  setCachedComplianceSettings,
 } from "@/lib/api";
 
 export interface HistoricalValueItem {
@@ -95,10 +100,35 @@ const DEFAULT_BENCHMARKS: BenchmarkMeasureItem[] = [
     equity: "Median gross rental residential\nstandalone houses.",
     category: "Property Yield",
     picfoMetrics: ["Gross Rental Yield"],
-    includeInMarketData: false,
-    latestFy: "",
-    historicalValues: [],
+    includeInMarketData: true,
+    latestFy: "2026",
+    historicalValues: [
+      { id: "hv-3-1", date: "30/6/2026", fy: "2026", value: "4.20%" },
+    ],
   },
+];
+
+const DEFAULT_SLIDER_RANGES: FutureOutlookSliderRangeItem[] = [
+  { id: "sr-1", label: "Home Value Growth", low: "-10%", high: "+10%" },
+  { id: "sr-2", label: "Extra Loan Repayments", low: "0", high: "10,000" },
+  { id: "sr-3", label: "Downsizer Price", low: "$500,000", high: "$5,000,000" },
+  { id: "sr-4", label: "Inv Prop Growth", low: "-10%", high: "+10%" },
+  { id: "sr-5", label: "Extra Loan Repayments", low: "0", high: "10,000" },
+  { id: "sr-6", label: "Additional Investment", low: "0", high: "2,000,000" },
+  { id: "sr-7", label: "Super Cap Growth", low: "-10%", high: "+10%" },
+  { id: "sr-8", label: "Extra Contribution", low: "0", high: "10,000" },
+  { id: "sr-9", label: "Lump sum investment", low: "0", high: "2,000,000" },
+  { id: "sr-10", label: "Retirement Income Goal", low: "$50,000", high: "$300,000" },
+  { id: "sr-11", label: "Years Until Retirement", low: "0", high: "50" },
+];
+
+const DEFAULT_OTHER_ASSUMPTIONS: FutureOutlookOtherAssumptionItem[] = [
+  { id: "oa-1", label: "Income return on Assets", value: "5%" },
+  { id: "oa-2", label: "Tax on Super Income", value: "0%" },
+  { id: "oa-3", label: "CGT Discount Super", value: "100%" },
+  { id: "oa-4", label: "CGT Discount (Inv)", value: "50%" },
+  { id: "oa-5", label: "CGT Discount (OO)", value: "100%" },
+  { id: "oa-6", label: "CGT Indexation Method Date", value: "13 May 2026" },
 ];
 
 const DEFAULT_PICFO_METRICS: PicfoMetricItem[] = [
@@ -175,27 +205,19 @@ function CircleCrossCloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Close modal"
-      className="absolute top-[16px] right-[16px] w-[42px] h-[42px] rounded-full bg-[#1C3B5E] hover:bg-[#0E2841] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+      className="absolute top-[15px] right-[17px] w-[42px] h-[42px] rounded-full bg-[#3A5978] border-[3px] border-[#0E2841] hover:bg-[#0E2841] flex items-center justify-center transition-colors cursor-pointer shrink-0"
     >
       <svg
-        width="34"
-        height="34"
-        viewBox="0 0 34 34"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <circle
-          cx="17"
-          cy="17"
-          r="15.5"
-          stroke="white"
-          strokeOpacity="0.85"
-          strokeWidth="1.5"
-        />
         <path
-          d="M12.5 12.5L21.5 21.5M21.5 12.5L12.5 21.5"
+          d="M2.5 2.5L13.5 13.5M13.5 2.5L2.5 13.5"
           stroke="white"
-          strokeWidth="2.2"
+          strokeWidth="2.4"
           strokeLinecap="round"
         />
       </svg>
@@ -213,7 +235,7 @@ function ColumnHeader({
   multiline?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-[9px] h-[60px] py-[20px]">
+    <div className="flex items-center gap-[9px] min-h-[60px] py-[12px]">
       <span
         className={`font-['Poppins',sans-serif] font-medium text-[#acb5bb] text-[14px] leading-[1.4] tracking-[-0.28px] ${
           multiline ? "whitespace-pre-line" : "whitespace-nowrap"
@@ -234,9 +256,32 @@ function ColumnHeader({
 
 export default function SettingsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const tabsScrollRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollTabsLeft, setCanScrollTabsLeft] = useState(false);
+  const [canScrollTabsRight, setCanScrollTabsRight] = useState(false);
+
+  const updateTabsScrollState = useCallback(() => {
+    const el = tabsScrollRef.current;
+    if (!el) return;
+    setCanScrollTabsLeft(el.scrollLeft > 4);
+    setCanScrollTabsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateTabsScrollState();
+    window.addEventListener("resize", updateTabsScrollState);
+    return () => window.removeEventListener("resize", updateTabsScrollState);
+  }, [updateTabsScrollState]);
+
   const [activeTab, setActiveTab] = useState<
-    "associations" | "annual" | "metrics" | "advisors" | "dropdowns" | "assumptions"
-  >("associations");
+    | "annual"
+    | "associations"
+    | "metrics"
+    | "assumptions"
+    | "compliance"
+    | "dropdowns"
+    | "advisors"
+  >("annual");
 
   const [benchmarks, setBenchmarks] =
     useState<BenchmarkMeasureItem[]>(DEFAULT_BENCHMARKS);
@@ -250,12 +295,54 @@ export default function SettingsPage() {
     useState<FutureOutlookGlobalAssumptions>(
       getCachedFutureOutlookAssumptions()
     );
+  const [sliderRanges, setSliderRanges] = useState<
+    FutureOutlookSliderRangeItem[]
+  >(() => {
+    const cached = getCachedFutureOutlookAssumptions();
+    return Array.isArray(cached.sliderRanges) && cached.sliderRanges.length > 0
+      ? cached.sliderRanges
+      : DEFAULT_SLIDER_RANGES;
+  });
+  const [otherAssumptions, setOtherAssumptions] = useState<
+    FutureOutlookOtherAssumptionItem[]
+  >(() => {
+    const cached = getCachedFutureOutlookAssumptions();
+    return Array.isArray(cached.otherAssumptions) &&
+      cached.otherAssumptions.length > 0
+      ? cached.otherAssumptions
+      : DEFAULT_OTHER_ASSUMPTIONS;
+  });
   const [assumptionsSaveMsg, setAssumptionsSaveMsg] = useState("");
+  const [complianceSettings, setComplianceSettings] =
+    useState<ComplianceSettings>(() => getCachedComplianceSettings());
+  const complianceVersion = complianceSettings.version;
+  const complianceTitle = complianceSettings.title;
+  const complianceDisclaimer = complianceSettings.disclaimer;
+  const complianceNotice = complianceSettings.notice;
+  const complianceFooterNote = complianceSettings.footerNote;
+  const setComplianceVersion = (version: string) =>
+    setComplianceSettings((prev) => ({ ...prev, version }));
+  const setComplianceTitle = (title: string) =>
+    setComplianceSettings((prev) => ({ ...prev, title }));
+  const setComplianceDisclaimer = (disclaimer: string) =>
+    setComplianceSettings((prev) => ({ ...prev, disclaimer }));
+  const setComplianceNotice = (notice: string) =>
+    setComplianceSettings((prev) => ({ ...prev, notice }));
+  const setComplianceFooterNote = (footerNote: string) =>
+    setComplianceSettings((prev) => ({ ...prev, footerNote }));
+  const [isEditingCompliance, setIsEditingCompliance] = useState(false);
+  const [complianceSaveMsg, setComplianceSaveMsg] = useState("");
 
-  const [newStateInput, setNewStateInput] = useState("");
-  const [newTypeInput, setNewTypeInput] = useState("");
-  const [newPurposeInput, setNewPurposeInput] = useState("");
-  const [newLenderInput, setNewLenderInput] = useState("");
+  // Dropdown Selections inline add & edit states
+  const [addingDropdownKey, setAddingDropdownKey] = useState<string | null>(
+    null
+  );
+  const [newDropdownValue, setNewDropdownValue] = useState("");
+  const [editingDropdownItem, setEditingDropdownItem] = useState<{
+    key: keyof DropdownOptionsSettings;
+    index: number;
+    value: string;
+  } | null>(null);
 
   // Dropdown state in Tab 1 table
   const [openMetricSelectRowId, setOpenMetricSelectRowId] = useState<
@@ -340,6 +427,22 @@ export default function SettingsPage() {
         if (data.futureOutlookAssumptions) {
           setAssumptionsInput(data.futureOutlookAssumptions);
           setCachedFutureOutlookAssumptions(data.futureOutlookAssumptions);
+          if (
+            Array.isArray(data.futureOutlookAssumptions.sliderRanges) &&
+            data.futureOutlookAssumptions.sliderRanges.length > 0
+          ) {
+            setSliderRanges(data.futureOutlookAssumptions.sliderRanges);
+          }
+          if (
+            Array.isArray(data.futureOutlookAssumptions.otherAssumptions) &&
+            data.futureOutlookAssumptions.otherAssumptions.length > 0
+          ) {
+            setOtherAssumptions(data.futureOutlookAssumptions.otherAssumptions);
+          }
+        }
+        if (data.compliance) {
+          setComplianceSettings(data.compliance);
+          setCachedComplianceSettings(data.compliance);
         }
       }
     } catch (err) {
@@ -357,7 +460,8 @@ export default function SettingsPage() {
         tabParam === "metrics" ||
         tabParam === "associations" ||
         tabParam === "dropdowns" ||
-        tabParam === "assumptions"
+        tabParam === "assumptions" ||
+        tabParam === "compliance"
       ) {
         setActiveTab(tabParam as any);
       }
@@ -370,7 +474,8 @@ export default function SettingsPage() {
     nextMetrics: PicfoMetricItem[],
     nextAdvisors?: AdvisorItem[],
     nextDropdowns?: DropdownOptionsSettings,
-    nextAssumptions?: FutureOutlookGlobalAssumptions
+    nextAssumptions?: FutureOutlookGlobalAssumptions,
+    nextCompliance?: ComplianceSettings
   ) => {
     const normalizedBenchmarks = nextBenchmarks.map((b) => ({
       ...b,
@@ -393,6 +498,11 @@ export default function SettingsPage() {
       setAssumptionsInput(nextAssumptions);
       setCachedFutureOutlookAssumptions(nextAssumptions);
     }
+    const updatedCompliance = nextCompliance || complianceSettings;
+    if (nextCompliance) {
+      setComplianceSettings(nextCompliance);
+      setCachedComplianceSettings(nextCompliance);
+    }
     try {
       await saveSystemSettingsApi({
         benchmarks: normalizedBenchmarks,
@@ -400,22 +510,43 @@ export default function SettingsPage() {
         advisors: updatedAdvisors,
         dropdowns: updatedDropdowns,
         futureOutlookAssumptions: updatedAssumptions,
+        compliance: updatedCompliance,
       });
     } catch (err) {
       console.error("Failed to persist system settings:", err);
     }
   };
 
-  const handleSaveFutureOutlookAssumptions = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveFutureOutlookAssumptions = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const incomeRetRow = otherAssumptions.find((r) =>
+      r.label.toLowerCase().includes("income return")
+    );
+    const indexDateRow = otherAssumptions.find((r) =>
+      r.label.toLowerCase().includes("indexation")
+    );
+    const parsedIncomeRet = incomeRetRow
+      ? parseFloat(incomeRetRow.value.replace(/[^0-9.\-]/g, ""))
+      : NaN;
+
+    const mergedAssumptions: FutureOutlookGlobalAssumptions = {
+      ...assumptionsInput,
+      investmentReturn: Number.isFinite(parsedIncomeRet)
+        ? parsedIncomeRet
+        : assumptionsInput.investmentReturn,
+      taxReformDate: indexDateRow?.value?.trim() || assumptionsInput.taxReformDate,
+      sliderRanges,
+      otherAssumptions,
+    };
+
     await persistSettings(
       benchmarks,
       picfoMetrics,
       advisors,
       dropdownSettings,
-      assumptionsInput
+      mergedAssumptions
     );
-    setAssumptionsSaveMsg("Assumptions saved successfully!");
+    setAssumptionsSaveMsg("Future Outlook settings saved successfully!");
     setTimeout(() => setAssumptionsSaveMsg(""), 3500);
   };
 
@@ -475,115 +606,6 @@ export default function SettingsPage() {
     nextAdvisors[index] = nextAdvisors[targetIndex];
     nextAdvisors[targetIndex] = temp;
     await persistSettings(benchmarks, picfoMetrics, nextAdvisors);
-  };
-
-  // Dropdown Management Handlers
-  const handleAddState = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = newStateInput.trim().toUpperCase();
-    if (!clean || dropdownSettings.states.includes(clean)) return;
-    const nextStates = [...dropdownSettings.states, clean];
-    const nextDropdowns = { ...dropdownSettings, states: nextStates };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-    setNewStateInput("");
-  };
-
-  const handleRemoveState = async (stateToRemove: string) => {
-    if (dropdownSettings.states.length <= 1) return;
-    const nextStates = dropdownSettings.states.filter((s) => s !== stateToRemove);
-    const nextDropdowns = { ...dropdownSettings, states: nextStates };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleResetStates = async () => {
-    const nextDropdowns = {
-      ...dropdownSettings,
-      states: DEFAULT_DROPDOWN_SETTINGS.states,
-    };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleAddType = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = newTypeInput.trim();
-    if (!clean || dropdownSettings.propertyTypes.includes(clean)) return;
-    const nextTypes = [...dropdownSettings.propertyTypes, clean];
-    const nextDropdowns = { ...dropdownSettings, propertyTypes: nextTypes };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-    setNewTypeInput("");
-  };
-
-  const handleRemoveType = async (typeToRemove: string) => {
-    if (dropdownSettings.propertyTypes.length <= 1) return;
-    const nextTypes = dropdownSettings.propertyTypes.filter(
-      (t) => t !== typeToRemove
-    );
-    const nextDropdowns = { ...dropdownSettings, propertyTypes: nextTypes };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleResetTypes = async () => {
-    const nextDropdowns = {
-      ...dropdownSettings,
-      propertyTypes: DEFAULT_DROPDOWN_SETTINGS.propertyTypes,
-    };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleAddPurpose = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = newPurposeInput.trim();
-    if (!clean || dropdownSettings.propertyPurposes.includes(clean)) return;
-    const nextPurposes = [...dropdownSettings.propertyPurposes, clean];
-    const nextDropdowns = { ...dropdownSettings, propertyPurposes: nextPurposes };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-    setNewPurposeInput("");
-  };
-
-  const handleRemovePurpose = async (purposeToRemove: string) => {
-    if (dropdownSettings.propertyPurposes.length <= 1) return;
-    const nextPurposes = dropdownSettings.propertyPurposes.filter(
-      (p) => p !== purposeToRemove
-    );
-    const nextDropdowns = { ...dropdownSettings, propertyPurposes: nextPurposes };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleResetPurposes = async () => {
-    const nextDropdowns = {
-      ...dropdownSettings,
-      propertyPurposes: DEFAULT_DROPDOWN_SETTINGS.propertyPurposes,
-    };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleAddLender = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = newLenderInput.trim();
-    const currentLenders =
-      dropdownSettings.lenders || DEFAULT_DROPDOWN_SETTINGS.lenders || [];
-    if (!clean || currentLenders.includes(clean)) return;
-    const nextLenders = [...currentLenders, clean];
-    const nextDropdowns = { ...dropdownSettings, lenders: nextLenders };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-    setNewLenderInput("");
-  };
-
-  const handleRemoveLender = async (lenderToRemove: string) => {
-    const currentLenders =
-      dropdownSettings.lenders || DEFAULT_DROPDOWN_SETTINGS.lenders || [];
-    if (currentLenders.length <= 1) return;
-    const nextLenders = currentLenders.filter((l) => l !== lenderToRemove);
-    const nextDropdowns = { ...dropdownSettings, lenders: nextLenders };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
-  };
-
-  const handleResetLenders = async () => {
-    const nextDropdowns = {
-      ...dropdownSettings,
-      lenders: DEFAULT_DROPDOWN_SETTINGS.lenders,
-    };
-    await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
   };
 
   // Toggle Include in Review Workspace – Market Data checkbox
@@ -908,87 +930,106 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          {/* 3-Tab Switcher (Figma 922:8298) */}
-          <div className="mt-[26px] bg-[#f2f1f2] inline-flex flex-wrap items-center gap-[6px] min-h-[53px] p-[10px] rounded-[8px]">
-            <button
-              type="button"
-              onClick={() => setActiveTab("associations")}
-              className={`px-[20px] py-[10px] rounded-[4px] text-[14px] leading-[1.4] tracking-[-0.28px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                activeTab === "associations"
-                  ? "bg-white font-bold text-[#0e2841] shadow-2xs"
-                  : "font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-              }`}
+          {/* System Settings Tab Switcher */}
+          <div className="mt-[26px] flex items-center gap-2 max-w-full">
+            {canScrollTabsLeft && (
+              <button
+                type="button"
+                aria-label="Scroll tabs left"
+                onClick={() => {
+                  tabsScrollRef.current?.scrollBy({
+                    left: -220,
+                    behavior: "smooth",
+                  });
+                }}
+                className="w-[32px] h-[40px] rounded-[8px] bg-[#f2f1f2] hover:bg-[#e7e6e7] text-[#0e2841] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            )}
+
+            <div
+              ref={tabsScrollRef}
+              onScroll={updateTabsScrollState}
+              onWheel={(e) => {
+                if (
+                  Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
+                  tabsScrollRef.current &&
+                  tabsScrollRef.current.scrollWidth >
+                    tabsScrollRef.current.clientWidth
+                ) {
+                  tabsScrollRef.current.scrollLeft += e.deltaY;
+                }
+              }}
+              className="bg-[#f2f1f2] inline-flex max-w-full flex-nowrap overflow-x-auto items-center gap-[4px] h-[53px] px-[8px] py-[6.5px] rounded-[8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              Benchmark / Metric Associations
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("annual")}
-              className={`px-[16px] py-[10px] rounded-[4px] text-[14px] leading-[1.4] tracking-[-0.28px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                activeTab === "annual"
-                  ? "bg-white font-bold text-[#0e2841] shadow-2xs"
-                  : "font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-              }`}
-            >
-              Annual Benchmark Data
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("metrics")}
-              className={`px-[16px] py-[10px] rounded-[4px] text-[14px] leading-[1.4] tracking-[-0.28px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                activeTab === "metrics"
-                  ? "bg-white font-bold text-[#0e2841] shadow-2xs"
-                  : "font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-              }`}
-            >
-              PICFO Metrics
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("advisors")}
-              className={`px-[16px] py-[10px] rounded-[4px] text-[14px] leading-[1.4] tracking-[-0.28px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                activeTab === "advisors"
-                  ? "bg-white font-bold text-[#0e2841] shadow-2xs"
-                  : "font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-              }`}
-            >
-              Advisers
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("dropdowns")}
-              className={`px-[16px] py-[10px] rounded-[4px] text-[14px] leading-[1.4] tracking-[-0.28px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                activeTab === "dropdowns"
-                  ? "bg-white font-bold text-[#0e2841] shadow-2xs"
-                  : "font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-              }`}
-            >
-              Drop Downs
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("assumptions")}
-              className={`px-[16px] py-[10px] rounded-[4px] text-[14px] leading-[1.4] tracking-[-0.28px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                activeTab === "assumptions"
-                  ? "bg-white font-bold text-[#0e2841] shadow-2xs"
-                  : "font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-              }`}
-            >
-              Future Outlook Assumptions
-            </button>
+              {(
+                [
+                  { id: "annual", label: "Annual Benchmark Data" },
+                  {
+                    id: "associations",
+                    label: "Benchmark / Metric Associations",
+                  },
+                  { id: "metrics", label: "PICFO Metrics" },
+                  { id: "assumptions", label: "Future Outlook Settings" },
+                  { id: "compliance", label: "Compliance & Market Content" },
+                  { id: "dropdowns", label: "Dropdown Selections" },
+                  { id: "advisors", label: "Advisers" },
+                ] as const
+              ).map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={(e) => {
+                      setActiveTab(tab.id);
+                      e.currentTarget.scrollIntoView({
+                        behavior: "smooth",
+                        inline: "center",
+                        block: "nearest",
+                      });
+                    }}
+                    className={`h-[40px] py-[10px] text-[13.5px] leading-[1.4] tracking-[-0.24px] font-['Poppins',sans-serif] whitespace-nowrap shrink-0 flex items-center justify-center transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-white px-[18px] rounded-[6px] font-bold text-[#0e2841] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                        : "px-[14px] rounded-[6px] font-medium text-[#a0a0a0] hover:text-[#0e2841]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {canScrollTabsRight && (
+              <button
+                type="button"
+                aria-label="Scroll tabs right"
+                onClick={() => {
+                  tabsScrollRef.current?.scrollBy({
+                    left: 220,
+                    behavior: "smooth",
+                  });
+                }}
+                className="w-[32px] h-[40px] rounded-[8px] bg-[#f2f1f2] hover:bg-[#e7e6e7] text-[#0e2841] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           {/* ========================================================================= */}
-          {/* TAB 1: BENCHMARK / METRIC ASSOCIATIONS (Figma 922:8218)                   */}
+          {/* TAB 2: BENCHMARK / METRIC ASSOCIATIONS                                    */}
           {/* ========================================================================= */}
           {activeTab === "associations" && (
             <>
               <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
-                <div className="max-w-[1100px]">
+                <div className="max-w-[780px]">
                   <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
                     System Settings – Benchmark / Metric Associations
                   </h2>
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[33px] tracking-[-0.64px]">
+                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[30px] tracking-[-0.48px]">
                     Connect benchmark measures to the relevant PICFO metrics and
                     decide which benchmarks appear in the Financial Data Input –
                     Market Data screen.
@@ -1005,13 +1046,13 @@ export default function SettingsPage() {
                     setBmMultiDropdownOpen(false);
                     setShowAddBenchmarkModal(true);
                   }}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-[18px] h-[38px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-[20px] h-[40px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                 >
                   +Add Benchmark
                 </button>
               </div>
 
-              {/* Table Card (Figma 922:8257) */}
+              {/* Table Card */}
               <div className="mt-[18px] bg-white rounded-[12px] p-[30px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] w-full">
                 <div className="py-[10px] mb-[14px]">
                   <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
@@ -1019,28 +1060,31 @@ export default function SettingsPage() {
                   </h3>
                 </div>
 
-                <div className="px-[10px] overflow-x-auto w-full">
-                  <div className="min-w-[960px] w-full">
+                <div className="px-[10px] overflow-x-auto lg:overflow-visible w-full">
+                  <div className="min-w-[920px] w-full">
                     {/* Header Row */}
-                    <div className="grid grid-cols-[240px_1.5fr_180px_220px_1fr] items-center">
+                    <div className="grid grid-cols-[1.2fr_1.45fr_0.9fr_1.05fr_1.05fr] items-center">
                       <ColumnHeader label="Measure" />
                       <ColumnHeader label="Equity" />
                       <ColumnHeader label="Category" />
                       <ColumnHeader label="PICFO Metric" />
                       <ColumnHeader
                         label={"Include in Review\nWorkspace – Market Data"}
-                        showArrow={false}
+                        showArrow={true}
                         multiline
                       />
                     </div>
 
                     {/* Data Rows */}
-                    {benchmarks.map((row) => {
+                    {benchmarks.map((row, rowIndex) => {
                       const isSelectOpen = openMetricSelectRowId === row.id;
+                      const openUpward =
+                        benchmarks.length >= 2 &&
+                        rowIndex === benchmarks.length - 1;
                       return (
                         <div
                           key={row.id}
-                          className="grid grid-cols-[240px_1.5fr_180px_220px_1fr] items-center min-h-[60px] py-[8px]"
+                          className="grid grid-cols-[1.2fr_1.45fr_0.9fr_1.05fr_1.05fr] items-center min-h-[64px] py-[10px]"
                         >
                           {/* Measure */}
                           <div className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.4] tracking-[-0.28px] pr-3">
@@ -1057,51 +1101,75 @@ export default function SettingsPage() {
                             {row.category}
                           </div>
 
-                          {/* PICFO Metric Multi-Select (Figma 934:3895) */}
+                          {/* PICFO Metric Multi-Select */}
                           <div className="relative pr-3">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-[4px]">
-                              {row.picfoMetrics.map((mName) => (
-                                <span
-                                  key={mName}
-                                  className="inline-flex items-center gap-[3px] font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[10px] leading-[1.4] tracking-[-0.2px]"
-                                >
-                                  <span>{mName}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleRemoveMappedMetric(row.id, mName)
-                                    }
-                                    className="w-[15px] h-[15px] inline-flex items-center justify-center hover:opacity-75 cursor-pointer"
-                                    title="Remove metric"
-                                  >
-                                    <img
-                                      src="/images/settings/b3acd.svg"
-                                      alt="×"
-                                      className="shrink-0"
-                                    />
-                                  </button>
-                                </span>
-                              ))}
-                            </div>
-
-                            <button
-                              type="button"
+                            <div
+                              role="button"
+                              tabIndex={0}
                               onClick={() =>
                                 setOpenMetricSelectRowId(
                                   isSelectOpen ? null : row.id
                                 )
                               }
-                              className="bg-white border border-[#ebebeb] rounded-[6.569px] pl-[9.85px] pr-[6.57px] py-[6.57px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] inline-flex items-center justify-between gap-[3.28px] w-[153px] cursor-pointer hover:border-[#d0d5dd]"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setOpenMetricSelectRowId(
+                                    isSelectOpen ? null : row.id
+                                  );
+                                }
+                              }}
+                              className="bg-white border border-[#ebebeb] rounded-[6.569px] pl-[9.85px] pr-[6.57px] py-[6.57px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] min-h-[50px] w-[172px] flex items-center justify-between gap-[6px] cursor-pointer hover:border-[#d0d5dd] transition-colors"
                             >
-                              <span className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[10px] leading-[16.42px] tracking-[-0.06px] whitespace-nowrap">
-                                Select PICFO Metrics ({row.picfoMetrics.length})
-                              </span>
+                              <div className="flex flex-col gap-[4px] items-start min-w-0 flex-1">
+                                {row.picfoMetrics.map((mName) => (
+                                  <span
+                                    key={mName}
+                                    className="bg-[#d9d9d9]/[0.69] rounded-[3.563px] px-[6px] py-[2px] inline-flex items-center justify-between gap-[5px] max-w-full"
+                                  >
+                                    <span className="font-['Poppins',sans-serif] font-normal text-[#423b3b] text-[8.5px] leading-[1.35] truncate">
+                                      {mName}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveMappedMetric(row.id, mName);
+                                      }}
+                                      className="w-[10px] h-[10px] inline-flex items-center justify-center shrink-0 hover:opacity-70 cursor-pointer"
+                                      title="Remove metric"
+                                    >
+                                      <img
+                                        src="/images/settings/chip-close.svg"
+                                        alt="×"
+                                        width={9.5}
+                                        height={9.5}
+                                        className="w-[9.5px] h-[9.5px]"
+                                      />
+                                    </button>
+                                  </span>
+                                ))}
+                                <span className="bg-[#d9d9d9]/[0.69] rounded-[3.563px] px-[6px] py-[2px] inline-flex items-center justify-between gap-[5px] max-w-full">
+                                  <span className="font-['Poppins',sans-serif] font-normal text-[#423b3b] text-[8.5px] leading-[1.35] whitespace-nowrap">
+                                    Select PICFO Metrics
+                                  </span>
+                                  <img
+                                    src="/images/settings/chip-close.svg"
+                                    alt=""
+                                    width={9.5}
+                                    height={9.5}
+                                    className="w-[9.5px] h-[9.5px] shrink-0 opacity-75"
+                                  />
+                                </span>
+                              </div>
                               <img
                                 src="/images/settings/c739e.svg"
                                 alt=""
-                                className="shrink-0"
+                                width={16}
+                                height={16}
+                                className="w-[16px] h-[16px] shrink-0"
                               />
-                            </button>
+                            </div>
 
                             {isSelectOpen && (
                               <>
@@ -1113,7 +1181,11 @@ export default function SettingsPage() {
                                   }}
                                 />
                                 <div
-                                  className="absolute left-0 top-full mt-1 z-30 w-[245px] bg-white border border-[#CBD5E1] rounded-[8px] shadow-xl py-1.5 animate-in fade-in zoom-in-95"
+                                  className={`absolute left-0 z-30 w-[245px] bg-white border border-[#CBD5E1] rounded-[8px] shadow-xl py-1.5 animate-in fade-in zoom-in-95 ${
+                                    openUpward
+                                      ? "bottom-full mb-1"
+                                      : "top-full mt-1"
+                                  }`}
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <div className="px-3 py-1 border-b border-[#F1F5F9] text-[10.5px] font-semibold text-[#64748B] uppercase tracking-wider flex items-center justify-between">
@@ -1181,7 +1253,7 @@ export default function SettingsPage() {
                           </div>
 
                           {/* Include in Review Workspace – Market Data Checkbox (Figma 934:7961) */}
-                          <div className="flex items-center justify-center sm:justify-end pr-8">
+                          <div className="flex items-center justify-start">
                             <button
                               type="button"
                               role="checkbox"
@@ -1189,14 +1261,20 @@ export default function SettingsPage() {
                               onClick={() =>
                                 handleToggleIncludeInMarketData(row.id)
                               }
-                              className={`w-[20px] h-[20px] rounded-[4px] border flex items-center justify-center transition-colors cursor-pointer ${
+                              className={`w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center transition-colors cursor-pointer ${
                                 row.includeInMarketData
-                                  ? "bg-[#0e2841] border-[#0e2841] text-white"
+                                  ? "bg-[#1a1c1e] border-[#1a1c1e] text-white"
                                   : "bg-white border-[#d0d5dd]"
                               }`}
                             >
                               {row.includeInMarketData && (
-                                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                <img
+                                  src="/images/settings/checkbox-check.svg"
+                                  alt=""
+                                  width={12}
+                                  height={12}
+                                  className="w-[12px] h-[12px]"
+                                />
                               )}
                             </button>
                           </div>
@@ -1210,23 +1288,25 @@ export default function SettingsPage() {
           )}
 
           {/* ========================================================================= */}
-          {/* TAB 2: ANNUAL BENCHMARK DATA (Figma 915:3677)                             */}
+          {/* TAB 1: ANNUAL BENCHMARK DATA                                              */}
           {/* Populates from System Settings – Benchmark / Metric Associations          */}
           {/* ========================================================================= */}
           {activeTab === "annual" && (
             <>
               <div className="mt-[21px] py-[10px] w-full">
-                <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
-                  System Settings – Annual Benchmark Data
-                </h2>
-                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[33px] tracking-[-0.64px]">
-                  Manage annual benchmark values and their historical
-                  financial-year data across equity indexes, property rental
-                  yields, and compounding capital returns.
-                </p>
+                <div className="max-w-[740px]">
+                  <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
+                    System Settings – Annual Benchmark Data
+                  </h2>
+                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[30px] tracking-[-0.48px]">
+                    Manage annual benchmark values and their historical
+                    financial-year data across equity indexes, property rental
+                    yields, and compounding capital returns.
+                  </p>
+                </div>
               </div>
 
-              {/* Table Card (Figma 921:7984) */}
+              {/* Table Card */}
               <div className="mt-[18px] bg-white rounded-[12px] p-[30px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] w-full">
                 <div className="py-[10px] mb-[14px]">
                   <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
@@ -1235,9 +1315,9 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="px-[10px] overflow-x-auto w-full">
-                  <div className="min-w-[920px] w-full">
+                  <div className="min-w-[820px] w-full">
                     {/* Header Row */}
-                    <div className="grid grid-cols-[260px_1.5fr_200px_160px_120px] items-center">
+                    <div className="grid grid-cols-[1.25fr_1.45fr_0.95fr_0.8fr_0.55fr] items-center">
                       <ColumnHeader label="Measure" />
                       <ColumnHeader label="Equity" />
                       <ColumnHeader label="Category" />
@@ -1253,7 +1333,7 @@ export default function SettingsPage() {
                       return (
                         <div
                           key={row.id}
-                          className="grid grid-cols-[260px_1.5fr_200px_160px_120px] items-center min-h-[60px] py-[8px]"
+                          className="grid grid-cols-[1.25fr_1.45fr_0.95fr_0.8fr_0.55fr] items-center min-h-[64px] py-[10px]"
                         >
                           <div className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.4] tracking-[-0.28px] pr-3">
                             {row.measure}
@@ -1289,19 +1369,18 @@ export default function SettingsPage() {
           )}
 
           {/* ========================================================================= */}
-          {/* TAB 3: PICFO METRICS (Figma 934:7993)                                     */}
+          {/* TAB 3: PICFO METRICS                                                      */}
           {/* ========================================================================= */}
           {activeTab === "metrics" && (
             <>
               <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
-                <div className="max-w-[1100px]">
+                <div className="max-w-[780px]">
                   <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
-                    System Settings – Benchmark / Metric Associations
+                    System Settings – PICFO Metrics
                   </h2>
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[33px] tracking-[-0.64px]">
-                    Connect benchmark measures to the relevant PICFO metrics and
-                    decide which benchmarks appear in the Financial Data Input –
-                    Market Data screen.
+                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[30px] tracking-[-0.48px]">
+                    Define standard Property Investor CFO metrics, strategic
+                    definitions, and mathematical calculation formulas.
                   </p>
                 </div>
 
@@ -1315,13 +1394,13 @@ export default function SettingsPage() {
                     setMetricCategoryInput("Property Yield");
                     setShowAddMetricModal(true);
                   }}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-[18px] h-[38px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-[20px] h-[40px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                 >
                   +Add PICFO Metric
                 </button>
               </div>
 
-              {/* Table Card (Figma 934:8032) */}
+              {/* Table Card */}
               <div className="mt-[18px] bg-white rounded-[12px] p-[30px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] w-full">
                 <div className="py-[10px] mb-[14px]">
                   <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
@@ -1330,10 +1409,10 @@ export default function SettingsPage() {
                   </h3>
                 </div>
 
-                <div className="px-[10px] overflow-x-auto w-full">
-                  <div className="min-w-[960px] w-full">
+                <div className="px-[10px] overflow-x-auto lg:overflow-visible w-full">
+                  <div className="min-w-[880px] w-full">
                     {/* Header Row */}
-                    <div className="grid grid-cols-[220px_2.2fr_1.8fr_70px] items-center">
+                    <div className="grid grid-cols-[210px_2.1fr_1.7fr_90px] items-center">
                       <ColumnHeader label="Metric" />
                       <ColumnHeader label="Equity" />
                       <ColumnHeader label="Formula" />
@@ -1341,12 +1420,15 @@ export default function SettingsPage() {
                     </div>
 
                     {/* Data Rows */}
-                    {picfoMetrics.map((item) => {
+                    {picfoMetrics.map((item, itemIdx) => {
                       const isMenuOpen = openActionMetricId === item.id;
+                      const openUpward =
+                        picfoMetrics.length >= 2 &&
+                        itemIdx === picfoMetrics.length - 1;
                       return (
                         <div
                           key={item.id}
-                          className="grid grid-cols-[220px_2.2fr_1.8fr_70px] items-center min-h-[60px] py-[10px]"
+                          className="grid grid-cols-[210px_2.1fr_1.7fr_90px] items-center min-h-[64px] py-[10px]"
                         >
                           <div className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.4] tracking-[-0.28px] pr-3">
                             {item.metric}
@@ -1365,35 +1447,53 @@ export default function SettingsPage() {
                                   isMenuOpen ? null : item.id
                                 )
                               }
-                              className="w-[24px] h-[24px] rounded-full bg-[#F8F9FA] hover:bg-[#EEEFF2] flex items-center justify-center text-[#1a1c1e] cursor-pointer transition-colors"
+                              className="w-[26px] h-[26px] rounded-[8px] bg-[#f5f7f8] hover:bg-[#eaedf0] flex items-center justify-center cursor-pointer transition-colors"
                               aria-label="Metric actions"
                             >
-                              <MoreVertical className="w-[13px] h-[13px]" />
+                              <img
+                                src="/images/settings/ellipsis-vertical.svg"
+                                alt=""
+                                width={12}
+                                height={12}
+                                className="w-[12px] h-[12px]"
+                              />
                             </button>
 
                             {isMenuOpen && (
-                              <div className="absolute right-4 top-full mt-1 z-30 w-[135px] bg-white border border-[#E2E8F0] rounded-[8px] shadow-lg py-1">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleOpenEditPicfoMetric(item)
-                                  }
-                                  className="w-full px-3 py-1.5 text-left text-[12px] font-['Poppins',sans-serif] text-[#1a1c1e] hover:bg-[#F8FAFC] flex items-center gap-2 cursor-pointer"
+                              <>
+                                <div
+                                  className="fixed inset-0 z-20 cursor-default"
+                                  onClick={() => setOpenActionMetricId(null)}
+                                />
+                                <div
+                                  className={`absolute right-4 z-30 w-[135px] bg-white border border-[#E2E8F0] rounded-[8px] shadow-lg py-1 ${
+                                    openUpward
+                                      ? "bottom-full mb-1"
+                                      : "top-full mt-1"
+                                  }`}
                                 >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                  <span>Edit</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDeletePicfoMetric(item.id)
-                                  }
-                                  className="w-full px-3 py-1.5 text-left text-[12px] font-['Poppins',sans-serif] text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  <span>Delete</span>
-                                </button>
-                              </div>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleOpenEditPicfoMetric(item)
+                                    }
+                                    className="w-full px-3 py-1.5 text-left text-[12px] font-['Poppins',sans-serif] text-[#1a1c1e] hover:bg-[#F8FAFC] flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                    <span>Edit</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDeletePicfoMetric(item.id)
+                                    }
+                                    className="w-full px-3 py-1.5 text-left text-[12px] font-['Poppins',sans-serif] text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span>Delete</span>
+                                  </button>
+                                </div>
+                              </>
                             )}
                           </div>
                         </div>
@@ -1557,446 +1657,810 @@ export default function SettingsPage() {
           )}
 
           {/* ========================================================================= */}
-          {/* TAB 5: DROP DOWN MANAGEMENT                                               */}
+          {/* TAB 6: DROPDOWN SELECTIONS (Figma 1405:12834 & 1405:13387)                */}
           {/* ========================================================================= */}
-          {activeTab === "dropdowns" && (
-            <>
-              <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
-                <div className="max-w-[1100px]">
-                  <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
-                    System Settings – Drop Down Management
+          {activeTab === "dropdowns" && (() => {
+            const getDropdownList = (key: keyof DropdownOptionsSettings): string[] => {
+              const current = dropdownSettings[key];
+              if (Array.isArray(current) && current.length > 0) return current;
+              return (DEFAULT_DROPDOWN_SETTINGS[key] as string[] | undefined) || [];
+            };
+
+            const updateDropdownList = async (
+              key: keyof DropdownOptionsSettings,
+              nextList: string[]
+            ) => {
+              const nextDropdowns: DropdownOptionsSettings = {
+                ...dropdownSettings,
+                [key]: nextList,
+              };
+              await persistSettings(benchmarks, picfoMetrics, advisors, nextDropdowns);
+            };
+
+            const handleAddDropdownOption = async (
+              key: keyof DropdownOptionsSettings
+            ) => {
+              const raw = newDropdownValue.trim();
+              if (!raw) return;
+              const formatted = key === "states" ? raw.toUpperCase() : raw;
+              const currentList = getDropdownList(key);
+              if (
+                currentList.some(
+                  (item) => item.toLowerCase() === formatted.toLowerCase()
+                )
+              ) {
+                setAddingDropdownKey(null);
+                setNewDropdownValue("");
+                return;
+              }
+              await updateDropdownList(key, [...currentList, formatted]);
+              setAddingDropdownKey(null);
+              setNewDropdownValue("");
+            };
+
+            const handleSaveDropdownEdit = async () => {
+              if (!editingDropdownItem) return;
+              const { key, index, value } = editingDropdownItem;
+              const trimmed = value.trim();
+              if (!trimmed) {
+                setEditingDropdownItem(null);
+                return;
+              }
+              const formatted = key === "states" ? trimmed.toUpperCase() : trimmed;
+              const currentList = getDropdownList(key);
+              const nextList = currentList.map((item, idx) =>
+                idx === index ? formatted : item
+              );
+              await updateDropdownList(key, nextList);
+              setEditingDropdownItem(null);
+            };
+
+            const handleDeleteDropdownOption = async (
+              key: keyof DropdownOptionsSettings,
+              index: number
+            ) => {
+              const currentList = getDropdownList(key);
+              if (currentList.length <= 1) return;
+              const nextList = currentList.filter((_, idx) => idx !== index);
+              await updateDropdownList(key, nextList);
+            };
+
+            const renderCategoryCard = (
+              title: string,
+              badgeNumber: number,
+              fieldKey: keyof DropdownOptionsSettings,
+              variant: "property" | "loan",
+              placeholder: string
+            ) => {
+              const items = getDropdownList(fieldKey);
+              const isAdding = addingDropdownKey === fieldKey;
+              const isProperty = variant === "property";
+
+              return (
+                <div
+                  key={fieldKey}
+                  className={`rounded-[13px] shadow-[0px_4px_15.8px_0px_rgba(0,0,0,0.05)] p-[16px] flex flex-col justify-between min-h-[256px] ${
+                    isProperty
+                      ? "bg-[#fefeff] border border-[#69a8e8]/[0.17]"
+                      : "bg-white border border-[#ffd1aa]/[0.25]"
+                  }`}
+                >
+                  <div>
+                    {/* Card Header & Number Badge */}
+                    <div className="flex items-center justify-between gap-2 pt-[6px]">
+                      <h4 className="font-['Poppins',sans-serif] font-bold text-[#0f172a] text-[17px] leading-[22px]">
+                        {title}
+                      </h4>
+                      <span className="w-[22px] h-[22px] rounded-[4px] bg-[#f1f7ff] border border-[#bfd5ff] flex items-center justify-center font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[11px] shrink-0">
+                        {badgeNumber}
+                      </span>
+                    </div>
+
+                    {/* Top Divider */}
+                    <div
+                      className={`w-full h-px mt-[14px] mb-[14px] ${
+                        isProperty ? "bg-[#dce9fb]" : "bg-[#e9edf4]"
+                      }`}
+                    />
+
+                    {/* Option Pills */}
+                    <div className="space-y-[10px] max-h-[220px] overflow-y-auto pr-0.5">
+                      {items.map((opt, idx) => {
+                        const isEditing =
+                          editingDropdownItem?.key === fieldKey &&
+                          editingDropdownItem?.index === idx;
+                        return (
+                          <div
+                            key={`${fieldKey}-${opt}-${idx}`}
+                            className="bg-[#f9f9f9] border-[1.194px] border-[#dedede] rounded-[12px] min-h-[42px] px-[12px] py-[6px] flex items-center justify-between gap-2"
+                          >
+                            {isEditing ? (
+                              <input
+                                type="text"
+                                autoFocus
+                                value={editingDropdownItem.value}
+                                onChange={(e) =>
+                                  setEditingDropdownItem({
+                                    ...editingDropdownItem,
+                                    value: e.target.value,
+                                  })
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleSaveDropdownEdit();
+                                  } else if (e.key === "Escape") {
+                                    setEditingDropdownItem(null);
+                                  }
+                                }}
+                                onBlur={handleSaveDropdownEdit}
+                                className="flex-1 min-w-0 bg-white border border-[#07315b] rounded-[6px] px-2 py-0.5 font-['Poppins',sans-serif] text-[13.5px] text-[#112341] focus:outline-none"
+                              />
+                            ) : (
+                              <span className="font-['Poppins',sans-serif] font-normal text-[#112341] text-[14px] leading-[18px] truncate">
+                                {opt}
+                              </span>
+                            )}
+
+                            <div className="flex items-center gap-[5px] shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isEditing) {
+                                    handleSaveDropdownEdit();
+                                  } else {
+                                    setEditingDropdownItem({
+                                      key: fieldKey,
+                                      index: idx,
+                                      value: opt,
+                                    });
+                                  }
+                                }}
+                                title={`Edit ${opt}`}
+                                className="w-[24px] h-[24px] rounded-[6px] hover:bg-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                              >
+                                <img
+                                  src="/images/settings/pencil-line.svg"
+                                  alt="Edit"
+                                  width={12}
+                                  height={12}
+                                  className="w-[12px] h-[12px]"
+                                />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={items.length <= 1}
+                                onClick={() =>
+                                  handleDeleteDropdownOption(fieldKey, idx)
+                                }
+                                title={`Delete ${opt}`}
+                                className="w-[24px] h-[24px] rounded-[6px] hover:bg-red-50 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                              >
+                                <img
+                                  src="/images/settings/trash-icon.svg"
+                                  alt="Delete"
+                                  width={12}
+                                  height={12}
+                                  className="w-[12px] h-[12px]"
+                                />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Bottom Divider & Add + Button */}
+                  <div>
+                    <div
+                      className={`w-full h-px mt-[16px] mb-[14px] ${
+                        isProperty ? "bg-[#dce9fb]" : "bg-[#e9edf4]"
+                      }`}
+                    />
+
+                    {isAdding ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleAddDropdownOption(fieldKey);
+                        }}
+                        className="flex items-center gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          autoFocus
+                          value={newDropdownValue}
+                          onChange={(e) => setNewDropdownValue(e.target.value)}
+                          placeholder={placeholder}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") {
+                              setAddingDropdownKey(null);
+                              setNewDropdownValue("");
+                            }
+                          }}
+                          className="flex-1 min-w-0 h-[33px] px-2.5 bg-white border border-[#07315b] rounded-[8px] font-['Poppins',sans-serif] text-[13px] text-[#112341] focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className={`h-[33px] px-3 rounded-[8px] text-white font-['Poppins',sans-serif] font-semibold text-[12px] cursor-pointer shrink-0 transition-colors ${
+                            isProperty
+                              ? "bg-[#07315b] hover:bg-[#0e2841]"
+                              : "bg-[#d79730] hover:bg-[#be8222]"
+                          }`}
+                        >
+                          Save
+                        </button>
+                      </form>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddingDropdownKey(fieldKey);
+                          setNewDropdownValue("");
+                        }}
+                        className={`w-full h-[33px] rounded-[9px] border border-dashed flex items-center justify-center gap-[6px] font-['Poppins',sans-serif] font-semibold text-[14px] transition-colors cursor-pointer ${
+                          isProperty
+                            ? "bg-[#eff7ff] hover:bg-[#e1f0ff] border-[#c3dffa] text-[#07315b]"
+                            : "bg-[#fff8ef] hover:bg-[#ffefd9] border-[#ffd1aa] text-[#d79730]"
+                        }`}
+                      >
+                        <span>Add</span>
+                        <img
+                          src={
+                            isProperty
+                              ? "/images/settings/add-plus-navy.svg"
+                              : "/images/settings/add-plus-amber.svg"
+                          }
+                          alt="+"
+                          width={16}
+                          height={16}
+                          className="w-[16px] h-[16px]"
+                        />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            };
+
+            return (
+              <div className="mt-[26px] space-y-[26px] w-full">
+                {/* Header with Uploaded 44x44 Navy Checklist Badge Icon */}
+                <div className="flex items-start gap-[14px]">
+                  <img
+                    src="/images/settings/future-outlook-badge.png"
+                    alt="Dropdown Selections"
+                    width={44}
+                    height={44}
+                    className="w-[44px] h-[44px] rounded-[13px] shrink-0 mt-[1px]"
+                  />
+                  <div>
+                    <h2 className="font-['Poppins',sans-serif] font-bold text-[22px] leading-[30px] text-[#07315b]">
+                      Dropdown Selections
+                    </h2>
+                    <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[20px] text-[#526984] mt-[2px]">
+                      Central governance for Property and Loan dropdown options.
+                      Any option added or updated here immediately
+                    </p>
+                  </div>
+                </div>
+
+                {/* Section 1: 1. Property (Figma 1405:12990) */}
+                <div className="bg-[#fafdff] border border-[#bdd5ff] rounded-[18px] overflow-hidden w-full">
+                  <div className="bg-[#07315b] min-h-[80px] px-[27px] py-[16px] flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-[14px]">
+                      <div className="w-[40px] h-[40px] rounded-[13px] bg-[#fafdff] flex items-center justify-center shrink-0">
+                        <img
+                          src="/images/settings/property-section-icon.svg"
+                          alt=""
+                          width={22}
+                          height={22}
+                          className="w-[22px] h-[22px]"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-['Poppins',sans-serif] font-bold text-[21px] leading-[27px] text-white">
+                          1. Property
+                        </h3>
+                        <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[18px] text-white/95">
+                          Dropdown options available across Property Data and
+                          Property Setup forms in all households.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#1b5188] border border-white/[0.08] rounded-[9px] h-[29px] px-[16px] inline-flex items-center justify-center shrink-0">
+                      <span className="font-['Poppins',sans-serif] font-medium text-[12px] text-white whitespace-nowrap">
+                        2 Dropdown Categories
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-[24px] sm:px-[36px] sm:py-[28px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[32px] items-start">
+                    {renderCategoryCard(
+                      "Property Purpose",
+                      1,
+                      "propertyPurposes",
+                      "property",
+                      "e.g. Owner Occupied"
+                    )}
+                    {renderCategoryCard(
+                      "Property Type",
+                      2,
+                      "propertyTypes",
+                      "property",
+                      "e.g. Villa"
+                    )}
+                  </div>
+                </div>
+
+                {/* Section 2: 2. Loan (Figma 1405:13388) */}
+                <div className="bg-[#fffdf9] border border-[#ffd1aa]/60 rounded-[18px] overflow-hidden w-full">
+                  <div className="bg-[#d79730] min-h-[80px] px-[27px] py-[16px] flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-[14px]">
+                      <div className="w-[40px] h-[40px] rounded-[13px] bg-[#fafdff] flex items-center justify-center shrink-0">
+                        <img
+                          src="/images/settings/loan-section-icon.svg"
+                          alt=""
+                          width={22}
+                          height={22}
+                          className="w-[22px] h-[22px]"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-['Poppins',sans-serif] font-bold text-[21px] leading-[27px] text-white">
+                          2. Loan
+                        </h3>
+                        <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[18px] text-white/95">
+                          Dropdown options available across Property Data and
+                          Property Setup forms in all households.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#f0aa39] border border-white/[0.27] rounded-[9px] h-[29px] px-[16px] inline-flex items-center justify-center shrink-0">
+                      <span className="font-['Poppins',sans-serif] font-medium text-[12px] text-white whitespace-nowrap">
+                        6 Dropdown Categories
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-[24px] sm:px-[36px] sm:py-[28px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[32px] items-start">
+                    {renderCategoryCard(
+                      "Lender",
+                      1,
+                      "lenders",
+                      "loan",
+                      "e.g. ANZ Bank"
+                    )}
+                    {renderCategoryCard(
+                      "Rate Type",
+                      2,
+                      "rateTypes",
+                      "loan",
+                      "e.g. Fixed"
+                    )}
+                    {renderCategoryCard(
+                      "Loan Purpose",
+                      3,
+                      "loanPurposes",
+                      "loan",
+                      "e.g. Investment"
+                    )}
+                    {renderCategoryCard(
+                      "Repayment Type",
+                      4,
+                      "repaymentTypes",
+                      "loan",
+                      "e.g. Principal & Interest"
+                    )}
+                    {renderCategoryCard(
+                      "Entity Type",
+                      5,
+                      "entityTypes",
+                      "loan",
+                      "e.g. Company"
+                    )}
+                    {renderCategoryCard(
+                      "State",
+                      6,
+                      "states",
+                      "loan",
+                      "e.g. NSW"
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* ========================================================================= */}
+          {/* TAB 5: COMPLIANCE & MARKET CONTENT                                        */}
+          {/* ========================================================================= */}
+          {activeTab === "compliance" && (
+            <div className="mt-[26px] bg-white rounded-[12px] px-[28px] py-[28px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] w-full space-y-[20px]">
+              {/* Top Header Row */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-['Poppins',sans-serif] font-bold text-[#07315b] text-[18px] leading-[1.7]">
+                    Master Compliance Framework &amp; Versioning
                   </h2>
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#7A8699] text-[14.5px] leading-[24px]">
-                    Manage selectable options for property states, property types, investment purposes, and lenders. Changes saved here populate across the platform.
+                  <p className="font-['Poppins',sans-serif] font-medium text-[#07315b] text-[12px] leading-[1.7]">
+                    Governs the mandatory disclaimer and client acknowledgment
+                    declaration presented across all Executive Reports.
                   </p>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const parts = complianceVersion.split(".");
+                    const nextVersion =
+                      parts.length === 2 && !Number.isNaN(Number(parts[1]))
+                        ? `${parts[0]}.${Number(parts[1]) + 1}`
+                        : complianceVersion;
+                    const updatedCompliance: ComplianceSettings = {
+                      ...complianceSettings,
+                      version: nextVersion,
+                    };
+                    setIsEditingCompliance(false);
+                    await persistSettings(
+                      benchmarks,
+                      picfoMetrics,
+                      advisors,
+                      dropdownSettings,
+                      assumptionsInput,
+                      updatedCompliance
+                    );
+                    setComplianceSaveMsg(
+                      "Compliance version updated successfully!"
+                    );
+                    setTimeout(() => setComplianceSaveMsg(""), 3000);
+                  }}
+                  className="bg-[#07315b] hover:bg-[#0e2841] text-white font-['Poppins',sans-serif] font-medium text-[12px] h-[40px] px-[24px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                >
+                  Update Compliance Version
+                </button>
               </div>
 
-              <div className="mt-[20px] w-full grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-                {/* Section 1: States */}
-                <div className="bg-white border border-[#EBEBEB] rounded-[12px] p-5 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-[#F0F1F3] mb-4">
-                      <div>
-                        <h3 className="font-['Poppins',sans-serif] font-semibold text-[#07315B] text-[16px]">
-                          States / Territories
-                        </h3>
-                        <p className="text-[12px] text-[#8C9BA8] font-normal">
-                          {dropdownSettings.states.length} options configured
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleResetStates}
-                        title="Reset States to Default"
-                        className="p-1.5 text-gray-400 hover:text-[#07315B] rounded-[6px] hover:bg-gray-100 transition-colors cursor-pointer"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                      </button>
-                    </div>
+              {complianceSaveMsg && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-[8px] text-[13px] font-medium">
+                  {complianceSaveMsg}
+                </div>
+              )}
 
-                    <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                      {dropdownSettings.states.map((st) => (
-                        <div
-                          key={st}
-                          className="flex items-center justify-between py-2 px-3 bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] text-[13.5px] font-medium text-[#1A1C1E]"
-                        >
-                          <span>{st}</span>
-                          <button
-                            type="button"
-                            disabled={dropdownSettings.states.length <= 1}
-                            onClick={() => handleRemoveState(st)}
-                            className="text-gray-400 hover:text-red-500 p-1 rounded-md transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                            title={`Remove ${st}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+              {/* Compliance Content Card */}
+              <div className="bg-[#f0f4f8] rounded-[10px] px-[18px] pt-[18px] pb-[20px] space-y-[14px]">
+                {/* Version Number */}
+                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[14px] leading-normal">
+                  {complianceVersion}
+                </p>
 
-                  <form onSubmit={handleAddState} className="mt-4 pt-3 border-t border-[#F0F1F3] flex gap-2">
+                {/* Protocol Title & Edit Pencil */}
+                <div className="flex items-center justify-between gap-4">
+                  {isEditingCompliance ? (
                     <input
                       type="text"
-                      value={newStateInput}
-                      onChange={(e) => setNewStateInput(e.target.value)}
-                      placeholder="e.g. QLD"
-                      maxLength={6}
-                      className="flex-1 h-[40px] px-3 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                      value={complianceTitle}
+                      onChange={(e) => setComplianceTitle(e.target.value)}
+                      className="flex-1 bg-white border border-[#dedede] rounded-[8px] px-3 py-1.5 font-['Poppins',sans-serif] font-medium text-[#07315b] text-[18px] tracking-[-0.4px] focus:outline-none focus:border-[#07315b]"
                     />
-                    <button
-                      type="submit"
-                      disabled={!newStateInput.trim()}
-                      className="px-4 h-[40px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-40 text-white font-medium text-[13px] rounded-[8px] transition-colors cursor-pointer shrink-0"
-                    >
-                      + Add
-                    </button>
-                  </form>
+                  ) : (
+                    <h3 className="font-['Poppins',sans-serif] font-medium text-[#07315b] text-[18px] leading-snug tracking-[-0.4px]">
+                      {complianceTitle}
+                    </h3>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (isEditingCompliance) {
+                        setIsEditingCompliance(false);
+                        await persistSettings(
+                          benchmarks,
+                          picfoMetrics,
+                          advisors,
+                          dropdownSettings,
+                          assumptionsInput,
+                          complianceSettings
+                        );
+                        setComplianceSaveMsg("Compliance content saved!");
+                        setTimeout(() => setComplianceSaveMsg(""), 3000);
+                      } else {
+                        setIsEditingCompliance(true);
+                      }
+                    }}
+                    title={
+                      isEditingCompliance
+                        ? "Save & Done Editing"
+                        : "Edit Compliance Content"
+                    }
+                    className="w-[26px] h-[26px] rounded-[6px] bg-white hover:bg-[#e6eef6] shadow-2xs flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  >
+                    <img
+                      src="/images/settings/pencil-line.svg"
+                      alt="Edit"
+                      width={12}
+                      height={12}
+                      className="w-[12px] h-[12px]"
+                    />
+                  </button>
                 </div>
 
-                {/* Section 2: Property Types */}
-                <div className="bg-white border border-[#EBEBEB] rounded-[12px] p-5 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-[#F0F1F3] mb-4">
-                      <div>
-                        <h3 className="font-['Poppins',sans-serif] font-semibold text-[#07315B] text-[16px]">
-                          Property Types
-                        </h3>
-                        <p className="text-[12px] text-[#8C9BA8] font-normal">
-                          {dropdownSettings.propertyTypes.length} options configured
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleResetTypes}
-                        title="Reset Types to Default"
-                        className="p-1.5 text-gray-400 hover:text-[#07315B] rounded-[6px] hover:bg-gray-100 transition-colors cursor-pointer"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                      </button>
-                    </div>
+                {/* Liability Disclaimer Paragraph */}
+                {isEditingCompliance ? (
+                  <textarea
+                    rows={3}
+                    value={complianceDisclaimer}
+                    onChange={(e) => setComplianceDisclaimer(e.target.value)}
+                    className="w-full bg-white border border-[#dedede] rounded-[8px] p-3 font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.6] focus:outline-none focus:border-[#07315b]"
+                  />
+                ) : (
+                  <p className="font-['Poppins',sans-serif] font-medium text-[#8b8585] text-[14px] leading-[1.6]">
+                    {complianceDisclaimer}
+                  </p>
+                )}
 
-                    <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                      {dropdownSettings.propertyTypes.map((t) => (
-                        <div
-                          key={t}
-                          className="flex items-center justify-between py-2 px-3 bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] text-[13.5px] font-medium text-[#1A1C1E]"
-                        >
-                          <span>{t}</span>
-                          <button
-                            type="button"
-                            disabled={dropdownSettings.propertyTypes.length <= 1}
-                            onClick={() => handleRemoveType(t)}
-                            className="text-gray-400 hover:text-red-500 p-1 rounded-md transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                            title={`Remove ${t}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleAddType} className="mt-4 pt-3 border-t border-[#F0F1F3] flex gap-2">
-                    <input
-                      type="text"
-                      value={newTypeInput}
-                      onChange={(e) => setNewTypeInput(e.target.value)}
-                      placeholder="e.g. Villa"
-                      className="flex-1 h-[40px] px-3 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                {/* Dark Navy Important Notice Container */}
+                <div className="bg-[#07315b] rounded-[12px] px-[18px] py-[18px]">
+                  {isEditingCompliance ? (
+                    <textarea
+                      rows={5}
+                      value={complianceNotice}
+                      onChange={(e) => setComplianceNotice(e.target.value)}
+                      className="w-full bg-[#0a3c6e] border border-white/25 rounded-[8px] p-3 font-['Poppins',sans-serif] font-medium text-white text-[14px] leading-[1.6] focus:outline-none focus:border-white"
                     />
-                    <button
-                      type="submit"
-                      disabled={!newTypeInput.trim()}
-                      className="px-4 h-[40px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-40 text-white font-medium text-[13px] rounded-[8px] transition-colors cursor-pointer shrink-0"
-                    >
-                      + Add
-                    </button>
-                  </form>
+                  ) : (
+                    <p className="font-['Poppins',sans-serif] font-normal text-[#e5ebf2] text-[13.5px] leading-[1.65]">
+                      {complianceNotice}
+                    </p>
+                  )}
                 </div>
 
-                {/* Section 3: Property Purposes */}
-                <div className="bg-white border border-[#EBEBEB] rounded-[12px] p-5 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-[#F0F1F3] mb-4">
-                      <div>
-                        <h3 className="font-['Poppins',sans-serif] font-semibold text-[#07315B] text-[16px]">
-                          Property Purposes
-                        </h3>
-                        <p className="text-[12px] text-[#8C9BA8] font-normal">
-                          {dropdownSettings.propertyPurposes.length} options configured
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleResetPurposes}
-                        title="Reset Purposes to Default"
-                        className="p-1.5 text-gray-400 hover:text-[#07315B] rounded-[6px] hover:bg-gray-100 transition-colors cursor-pointer"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                      </button>
-                    </div>
+                {/* Subtle Short Divider */}
+                <div className="w-full max-w-[374px] h-px bg-[#bcbcbc]/[0.28]" />
 
-                    <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                      {dropdownSettings.propertyPurposes.map((p) => (
-                        <div
-                          key={p}
-                          className="flex items-center justify-between py-2 px-3 bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] text-[13.5px] font-medium text-[#1A1C1E]"
-                        >
-                          <span>{p}</span>
-                          <button
-                            type="button"
-                            disabled={dropdownSettings.propertyPurposes.length <= 1}
-                            onClick={() => handleRemovePurpose(p)}
-                            className="text-gray-400 hover:text-red-500 p-1 rounded-md transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                            title={`Remove ${p}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleAddPurpose} className="mt-4 pt-3 border-t border-[#F0F1F3] flex gap-2">
-                    <input
-                      type="text"
-                      value={newPurposeInput}
-                      onChange={(e) => setNewPurposeInput(e.target.value)}
-                      placeholder="e.g. Commercial Lease"
-                      className="flex-1 h-[40px] px-3 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!newPurposeInput.trim()}
-                      className="px-4 h-[40px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-40 text-white font-medium text-[13px] rounded-[8px] transition-colors cursor-pointer shrink-0"
-                    >
-                      + Add
-                    </button>
-                  </form>
-                </div>
-
-                {/* Section 4: Lenders */}
-                <div className="bg-white border border-[#EBEBEB] rounded-[12px] p-5 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-[#F0F1F3] mb-4">
-                      <div>
-                        <h3 className="font-['Poppins',sans-serif] font-semibold text-[#07315B] text-[16px]">
-                          Lenders
-                        </h3>
-                        <p className="text-[12px] text-[#8C9BA8] font-normal">
-                          {(dropdownSettings.lenders || DEFAULT_DROPDOWN_SETTINGS.lenders || []).length} options configured
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleResetLenders}
-                        title="Reset Lenders to Default"
-                        className="p-1.5 text-gray-400 hover:text-[#07315B] rounded-[6px] hover:bg-gray-100 transition-colors cursor-pointer"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                      {(dropdownSettings.lenders || DEFAULT_DROPDOWN_SETTINGS.lenders || []).map((l) => (
-                        <div
-                          key={l}
-                          className="flex items-center justify-between py-2 px-3 bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] text-[13.5px] font-medium text-[#1A1C1E]"
-                        >
-                          <span>{l}</span>
-                          <button
-                            type="button"
-                            disabled={(dropdownSettings.lenders || DEFAULT_DROPDOWN_SETTINGS.lenders || []).length <= 1}
-                            onClick={() => handleRemoveLender(l)}
-                            className="text-gray-400 hover:text-red-500 p-1 rounded-md transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                            title={`Remove ${l}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleAddLender} className="mt-4 pt-3 border-t border-[#F0F1F3] flex gap-2">
-                    <input
-                      type="text"
-                      value={newLenderInput}
-                      onChange={(e) => setNewLenderInput(e.target.value)}
-                      placeholder="e.g. Macquarie Bank"
-                      className="flex-1 h-[40px] px-3 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[8px] text-[13.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!newLenderInput.trim()}
-                      className="px-4 h-[40px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-40 text-white font-medium text-[13px] rounded-[8px] transition-colors cursor-pointer shrink-0"
-                    >
-                      + Add
-                    </button>
-                  </form>
-                </div>
+                {/* Bottom Bold Gray Footer Line */}
+                {isEditingCompliance ? (
+                  <input
+                    type="text"
+                    value={complianceFooterNote}
+                    onChange={(e) => setComplianceFooterNote(e.target.value)}
+                    className="w-full bg-white border border-[#dedede] rounded-[8px] px-3 py-1.5 font-['Poppins',sans-serif] font-bold text-[#1a1c1e] text-[14px] focus:outline-none focus:border-[#07315b]"
+                  />
+                ) : (
+                  <p className="font-['Poppins',sans-serif] font-bold text-[#8b8585] text-[14px] leading-normal">
+                    {complianceFooterNote}
+                  </p>
+                )}
               </div>
-            </>
+            </div>
           )}
 
           {/* ========================================================================= */}
-          {/* TAB 6: FUTURE OUTLOOK ASSUMPTIONS                                        */}
+          {/* TAB 6: FUTURE OUTLOOK SETTINGS (Figma 1407:14507, 1407:14516, 1407:14936) */}
           {/* ========================================================================= */}
           {activeTab === "assumptions" && (
-            <>
-              <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
-                <div className="max-w-[1100px]">
-                  <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
-                    System Settings – Future Outlook Assumptions
+            <form
+              onSubmit={handleSaveFutureOutlookAssumptions}
+              className="mt-[26px] space-y-[30px] w-full"
+            >
+              {/* Header with Uploaded 44x44 Navy Checklist Badge Icon */}
+              <div className="flex items-start gap-[14px]">
+                <img
+                  src="/images/settings/future-outlook-badge.png"
+                  alt="Future Outlook Settings"
+                  width={44}
+                  height={44}
+                  className="w-[44px] h-[44px] rounded-[13px] shrink-0 mt-[1px]"
+                />
+                <div>
+                  <h2 className="font-['Poppins',sans-serif] font-bold text-[22px] leading-[30px] text-[#07315b]">
+                    Future Outlook Settings
                   </h2>
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[33px] tracking-[-0.64px]">
-                    Configure global macro-economic, taxation, and investment return parameters for the Interactive Future Outlook projections.
+                  <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[20px] text-[#526984] mt-[2px]">
+                    Centrally configure Interactive Future Outlook slider bounds,
+                    taxation/CGT assumptions, and Superannuation projection
+                    visibility.
                   </p>
                 </div>
               </div>
 
               {assumptionsSaveMsg && (
-                <div className="mt-3 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-[8px] text-[13px] font-medium max-w-[850px]">
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-[8px] text-[13px] font-medium">
                   {assumptionsSaveMsg}
                 </div>
               )}
 
-              <div className="mt-[18px] bg-white rounded-[12px] p-[30px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] max-w-[850px]">
-                <form onSubmit={handleSaveFutureOutlookAssumptions} className="space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    {/* Forecast CPI */}
-                    <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px]">
-                      <label className="block font-['Poppins',sans-serif] font-semibold text-[14px] text-[#0E2841] mb-1">
-                        Forecast CPI (% p.a.)
-                      </label>
-                      <p className="text-[12px] text-[#64748B] mb-2.5">
-                        Adjusts 1/7/2027 cost base for inflation in post-reform CGT calculations.
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          max="20"
-                          value={assumptionsInput.forecastCpi}
-                          onChange={(e) =>
-                            setAssumptionsInput((prev) => ({
-                              ...prev,
-                              forecastCpi: parseFloat(e.target.value) || 0,
-                            }))
-                          }
-                          className="w-[120px] h-[40px] px-3 bg-white border border-[#CBD5E1] rounded-[6px] text-[14px] font-semibold text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
-                        />
-                        <span className="text-[14px] font-medium text-[#64748B]">% p.a.</span>
-                      </div>
+              {/* Section 1: Slider Ranges (Assumptions) (Figma 1407:14516) */}
+              <div className="bg-white rounded-[10px] py-[18px] w-full">
+                <div className="py-[10px] mb-[8px]">
+                  <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
+                    Slider Ranges (Assumptions)
+                  </h3>
+                  <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[12px] leading-[1.9] tracking-[-0.36px]">
+                    Define minimum (Low) and maximum (High) bounds applied to
+                    Interactive Future Outlook modelling sliders
+                  </p>
+                </div>
+
+                <div className="px-[10px] overflow-x-auto w-full">
+                  <div className="min-w-[640px] w-full">
+                    {/* Table Header */}
+                    <div className="grid grid-cols-[1.15fr_1fr_140px] items-center">
+                      <ColumnHeader label="ASSUMPTION" />
+                      <ColumnHeader label="Low" />
+                      <ColumnHeader label="High" />
                     </div>
 
-                    {/* Tax Reform Date */}
-                    <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px]">
-                      <label className="block font-['Poppins',sans-serif] font-semibold text-[14px] text-[#0E2841] mb-1">
-                        Tax Reform Date
-                      </label>
-                      <p className="text-[12px] text-[#64748B] mb-2.5">
-                        Transitional boundary date (pre-reform: 50% discount; post-reform: CPI-indexed).
-                      </p>
-                      <input
-                        type="text"
-                        value={assumptionsInput.taxReformDate}
-                        onChange={(e) =>
-                          setAssumptionsInput((prev) => ({
-                            ...prev,
-                            taxReformDate: e.target.value,
-                          }))
-                        }
-                        placeholder="1/7/2027"
-                        className="w-[160px] h-[40px] px-3 bg-white border border-[#CBD5E1] rounded-[6px] text-[14px] font-semibold text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
-                      />
-                    </div>
-
-                    {/* CGT Tax Rate */}
-                    <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px]">
-                      <label className="block font-['Poppins',sans-serif] font-semibold text-[14px] text-[#0E2841] mb-1">
-                        CGT Tax Rate (%)
-                      </label>
-                      <p className="text-[12px] text-[#64748B] mb-2.5">
-                        Minimum tax rate applied to net taxable capital gains at retirement.
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          step="0.5"
-                          min="0"
-                          max="100"
-                          value={assumptionsInput.cgtTaxRate}
-                          onChange={(e) =>
-                            setAssumptionsInput((prev) => ({
-                              ...prev,
-                              cgtTaxRate: parseFloat(e.target.value) || 0,
-                            }))
-                          }
-                          className="w-[120px] h-[40px] px-3 bg-white border border-[#CBD5E1] rounded-[6px] text-[14px] font-semibold text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
-                        />
-                        <span className="text-[14px] font-medium text-[#64748B]">%</span>
+                    {/* Slider Range Rows */}
+                    {sliderRanges.map((row) => (
+                      <div
+                        key={row.id}
+                        className="grid grid-cols-[1.15fr_1fr_140px] items-center h-[60px]"
+                      >
+                        <div className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.4] tracking-[-0.28px] pr-4">
+                          {row.label}
+                        </div>
+                        <div>
+                          <input
+                            type="text"
+                            value={row.low}
+                            onChange={(e) =>
+                              setSliderRanges((prev) =>
+                                prev.map((item) =>
+                                  item.id === row.id
+                                    ? { ...item, low: e.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                            className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12.5px] text-[#8c95a3] focus:text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
+                          />
+                        </div>
+                        <div>
+                          <input
+                            type="text"
+                            value={row.high}
+                            onChange={(e) =>
+                              setSliderRanges((prev) =>
+                                prev.map((item) =>
+                                  item.id === row.id
+                                    ? { ...item, high: e.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                            className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12.5px] text-[#8c95a3] focus:text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
+                          />
+                        </div>
                       </div>
-                    </div>
-
-                    {/* Global Investment Return */}
-                    <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px]">
-                      <label className="block font-['Poppins',sans-serif] font-semibold text-[14px] text-[#0E2841] mb-1">
-                        Global Investment Return (% p.a.)
-                      </label>
-                      <p className="text-[12px] text-[#64748B] mb-2.5">
-                        Expected gross return rate across personal invested capital in retirement.
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          max="25"
-                          value={assumptionsInput.investmentReturn}
-                          onChange={(e) =>
-                            setAssumptionsInput((prev) => ({
-                              ...prev,
-                              investmentReturn: parseFloat(e.target.value) || 0,
-                            }))
-                          }
-                          className="w-[120px] h-[40px] px-3 bg-white border border-[#CBD5E1] rounded-[6px] text-[14px] font-semibold text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
-                        />
-                        <span className="text-[14px] font-medium text-[#64748B]">% p.a.</span>
-                      </div>
-                    </div>
-
-                    {/* Global Income Tax Rate */}
-                    <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px]">
-                      <label className="block font-['Poppins',sans-serif] font-semibold text-[14px] text-[#0E2841] mb-1">
-                        Global Income Tax Assumption (%)
-                      </label>
-                      <p className="text-[12px] text-[#64748B] mb-2.5">
-                        Estimated effective tax rate on personal invested capital distributions.
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          step="0.5"
-                          min="0"
-                          max="100"
-                          value={assumptionsInput.incomeTaxRate}
-                          onChange={(e) =>
-                            setAssumptionsInput((prev) => ({
-                              ...prev,
-                              incomeTaxRate: parseFloat(e.target.value) || 0,
-                            }))
-                          }
-                          className="w-[120px] h-[40px] px-3 bg-white border border-[#CBD5E1] rounded-[6px] text-[14px] font-semibold text-[#0E2841] focus:outline-none focus:border-[#0E2841]"
-                        />
-                        <span className="text-[14px] font-medium text-[#64748B]">%</span>
-                      </div>
-                    </div>
+                    ))}
                   </div>
-
-                  <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAssumptionsInput(DEFAULT_FUTURE_OUTLOOK_ASSUMPTIONS);
-                      }}
-                      className="px-4 h-[40px] border border-[#CBD5E1] rounded-[8px] text-[13px] font-medium text-[#64748B] hover:text-[#0E2841] hover:bg-gray-50 cursor-pointer"
-                    >
-                      Reset to Defaults
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-6 h-[40px] bg-[#0E2841] hover:bg-[#163859] text-white rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer"
-                    >
-                      Save Assumptions
-                    </button>
-                  </div>
-                </form>
+                </div>
               </div>
-            </>
+
+              {/* Section 2: Other Assumptions */}
+              <div className="bg-white rounded-[10px] py-[18px] w-full">
+                <div className="py-[10px] mb-[8px] flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
+                      Other Assumptions
+                    </h3>
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[12px] leading-[1.9] tracking-[-0.36px]">
+                      Central asset return, taxation, and CGT discount parameters
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOtherAssumptions((prev) => [
+                        ...prev,
+                        {
+                          id: `oa-${Date.now()}`,
+                          label: "New Assumption",
+                          value: "0%",
+                        },
+                      ])
+                    }
+                    className="bg-[#07315b] hover:bg-[#0e2841] text-white font-['Poppins',sans-serif] font-semibold text-[14px] h-[40px] px-[24px] min-w-[190px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    +Add Assumption
+                  </button>
+                </div>
+
+                <div className="px-[10px] overflow-x-auto w-full">
+                  <div className="min-w-[640px] w-full">
+                    {/* Table Header */}
+                    <div className="grid grid-cols-[1.15fr_1fr_140px] items-center">
+                      <ColumnHeader label="ASSUMPTION" />
+                      <ColumnHeader label="Value" />
+                      <div className="h-[60px]" />
+                    </div>
+
+                    {/* Other Assumption Rows */}
+                    {otherAssumptions.map((row) => (
+                      <div
+                        key={row.id}
+                        className="grid grid-cols-[1.15fr_1fr_140px] items-center h-[60px]"
+                      >
+                        <div className="pr-4">
+                          <input
+                            type="text"
+                            value={row.label}
+                            onChange={(e) =>
+                              setOtherAssumptions((prev) =>
+                                prev.map((item) =>
+                                  item.id === row.id
+                                    ? { ...item, label: e.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                            className="w-full max-w-[320px] bg-transparent border border-transparent hover:border-[#ebebeb] focus:border-[#dedede] focus:bg-[#f9f9f9] rounded-[6px] px-1.5 py-1 -ml-1.5 font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.4] tracking-[-0.28px] focus:outline-none transition-colors"
+                          />
+                        </div>
+                        <div>
+                          <input
+                            type="text"
+                            value={row.value}
+                            onChange={(e) =>
+                              setOtherAssumptions((prev) =>
+                                prev.map((item) =>
+                                  item.id === row.id
+                                    ? { ...item, value: e.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                            className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12.5px] text-[#8c95a3] focus:text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
+                          />
+                        </div>
+                        <div className="flex items-center justify-start pl-[4px]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOtherAssumptions((prev) =>
+                                prev.filter((item) => item.id !== row.id)
+                              )
+                            }
+                            title="Delete Assumption"
+                            className="w-[26px] h-[26px] rounded-[8px] bg-[#f5f7f8] hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                          >
+                            <img
+                              src="/images/settings/trash-icon.svg"
+                              alt="Delete"
+                              width={12}
+                              height={12}
+                              className="w-[12px] h-[12px]"
+                            />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Footer Buttons (Back & Save Changes) */}
+              <div className="flex items-center justify-between pt-[16px]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("metrics")}
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[14px] h-[40px] min-w-[92px] px-[24px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[14px] h-[40px] min-w-[177px] px-[24px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
           )}
         </main>
       </div>
@@ -2373,7 +2837,7 @@ export default function SettingsPage() {
       {/* ========================================================================= */}
       {showAddMetricModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs">
-          <div className="relative w-full max-w-[588px] sm:w-[588px] bg-white rounded-[20px] shadow-2xl px-[22.5px] pt-[36px] pb-[40px]">
+          <div className="relative w-full max-w-[588px] sm:w-[588px] bg-white border border-[#e9e9e9] rounded-[16px] shadow-[0px_1px_11px_-1px_rgba(11,99,96,0.13)] px-[22.5px] pt-[40px] pb-[40px]">
             <CircleCrossCloseButton
               onClick={() => {
                 setEditingMetricId(null);
@@ -2381,14 +2845,14 @@ export default function SettingsPage() {
               }}
             />
 
-            <h2 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[20px] text-center mb-[34px]">
+            <h2 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[20px] leading-normal text-center mb-[36px]">
               {editingMetricId ? "Edit PICFO Metric" : "Add PICFO Metric"}
             </h2>
 
-            <form onSubmit={handleSavePicfoMetric} className="space-y-[26px]">
+            <form onSubmit={handleSavePicfoMetric} className="space-y-[28px]">
               {/* Metric Name */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
                   Metric Name
                 </label>
                 <input
@@ -2397,15 +2861,15 @@ export default function SettingsPage() {
                   value={metricNameInput}
                   onChange={(e) => setMetricNameInput(e.target.value)}
                   placeholder="e.g. Debt Service Coverage Ratio"
-                  className="w-full h-[48px] px-[14px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[12px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#1a1c1e] placeholder-[#bcbcbc] focus:outline-none focus:border-[#0e2841]"
                 />
               </div>
 
               {/* Definition & Strategic Purpose */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
                   Definition &amp; Strategic Purpose{" "}
-                  <span className="text-[#BCBCBC] ml-1">*</span>
+                  <span className="text-[#bcbcbc] ml-1">*</span>
                 </label>
                 <input
                   type="text"
@@ -2413,15 +2877,15 @@ export default function SettingsPage() {
                   value={metricDefInput}
                   onChange={(e) => setMetricDefInput(e.target.value)}
                   placeholder="What this metric measures and when it is evaluated"
-                  className="w-full h-[48px] px-[14px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[12px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#1a1c1e] placeholder-[#bcbcbc] focus:outline-none focus:border-[#0e2841]"
                 />
               </div>
 
               {/* Calculation Formula */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
                   Calculation Formula{" "}
-                  <span className="text-[#BCBCBC] ml-1">*</span>
+                  <span className="text-[#bcbcbc] ml-1">*</span>
                 </label>
                 <input
                   type="text"
@@ -2429,20 +2893,20 @@ export default function SettingsPage() {
                   value={metricFormulaInput}
                   onChange={(e) => setMetricFormulaInput(e.target.value)}
                   placeholder="e.g. Net Property Income ÷ Annual Debt Service × 100"
-                  className="w-full h-[48px] px-[14px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#1a1c1e] placeholder-[#BCBCBC] focus:outline-none focus:border-[#0e2841]"
+                  className="w-full h-[48px] px-[12px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#1a1c1e] placeholder-[#bcbcbc] focus:outline-none focus:border-[#0e2841]"
                 />
               </div>
 
               {/* Category */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] mb-[10px]">
-                  Category <span className="text-[#BCBCBC] ml-1">*</span>
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
+                  Category <span className="text-[#bcbcbc] ml-1">*</span>
                 </label>
                 <div className="relative">
                   <select
                     value={metricCategoryInput}
                     onChange={(e) => setMetricCategoryInput(e.target.value)}
-                    className="w-full h-[48px] px-[14px] pr-[38px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] font-['Poppins',sans-serif] text-[14px] text-[#8E959E] focus:text-[#1a1c1e] focus:outline-none appearance-none cursor-pointer"
+                    className="w-full h-[48px] px-[12px] pr-[40px] bg-[#f9f9f9] border-[1.2px] border-[#dedede] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] text-[#bcbcbc] focus:text-[#1a1c1e] focus:outline-none focus:border-[#0e2841] appearance-none cursor-pointer"
                   >
                     <option value="Property Yield">Property Yield</option>
                     <option value="Equities">Equities</option>
@@ -2453,14 +2917,20 @@ export default function SettingsPage() {
                       Debt Serviceability
                     </option>
                   </select>
-                  <ChevronDown className="w-5 h-5 text-[#9EA5AD] absolute right-[14px] top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <img
+                    src="/images/settings/modal-chevron-down.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="w-[24px] h-[24px] absolute right-[12px] top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
                 </div>
               </div>
 
-              <div className="pt-[10px] flex justify-center">
+              <div className="pt-[6px] flex justify-center">
                 <button
                   type="submit"
-                  className="w-[335px] max-w-full h-[50px] bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-semibold text-[13.5px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-[335px] max-w-full h-[54px] bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-semibold text-[14px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Save Metric
                 </button>

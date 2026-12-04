@@ -325,14 +325,14 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = EXPENSE_CATEGORIES_C
 function TableSortArrow() {
   return (
     <svg
-      width="10"
-      height="6"
-      viewBox="0 0 10 6"
+      width="7"
+      height="5"
+      viewBox="0 0 8 5"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className="shrink-0"
     >
-      <path d="M1 1L5 5L9 1H1Z" fill="#1A1C1E" stroke="#1A1C1E" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M0.8 0.75L4 4.25L7.2 0.75H0.8Z" fill="#1A1C1E" />
     </svg>
   );
 }
@@ -349,9 +349,31 @@ export default function FinancialDataInput({
 }: FinancialDataInputProps) {
   const [activeTab, setActiveTab] = useState<FinDataTab>("household-income");
 
-  // Navigation mode for Property and Loan data (list vs detail)
+  // Navigation mode for Property, Loan, and Market data (list vs detail)
   const [propertyViewMode, setPropertyViewMode] = useState<"detail" | "list">("list");
   const [loanViewMode, setLoanViewMode] = useState<"detail" | "list">("list");
+  const [marketViewMode, setMarketViewMode] = useState<"detail" | "list">("list");
+  const [selectedMarketPropertyId, setSelectedMarketPropertyId] = useState("");
+  const [marketRowsByProperty, setMarketRowsByProperty] = useState<
+    Record<
+      string,
+      {
+        id: string;
+        category: string;
+        metric: string;
+        purchaseDate: string;
+        fyValue: string;
+        assessmentDate: string;
+      }[]
+    >
+  >({});
+  const [updatedMarketPropertyIds, setUpdatedMarketPropertyIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [isAddingMarketRow, setIsAddingMarketRow] = useState(false);
+  const [newMarketMetric, setNewMarketMetric] = useState("");
+  const [newMarketValue, setNewMarketValue] = useState("");
+  const [newMarketDate, setNewMarketDate] = useState("");
 
   // Modals for adding property/loan from Fin Data Input
   const [isPropertyModalOpen, setIsPropertyModalOpen] = useState(false);
@@ -544,10 +566,23 @@ export default function FinancialDataInput({
         ? Number(revSnap.weeklyRent)
         : Number(p.weeklyRent || 0);
 
+      const rawPurchaseDate = p.purchaseDateStr
+        ? p.purchaseDateStr
+        : p.purchaseDate
+        ? (() => {
+            const d = new Date(p.purchaseDate);
+            if (isNaN(d.getTime())) return "";
+            return `${String(d.getDate()).padStart(2, "0")}/${String(
+              d.getMonth() + 1
+            ).padStart(2, "0")}/${d.getFullYear()}`;
+          })()
+        : "";
+
       return {
         id: p.id,
         address: p.address,
         listName: p.name || p.address,
+        purchaseDate: rawPurchaseDate,
         purpose,
         type: p.propertyCategory || "House",
         listType: p.propertyCategory || "House",
@@ -615,11 +650,22 @@ export default function FinancialDataInput({
           facilityId: ref,
           title: l.accountName || `${ref} — ${l.lender} (${l.purpose || "Investment"})`,
           lender: l.lender,
+          isTchLoan:
+            l.isTchLoan === false ||
+            String(l.isTchLoan ?? "").toLowerCase() === "no"
+              ? "no"
+              : "yes",
           purpose: l.purpose || "Investment",
           repayment: l.repaymentType || l.loanType || "Interest only",
           rateType: l.rateType || "Variable",
-          ioExpiry: l.ioExpiry || "----",
-          fixedExpiry: l.fixedExpiry || "----",
+          ioExpiry:
+            l.ioExpiry && l.ioExpiry !== "----" && l.ioExpiry !== "-"
+              ? l.ioExpiry
+              : "N/A",
+          fixedExpiry:
+            l.fixedExpiry && l.fixedExpiry !== "----" && l.fixedExpiry !== "-"
+              ? l.fixedExpiry
+              : "N/A",
           maturity: l.maturityDate || "24/10/2026",
           security1: l.security1 || p.address,
           eofyBalance: eofyBal > 0 ? fmtMoney(eofyBal) : "",
@@ -1125,6 +1171,89 @@ export default function FinancialDataInput({
     }
   };
 
+  const getMarketRowsForProperty = (prop: any) => {
+    if (!prop?.id) return [];
+    if (marketRowsByProperty[prop.id]) {
+      return marketRowsByProperty[prop.id];
+    }
+    const savedRows = prop.revSnap?.detailsJson?.marketDataRows;
+    if (Array.isArray(savedRows) && savedRows.length > 0) {
+      return savedRows;
+    }
+    const postcode = prop.rawProperty?.postcode || "4064";
+    const propTypeLabel =
+      (prop.type || "House").toLowerCase().includes("unit") ||
+      (prop.type || "House").toLowerCase().includes("apart")
+        ? "Unit Yield"
+        : "House Yield";
+    const pDate = prop.purchaseDate || "15/06/2017";
+    const assessDate = `30/06/${year}`;
+    return [
+      {
+        id: `${prop.id}-suburb-1`,
+        category: "Property / Suburb",
+        metric: `${postcode} – ${propTypeLabel}`,
+        purchaseDate: pDate,
+        fyValue: "4.5%",
+        assessmentDate: assessDate,
+      },
+      {
+        id: `${prop.id}-suburb-2`,
+        category: "Property / Suburb",
+        metric: `${postcode} – Suburb Growth`,
+        purchaseDate: pDate,
+        fyValue: "4.5%",
+        assessmentDate: assessDate,
+      },
+    ];
+  };
+
+  const handleSaveMarketPropertyData = async (prop: any) => {
+    if (!prop?.id) {
+      setMarketViewMode("list");
+      return;
+    }
+    const rowsToSave = getMarketRowsForProperty(prop);
+    setUpdatedMarketPropertyIds((prev) => ({ ...prev, [prop.id]: true }));
+    if (!effectiveReviewId) {
+      setSavingMsg("Saved!");
+      setTimeout(() => setSavingMsg(""), 2000);
+      setMarketViewMode("list");
+      return;
+    }
+    setSavingMsg("Saving market data...");
+    try {
+      const existingRev = prop.revSnap || {};
+      const existingDetails = existingRev.detailsJson || {};
+      await savePropertySnapshotsApi(effectiveReviewId, [
+        {
+          propertyId: prop.id,
+          snapshotPoint: "REVIEW_DATE",
+          valuation: parseNum(
+            existingRev.valuation ?? prop.rawProperty?.currentValuation ?? prop.rawProperty?.purchasePrice,
+            0
+          ),
+          weeklyRent: parseNum(existingRev.weeklyRent ?? prop.rawProperty?.weeklyRent, 0),
+          marketWeeklyRent: parseNum(existingRev.marketWeeklyRent, 0),
+          annualGrossRent: parseNum(existingRev.annualGrossRent, 0),
+          status: existingRev.status || "In Progress",
+          detailsJson: {
+            ...existingDetails,
+            marketDataRows: rowsToSave,
+            marketDataUpdated: true,
+          },
+        },
+      ]);
+      await onDataChanged?.();
+      setSavingMsg("Saved to database!");
+      setTimeout(() => setSavingMsg(""), 2000);
+      setMarketViewMode("list");
+    } catch (err) {
+      console.error("Failed to save property market data:", err);
+      setSavingMsg("Failed to save market data");
+    }
+  };
+
   // Helper Input matching Figma Property Data input boxes (h-[48px] bg-[#F7F8FA] border-[#D8E0E8])
   const renderPropertyField = (
     label: string,
@@ -1244,14 +1373,14 @@ export default function FinancialDataInput({
       {/* Main Title matching Figma Frames (width="507" height="25", 20px font)     */}
       {/* ========================================================================= */}
       <div className="mb-5">
-        <h1 className="text-[20px] leading-[26px] text-[#071E36] tracking-tight">
+        <h1 className="text-[19px] sm:text-[20px] leading-[26px] text-[#071E36] tracking-tight">
           <span className="font-bold">Financial data input,</span>{" "}
           <span className="font-normal">{householdName} &nbsp;-- {year}</span>{" "}
           {activeTab === "property-data" && propertyViewMode === "detail" ? (
             <span
               className={
                 selectedPropertyStatus === "Completed"
-                  ? "text-[#18794E] font-bold"
+                  ? "text-[#071E36] font-bold"
                   : selectedPropertyStatus === "In Progress"
                   ? "text-[#C66900] font-bold"
                   : "text-[#8C9BA8] font-bold"
@@ -1265,7 +1394,7 @@ export default function FinancialDataInput({
             <span
               className={
                 loanStatus === "Completed"
-                  ? "text-[#18794E] font-bold"
+                  ? "text-[#071E36] font-bold"
                   : loanStatus === "In progress" || loanStatus === "In Progress"
                   ? "text-[#C66900] font-bold"
                   : "text-[#8C9BA8] font-bold"
@@ -1283,7 +1412,7 @@ export default function FinancialDataInput({
             <span
               className={
                 status === "Completed"
-                  ? "text-[#18794E] font-bold"
+                  ? "text-[#071E36] font-bold"
                   : "text-[#C66900] font-bold"
               }
             >
@@ -1312,6 +1441,10 @@ export default function FinancialDataInput({
                   setActiveTab(tab.id);
                   if (tab.id === "property-data") setPropertyViewMode("list");
                   if (tab.id === "loan-data") setLoanViewMode("list");
+                  if (tab.id === "market-data") {
+                    setMarketViewMode("list");
+                    setIsAddingMarketRow(false);
+                  }
                 }}
                 className={`px-[18px] py-[8px] rounded-[7px] text-[13.5px] transition-all whitespace-nowrap cursor-pointer ${
                   isActive
@@ -2147,11 +2280,11 @@ export default function FinancialDataInput({
           {/* Detail View (Figma Frame 625:6863 - Matches Reference Screenshot) */}
           {loanViewMode === "detail" ? (
             <div className="space-y-6">
-              {/* Card 1: Top Loan Header Card (Figma 625:6980, height=112) */}
-              <div className="bg-white rounded-[16px] px-7 py-6 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
+              {/* Card 1: Top Loan Header Card (Figma 625:6980) */}
+              <div className="bg-white rounded-[14px] px-6 py-5 shadow-[0px_4px_24px_rgba(0,0,0,0.04)] border border-[#F2F4F7]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div className="text-[18px] font-bold text-[#071E36] mb-2">
+                    <div className="text-[15.5px] font-bold text-[#071E36] mb-3 leading-snug">
                       Loan Reference
                     </div>
                     <div className="relative">
@@ -2162,7 +2295,7 @@ export default function FinancialDataInput({
                         }
                         className="text-left hover:opacity-80 transition-opacity cursor-pointer"
                       >
-                        <h2 className="text-[18px] font-bold text-[#071E36]">
+                        <h2 className="text-[15.5px] font-bold text-[#071E36] leading-snug">
                           {selectedLoan.title}
                         </h2>
                       </button>
@@ -2197,7 +2330,7 @@ export default function FinancialDataInput({
                     </div>
                   </div>
                   <div className="flex flex-col sm:items-end gap-1 shrink-0">
-                    <span className="text-[13px] text-[#8C9BA8] font-normal">
+                    <span className="text-[12px] text-[#8C9BA8] font-normal whitespace-nowrap">
                       Facility ID: {selectedLoan.facilityId}
                     </span>
                   </div>
@@ -2205,29 +2338,29 @@ export default function FinancialDataInput({
               </div>
 
               {/* Card 2: Facility Master Specification (Figma 625:7108) */}
-              <div className="bg-white rounded-[16px] p-6 sm:p-7 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] space-y-6">
+              <div className="bg-white rounded-[14px] px-6 py-6 shadow-[0px_4px_24px_rgba(0,0,0,0.04)] border border-[#F2F4F7] space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-[18px] font-bold text-[#071E36]">
+                  <h3 className="text-[15.5px] font-bold text-[#071E36]">
                     Facility Master Specification
                   </h3>
 
                   <div className="flex items-center gap-3">
                     <div
                       onClick={() => setIsLoanClosed(!isLoanClosed)}
-                      className="flex items-center gap-2.5 cursor-pointer select-none"
+                      className="flex items-center gap-2 cursor-pointer select-none"
                     >
                       <div
-                        className={`w-[18px] h-[18px] rounded-[4px] border flex items-center justify-center transition-colors ${
+                        className={`w-[16px] h-[16px] rounded-[4px] border flex items-center justify-center transition-colors ${
                           isLoanClosed
-                            ? "bg-[#1A1C1E] border-[#1A1C1E] text-white"
+                            ? "bg-[#111827] border-[#111827] text-white"
                             : "border-[#D1D5DB] bg-white"
                         }`}
                       >
                         {isLoanClosed && (
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                          <Check className="w-3 h-3 stroke-[3]" />
                         )}
                       </div>
-                      <span className="text-[13.5px] text-[#1A1C1E] font-medium">
+                      <span className="text-[13px] text-[#1A1C1E] font-medium">
                         Loan closed:
                       </span>
                     </div>
@@ -2245,7 +2378,7 @@ export default function FinancialDataInput({
                         value={loanClosedDate}
                         onChange={(e) => setLoanClosedDate(e.target.value)}
                         placeholder="dd-mm-yyyy"
-                        className="h-[44px] w-[156px] px-3.5 pr-9 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:outline-none focus:border-[#0E2841]"
+                        className="h-[40px] w-[148px] px-3 pr-9 bg-white border border-[#E5E7EB] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#4B5563] focus:outline-none focus:border-[#0E2841]"
                       />
                       <button
                         type="button"
@@ -2259,7 +2392,7 @@ export default function FinancialDataInput({
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#1A1C1E] hover:text-[#0E2841] transition-colors cursor-pointer"
                         title="Choose date"
                       >
-                        <Calendar className="w-[18px] h-[18px]" />
+                        <Calendar className="w-[17px] h-[17px]" />
                       </button>
                     </div>
                   </div>
@@ -2267,59 +2400,59 @@ export default function FinancialDataInput({
 
                 {/* Specification Table (Figma 625:7113) */}
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[950px]">
+                  <table className="w-full text-left border-collapse min-w-[820px]">
                     <thead>
                       <tr>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Lender</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>TC&amp;H Loan</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Purpose</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Repayment</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Rate Type</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>IO Expiry</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Fixed Expiry</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Maturity</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Security 1</span>
                             <TableSortArrow />
                           </div>
@@ -2328,32 +2461,42 @@ export default function FinancialDataInput({
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] whitespace-nowrap">
                           {selectedLoan.lender}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E]">
-                          yes
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                          {selectedLoan.isTchLoan ?? "yes"}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] whitespace-nowrap">
                           {selectedLoan.purpose}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E] max-w-[100px] leading-[18px]">
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] max-w-[100px] leading-[18px]">
                           {selectedLoan.repayment}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
                           {selectedLoan.rateType}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E]">
-                          {selectedLoan.ioExpiry}
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                          {!selectedLoan.ioExpiry ||
+                          selectedLoan.ioExpiry === "----" ||
+                          selectedLoan.ioExpiry === "-"
+                            ? "N/A"
+                            : selectedLoan.ioExpiry}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E]">
-                          {selectedLoan.fixedExpiry}
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                          {!selectedLoan.fixedExpiry ||
+                          selectedLoan.fixedExpiry === "----" ||
+                          selectedLoan.fixedExpiry === "-"
+                            ? "N/A"
+                            : selectedLoan.fixedExpiry}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] whitespace-nowrap">
                           {selectedLoan.maturity}
                         </td>
-                        <td className="py-4 px-2 text-[13.5px] text-[#1A1C1E] max-w-[160px] leading-[18px]">
-                          {selectedLoan.security1}
+                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] max-w-[165px] leading-[18px]">
+                          <div className="line-clamp-2" title={selectedLoan.security1}>
+                            {selectedLoan.security1}
+                          </div>
                         </td>
                       </tr>
                     </tbody>
@@ -2362,41 +2505,41 @@ export default function FinancialDataInput({
               </div>
 
               {/* Card 3: Annual Financial Metrics (Figma 630:5847) */}
-              <div className="bg-white rounded-[16px] p-6 sm:p-7 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] space-y-5">
+              <div className="bg-white rounded-[14px] px-6 py-6 shadow-[0px_4px_24px_rgba(0,0,0,0.04)] border border-[#F2F4F7] space-y-5">
                 <div>
-                  <h3 className="text-[18px] font-bold text-[#071E36]">
+                  <h3 className="text-[15.5px] font-bold text-[#071E36]">
                     Annual Financial Metrics
                   </h3>
-                  <p className="text-[12px] text-[#071E36] font-normal mt-0.5">
+                  <p className="text-[11.5px] text-[#334155] font-normal mt-1">
                     Input EOFY values, review date status, and market benchmark
                     comparison
                   </p>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[700px]">
+                  <table className="w-full text-left border-collapse min-w-[680px]">
                     <thead>
                       <tr>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB] w-[31%]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[30%] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Description</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB] w-[26%]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[26%] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>EOFY</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB] w-[27%]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[28%] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>REVIEW DATE</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-3 px-2 font-medium text-[13px] text-[#ACB5BB] w-[16%]">
-                          <div className="flex items-center gap-2 cursor-pointer">
+                        <th className="py-2.5 px-2 font-medium text-[12px] text-[#A0ACB8] w-[16%] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>CURRENT MARKET RATE</span>
                             <TableSortArrow />
                           </div>
@@ -2404,8 +2547,8 @@ export default function FinancialDataInput({
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="h-[56px]">
-                        <td className="py-3 px-2 text-[13.5px] text-[#1A1C1E]">
+                      <tr className="h-[52px]">
+                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
                           Loan Balance
                         </td>
                         <td className="py-3 px-2">
@@ -2421,7 +2564,7 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setLoanBalanceEofy(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                         <td className="py-3 px-2">
@@ -2437,50 +2580,50 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setLoanBalanceReview(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
-                        <td className="py-3 px-2 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
                           N/A
                         </td>
                       </tr>
 
-                      <tr className="h-[56px]">
-                        <td className="py-3 px-2 text-[13.5px] text-[#1A1C1E]">
-                          Interest Rate
+                      <tr className="h-[52px]">
+                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                          Interest rate
                         </td>
                         <td className="py-3 px-2">
                           <input
                             type="text"
                             value={interestRateEofy}
-                            placeholder="e.g. 5.94%"
+                            placeholder="e.g. 5.84%"
                             onChange={(e) => setInterestRateEofy(e.target.value)}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                         <td className="py-3 px-2">
                           <input
                             type="text"
                             value={interestRateReview}
-                            placeholder="e.g. 5.94%"
+                            placeholder="e.g. 5.84%"
                             onChange={(e) => setInterestRateReview(e.target.value)}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                         <td className="py-3 px-2">
                           <input
                             type="text"
                             value={interestRateMarket}
-                            placeholder="e.g. 6.05%"
+                            placeholder="e.g. 5.79%"
                             onChange={(e) => setInterestRateMarket(e.target.value)}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                       </tr>
 
-                      <tr className="h-[56px]">
-                        <td className="py-3 px-2 text-[13.5px] text-[#1A1C1E]">
-                          Offset Balance
+                      <tr className="h-[52px]">
+                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                          Offset Cash
                         </td>
                         <td className="py-3 px-2">
                           <input
@@ -2495,7 +2638,7 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setOffsetEofy(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                         <td className="py-3 px-2">
@@ -2511,10 +2654,10 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setOffsetReview(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
-                        <td className="py-3 px-2 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
                           N/A
                         </td>
                       </tr>
@@ -2523,12 +2666,12 @@ export default function FinancialDataInput({
                 </div>
               </div>
 
-              {/* Action Buttons matching Figma 633:10098 (Back on far left, Save & Completed on far right) */}
+              {/* Action Buttons matching Figma 633:10098 (All 3 solid navy: Back on far left, Save & Completed on far right) */}
               <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
                   onClick={() => setLoanViewMode("list")}
-                  className="h-[40px] w-[86px] rounded-[8px] border border-[#E2E8F0] bg-white text-[#071E36] hover:bg-gray-50 text-[13.5px] font-medium transition-colors cursor-pointer"
+                  className="h-[40px] min-w-[82px] px-6 rounded-[8px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium transition-colors cursor-pointer shadow-xs"
                 >
                   Back
                 </button>
@@ -2541,14 +2684,14 @@ export default function FinancialDataInput({
                   <button
                     type="button"
                     onClick={() => handleSaveLoanSnapshots(false)}
-                    className="h-[40px] w-[80px] rounded-[8px] border border-[#071E36] bg-white text-[#071E36] hover:bg-gray-50 text-[13.5px] font-medium transition-colors cursor-pointer"
+                    className="h-[40px] min-w-[78px] px-5 rounded-[8px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium transition-colors cursor-pointer shadow-xs"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSaveLoanSnapshots(true)}
-                    className="h-[40px] w-[123px] rounded-[8px] bg-[#071E36] hover:bg-[#122D4D] text-white text-[13.5px] font-medium transition-colors cursor-pointer shadow-xs"
+                    className="h-[40px] min-w-[116px] px-6 rounded-[8px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium transition-colors cursor-pointer shadow-xs"
                   >
                     Completed
                   </button>
@@ -2685,171 +2828,538 @@ export default function FinancialDataInput({
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 4: Market Data (Figma Frame 741:10664 & Reference Screenshot)         */}
+      {/* TAB 4: Market Data (Figma Frames 1167:4424 & 1167:4941)                   */}
       {/* ========================================================================= */}
       {activeTab === "market-data" && (
-        <div className="space-y-6">
-          {/* Card 1: Suburb data (Figma 620:6695) */}
-          <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] space-y-5">
-            <div>
-              <h3 className="text-[18px] font-bold text-[#071E36]">
-                Suburb data
-              </h3>
-              <p className="text-[12px] text-[#071E36] font-normal mt-0.5">
-                Economic and market benchmark rates applied to advisory models
-                for FY2026
-              </p>
-            </div>
+        <>
+          {marketViewMode === "list" ? (
+            <div className="space-y-5">
+              {/* Top Heading above card (Figma 1167:4820) */}
+              <div className="py-[4px]">
+                <h2 className="text-[18px] font-bold text-[#0E2841] leading-[1.6] tracking-[-0.36px]">
+                  Market Data
+                </h2>
+                <p className="text-[12px] font-medium text-[#0E2841] leading-[1.6] tracking-[-0.24px]">
+                  Economic and market benchmark rates applied to advisory models
+                  for FY{year}
+                </p>
+              </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[700px]">
-                <thead>
-                  <tr className="h-[52px]">
-                    <th className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97] w-[51%]">
-                      Property
-                    </th>
-                    <th className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97] w-[39%]">
-                      Postcode
-                    </th>
-                    <th className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97] w-[10%]">
-                      EOFY
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {properties.map((p) => (
-                    <tr key={p.id} className="h-[52px]">
-                      <td className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E]">
-                        {p.address}
-                      </td>
-                      <td className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E]">
-                        {p.rawProperty?.postcode || "2000"}
-                      </td>
-                      <td className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E]">
-                        30/06/{year}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+              {/* Property/ Suburb data Card (Figma 1167:4825) */}
+              <div className="bg-white rounded-[12px] px-[24px] py-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F3F4F6] max-w-[820px] w-full">
+                <h3 className="text-[18px] font-bold text-[#0E2841] leading-[1.6] tracking-[-0.36px] mb-4">
+                  Property/ Suburb data
+                </h3>
 
-          {/* Card 2: Market Data (Figma 991:9443) — Driven by System Settings (Include in Review Workspace – Market Data) */}
-          <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] space-y-5">
-            <div>
-              <h3 className="text-[18px] font-bold text-[#071E36]">
-                Market Data
-              </h3>
-              <p className="text-[12px] text-[#071E36] font-normal mt-0.5">
-                Economic and market benchmark rates applied to advisory models
-                for FY{year}
-              </p>
-            </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="h-[52px]">
+                        <th className="py-[12px] px-[10px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px]">
+                          Property
+                        </th>
+                        <th className="py-[12px] px-[10px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] w-[155px]">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {properties.length === 0 ? (
+                        <tr className="h-[60px]">
+                          <td
+                            colSpan={2}
+                            className="py-[16px] px-[10px] text-[14px] text-[#8B8585]"
+                          >
+                            No properties added to this household yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        properties.map((p) => {
+                          const postcode = String(
+                            p.rawProperty?.postcode || ""
+                          ).trim();
+                          const rawAddr = String(p.address || "").trim();
+                          let addrPrefix = rawAddr;
+                          let addrPostcode = postcode;
+                          if (postcode && rawAddr.endsWith(postcode)) {
+                            addrPrefix = rawAddr
+                              .slice(0, rawAddr.length - postcode.length)
+                              .trim();
+                          } else if (!postcode) {
+                            const trailingCode = rawAddr.match(/^(.*?)(\d{4})$/);
+                            if (trailingCode) {
+                              addrPrefix = trailingCode[1].trim();
+                              addrPostcode = trailingCode[2];
+                            }
+                          }
+                          const isUpdated = Boolean(
+                            updatedMarketPropertyIds[p.id] ||
+                              p.revSnap?.detailsJson?.marketDataUpdated
+                          );
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[900px]">
-                <thead>
-                  <tr className="h-[52px]">
-                    <th className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97]">
-                      Benchmark Metric
-                    </th>
-                    <th className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97]">
-                      Definition
-                    </th>
-                    <th className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97]">
-                      Assessment Dates
-                    </th>
-                    {(properties.length > 0
-                      ? properties
-                      : [
-                          {
-                            id: "p1",
-                            address: "22 Oak Avenue",
-                            purchaseDate: "16/06/2015",
-                          },
-                          {
-                            id: "p2",
-                            address: "15 Sunview parade",
-                            purchaseDate: "16/06/2015",
-                          },
-                          {
-                            id: "p3",
-                            address: "8 pacific Drive",
-                            purchaseDate: "16/06/2015",
-                          },
-                        ]
-                    ).map((prop: any) => (
-                      <th
-                        key={prop.id}
-                        className="py-2.5 px-3 font-semibold text-[13px] text-[#7E8B97]"
-                      >
-                        <div>{prop.address}</div>
-                        <div className="text-[12px] text-[#9AA5B1] font-normal">
-                          {prop.purchaseDate || "16/06/2015"}
-                        </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {systemBenchmarks
-                    .filter((bm: any) => bm.includeInMarketData)
-                    .map((bm: any) => {
+                          return (
+                            <tr
+                              key={p.id}
+                              onClick={() => {
+                                setSelectedMarketPropertyId(p.id);
+                                setIsAddingMarketRow(false);
+                                setMarketViewMode("detail");
+                              }}
+                              className="h-[60px] hover:bg-[#FBFBFC] transition-colors cursor-pointer"
+                            >
+                              <td className="py-[16px] px-[10px] text-[14px] text-[#1A1C1E] tracking-[-0.28px]">
+                                <span className="font-medium">{addrPrefix}</span>
+                                {addrPostcode ? (
+                                  <>
+                                    {" "}
+                                    <span className="font-semibold">
+                                      {addrPostcode}
+                                    </span>
+                                  </>
+                                ) : null}
+                              </td>
+                              <td className="py-[16px] px-[10px]">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedMarketPropertyId(p.id);
+                                    setIsAddingMarketRow(false);
+                                    setMarketViewMode("detail");
+                                  }}
+                                  className={`inline-flex items-center justify-center h-[27px] w-[119px] px-[12px] py-[6px] rounded-[18px] text-[12px] font-medium tracking-[-0.24px] transition-opacity hover:opacity-85 cursor-pointer ${
+                                    isUpdated
+                                      ? "bg-[#DEF3E9] text-[#2D6A4F]"
+                                      : "bg-[rgba(168,154,45,0.39)] text-[#AC8E18]"
+                                  }`}
+                                >
+                                  {isUpdated ? "Updated" : "Update"}
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ) : (
+            (() => {
+              const activeMarketProp =
+                properties.find((p) => p.id === selectedMarketPropertyId) ||
+                properties[0];
+              const rawProp = activeMarketProp?.rawProperty || {};
+              const propPostcode = rawProp.postcode || "4575";
+              const propType = activeMarketProp?.type || "House";
+              const propBeds = rawProp.beds ?? 3;
+              const propBaths = rawProp.baths ?? 2;
+              const propArea = rawProp.landSize || rawProp.livingArea || "1200";
+              const propCars = rawProp.cars ?? 3;
+              const propPurchaseDate =
+                activeMarketProp?.purchaseDate || "15/06/2017";
+              const shortFy = `FY${String(year).slice(-2)}`;
+
+              const includedGlobalBenchmarks = systemBenchmarks.filter(
+                (bm: any) => bm.includeInMarketData
+              );
+              const globalRows =
+                includedGlobalBenchmarks.length > 0
+                  ? includedGlobalBenchmarks.map((bm: any) => {
                       const hvs = Array.isArray(bm.historicalValues)
                         ? bm.historicalValues
                         : [];
                       const latestHv =
                         hvs.length > 0 ? hvs[hvs.length - 1] : null;
-                      const latestDate = latestHv?.date || `30/06/${year}`;
-                      const latestValue = latestHv?.value || "20,160";
-                      const defLabel =
-                        Array.isArray(bm.picfoMetrics) &&
-                        bm.picfoMetrics.length > 0
-                          ? bm.picfoMetrics.join(", ")
-                          : bm.equity;
-                      const displayProps =
-                        properties.length > 0
-                          ? properties
-                          : [{ id: "p1" }, { id: "p2" }, { id: "p3" }];
-                      return (
-                        <tr key={bm.id} className="h-[52px]">
-                          <td className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
-                            {bm.measure}
-                          </td>
-                          <td className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E] whitespace-nowrap">
-                            {defLabel}
-                          </td>
-                          <td className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E]">
-                            {latestDate}
-                          </td>
-                          {displayProps.map((prop: any) => (
-                            <td
-                              key={prop.id}
-                              className="py-2.5 px-3 text-[13.5px] text-[#1A1C1E]"
-                            >
-                              {latestValue}
-                            </td>
-                          ))}
-                        </tr>
+                      const rawDate = latestHv?.date || `30/06/${year}`;
+                      const formattedDate = String(rawDate).replace(
+                        /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,
+                        (_, d, m, y) =>
+                          `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}`
                       );
-                    })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                      return {
+                        id: `global-${bm.id}`,
+                        category: "Global",
+                        metric: bm.measure || "ASX 200",
+                        purchaseDate: propPurchaseDate,
+                        fyValue: "Pulled from Global Benchmark",
+                        assessmentDate: formattedDate,
+                      };
+                    })
+                  : [
+                      {
+                        id: "global-default-asx200",
+                        category: "Global",
+                        metric: "ASX 200",
+                        purchaseDate: propPurchaseDate,
+                        fyValue: "Pulled from Global Benchmark",
+                        assessmentDate: `30/06/${year}`,
+                      },
+                    ];
 
-          {/* Bottom Button -> Navigates to System Settings (/settings) */}
-          <div className="flex justify-end pt-1">
-            <button
-              type="button"
-              onClick={() => router.push("/settings")}
-              className="h-[40px] w-[232px] bg-[#071E36] hover:bg-[#122D4D] text-white text-[13.5px] font-medium rounded-[8px] flex items-center justify-center transition-colors shadow-xs cursor-pointer"
-            >
-              Configure in Settings
-            </button>
-          </div>
-        </div>
+              const propertySuburbRows =
+                getMarketRowsForProperty(activeMarketProp);
+
+              const updateSuburbRowField = (
+                rowId: string,
+                field: "metric" | "fyValue" | "assessmentDate",
+                val: string
+              ) => {
+                if (!activeMarketProp?.id) return;
+                const current = getMarketRowsForProperty(activeMarketProp);
+                setMarketRowsByProperty((prev) => ({
+                  ...prev,
+                  [activeMarketProp.id]: current.map((r) =>
+                    r.id === rowId ? { ...r, [field]: val } : r
+                  ),
+                }));
+              };
+
+              const handleAddSuburbRow = () => {
+                if (!activeMarketProp?.id || !newMarketMetric.trim()) return;
+                const current = getMarketRowsForProperty(activeMarketProp);
+                setMarketRowsByProperty((prev) => ({
+                  ...prev,
+                  [activeMarketProp.id]: [
+                    ...current,
+                    {
+                      id: `custom-bm-${Date.now()}`,
+                      category: "Property / Suburb",
+                      metric: newMarketMetric.trim(),
+                      purchaseDate: propPurchaseDate,
+                      fyValue: newMarketValue.trim() || "4.5%",
+                      assessmentDate: newMarketDate.trim() || `30/06/${year}`,
+                    },
+                  ],
+                }));
+                setNewMarketMetric("");
+                setNewMarketValue("");
+                setNewMarketDate("");
+                setIsAddingMarketRow(false);
+              };
+
+              return (
+                <div className="space-y-6">
+                  {/* Card 1: Property Summary Banner (Figma 1167:5185) */}
+                  <div className="bg-white rounded-[12px] px-[26px] py-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F3F4F6] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div className="flex items-center gap-[18px] min-w-0">
+                      <div className="w-[88px] h-[88px] rounded-[2px] overflow-hidden shrink-0 bg-[#F4F5F7]">
+                        <img
+                          src="/images/review/4898a.png"
+                          alt={activeMarketProp?.address || "Property"}
+                          className="w-[88px] h-[88px] object-cover"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-[8px] min-w-0">
+                        <h2 className="text-[18px] font-bold text-[#0E2841] leading-[1.35] tracking-[-0.36px] capitalize">
+                          {activeMarketProp?.address || "Selected Property"}
+                        </h2>
+                        <div className="flex items-center gap-[6px] text-[12px] font-semibold text-[#1A1C1E] tracking-[-0.24px] capitalize">
+                          <span>{propType}</span>
+                          <span>| Post Code {propPostcode}</span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-[28px] gap-y-2 pt-0.5">
+                          {/* Bedrooms */}
+                          <div className="flex flex-col gap-[6px]">
+                            <div className="flex items-center gap-[7px]">
+                              <img
+                                src="/images/review/f4098.svg"
+                                alt=""
+                                width={19.68}
+                                height={19.68}
+                                className="shrink-0"
+                              />
+                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                                {propBeds}
+                              </span>
+                            </div>
+                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                              Bedrooms
+                            </span>
+                          </div>
+
+                          {/* Bathrooms */}
+                          <div className="flex flex-col gap-[6px]">
+                            <div className="flex items-center gap-[7px]">
+                              <img
+                                src="/images/review/70fd5.svg"
+                                alt=""
+                                width={19.68}
+                                height={19.68}
+                                className="shrink-0"
+                              />
+                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                                {propBaths}
+                              </span>
+                            </div>
+                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                              Bathrooms
+                            </span>
+                          </div>
+
+                          {/* Total area */}
+                          <div className="flex flex-col gap-[6px]">
+                            <div className="flex items-center gap-[7px]">
+                              <span className="w-[19.68px] h-[19.68px] inline-flex items-center justify-center shrink-0">
+                                <img
+                                  src="/images/review/08785.svg"
+                                  alt=""
+                                  width={16.4}
+                                  height={16.4}
+                                  className="shrink-0"
+                                />
+                              </span>
+                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                                {propArea}
+                              </span>
+                            </div>
+                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                              Total area
+                            </span>
+                          </div>
+
+                          {/* Garages */}
+                          <div className="flex flex-col gap-[6px]">
+                            <div className="flex items-center gap-[7px]">
+                              <img
+                                src="/images/review/a544d.svg"
+                                alt=""
+                                width={19.68}
+                                height={19.68}
+                                className="shrink-0"
+                              />
+                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                                {propCars}
+                              </span>
+                            </div>
+                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                              Garages
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewMarketMetric(`${propPostcode} – `);
+                        setNewMarketValue("");
+                        setNewMarketDate(`30/06/${year}`);
+                        setIsAddingMarketRow(true);
+                      }}
+                      className="bg-[#0E2841] hover:bg-[#163656] text-white px-[16px] py-[13px] rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 self-start lg:self-center"
+                    >
+                      + Add Property/Suburb Benchmark Data
+                    </button>
+                  </div>
+
+                  {/* Card 2: Market Data Table (Figma 1168:5249) */}
+                  <div className="bg-white rounded-[12px] px-[24px] py-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F3F4F6] space-y-5">
+                    <div>
+                      <h3 className="text-[18px] font-bold text-[#0E2841] leading-[1.6] tracking-[-0.36px]">
+                        Market Data
+                      </h3>
+                      <p className="text-[12px] font-medium text-[#0E2841] leading-[1.6] tracking-[-0.24px]">
+                        Economic and market benchmark rates applied to advisory
+                        models for FY{year}
+                      </p>
+                    </div>
+
+                    {isAddingMarketRow && (
+                      <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-4 flex flex-wrap items-end gap-3">
+                        <div className="flex-1 min-w-[200px]">
+                          <label className="block text-[12px] font-medium text-[#475569] mb-1">
+                            Metric
+                          </label>
+                          <input
+                            type="text"
+                            value={newMarketMetric}
+                            onChange={(e) => setNewMarketMetric(e.target.value)}
+                            placeholder={`e.g. ${propPostcode} – House Yield`}
+                            className="w-full h-[38px] px-3 bg-white border border-[#D8E0E8] rounded-[6px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                          />
+                        </div>
+                        <div className="w-[140px]">
+                          <label className="block text-[12px] font-medium text-[#475569] mb-1">
+                            {shortFy} Value
+                          </label>
+                          <input
+                            type="text"
+                            value={newMarketValue}
+                            onChange={(e) => setNewMarketValue(e.target.value)}
+                            placeholder="e.g. 4.5%"
+                            className="w-full h-[38px] px-3 bg-white border border-[#D8E0E8] rounded-[6px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                          />
+                        </div>
+                        <div className="w-[150px]">
+                          <label className="block text-[12px] font-medium text-[#475569] mb-1">
+                            Assessment Date
+                          </label>
+                          <input
+                            type="text"
+                            value={newMarketDate}
+                            onChange={(e) => setNewMarketDate(e.target.value)}
+                            placeholder={`30/06/${year}`}
+                            className="w-full h-[38px] px-3 bg-white border border-[#D8E0E8] rounded-[6px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleAddSuburbRow}
+                            className="h-[38px] px-4 rounded-[6px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium cursor-pointer"
+                          >
+                            Add
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsAddingMarketRow(false)}
+                            className="h-[38px] px-3 rounded-[6px] border border-[#CBD5E1] bg-white hover:bg-gray-50 text-[#475569] text-[13px] font-medium cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse min-w-[780px]">
+                        <thead>
+                          <tr className="h-[52px]">
+                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                              Category
+                            </th>
+                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                              Metric
+                            </th>
+                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                              Purchase Date
+                            </th>
+                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                              {shortFy}
+                            </th>
+                            <th className="py-[12px] px-[12px] font-bold text-[14px] text-[#8B8585] tracking-[-0.28px] whitespace-nowrap">
+                              Assessment Dates
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {globalRows.map((row) => (
+                            <tr key={row.id} className="h-[52px]">
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.category}
+                              </td>
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.metric}
+                              </td>
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.purchaseDate}
+                              </td>
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.fyValue}
+                              </td>
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.assessmentDate}
+                              </td>
+                            </tr>
+                          ))}
+
+                          {propertySuburbRows.map((row) => (
+                            <tr key={row.id} className="h-[52px]">
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.category}
+                              </td>
+                              <td className="py-[12px] px-[12px]">
+                                <input
+                                  type="text"
+                                  value={row.metric}
+                                  onChange={(e) =>
+                                    updateSuburbRowField(
+                                      row.id,
+                                      "metric",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="bg-transparent text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] w-[210px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                                />
+                              </td>
+                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                                {row.purchaseDate}
+                              </td>
+                              <td className="py-[12px] px-[12px]">
+                                <input
+                                  type="text"
+                                  value={row.fyValue}
+                                  onChange={(e) =>
+                                    updateSuburbRowField(
+                                      row.id,
+                                      "fyValue",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="bg-transparent text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] w-[140px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                                />
+                              </td>
+                              <td className="py-[12px] px-[12px]">
+                                <input
+                                  type="text"
+                                  value={row.assessmentDate}
+                                  onChange={(e) =>
+                                    updateSuburbRowField(
+                                      row.id,
+                                      "assessmentDate",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="bg-transparent text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] w-[120px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Bottom Action Buttons (Figma 1168:5406 & 1168:5401) */}
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddingMarketRow(false);
+                        setMarketViewMode("list");
+                      }}
+                      className="bg-[#0E2841] hover:bg-[#163656] text-white px-[18px] py-[12px] min-w-[74px] rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer"
+                    >
+                      Back
+                    </button>
+
+                    <div className="flex items-center gap-4">
+                      {savingMsg && (
+                        <span className="text-[13px] text-[#18794E] font-medium">
+                          {savingMsg}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSaveMarketPropertyData(activeMarketProp)
+                        }
+                        className="bg-[#0E2841] hover:bg-[#163656] text-white px-[18px] py-[12px] rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer"
+                      >
+                        Save changes
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()
+          )}
+        </>
       )}
 
       {/* Add Property Modal from List view */}

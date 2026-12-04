@@ -660,12 +660,17 @@ export interface DropdownOptionsSettings {
   propertyTypes: string[];
   propertyPurposes: string[];
   lenders: string[];
+  rateTypes?: string[];
+  loanPurposes?: string[];
+  repaymentTypes?: string[];
+  entityTypes?: string[];
 }
 
 export const DEFAULT_DROPDOWN_SETTINGS: DropdownOptionsSettings = {
-  states: ["VIC", "NSW", "QLD", "WA", "SA", "TAS", "ACT", "NT"],
+  states: ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"],
   propertyTypes: [
     "House",
+    "Unit",
     "Apartment / Unit",
     "Townhouse",
     "Duplex",
@@ -673,8 +678,12 @@ export const DEFAULT_DROPDOWN_SETTINGS: DropdownOptionsSettings = {
     "Land",
     "Rural",
   ],
-  propertyPurposes: ["Investment", "Owner-Occupied"],
+  propertyPurposes: ["Owner Occupied", "Investment"],
   lenders: DEFAULT_LENDERS,
+  rateTypes: ["Fixed", "Variable"],
+  loanPurposes: ["Owner Occupied", "Investment"],
+  repaymentTypes: ["Principal & Interest", "Interest Only"],
+  entityTypes: ["Company", "Partnership", "Trust", "Individual", "SMSF"],
 };
 
 const DROPDOWNS_CACHE_KEY = "picfo_dropdown_settings_cache";
@@ -703,6 +712,23 @@ export function getCachedDropdownSettings(): DropdownOptionsSettings {
           Array.isArray(parsed.lenders) && parsed.lenders.length > 0
             ? parsed.lenders
             : DEFAULT_DROPDOWN_SETTINGS.lenders,
+        rateTypes:
+          Array.isArray(parsed.rateTypes) && parsed.rateTypes.length > 0
+            ? parsed.rateTypes
+            : DEFAULT_DROPDOWN_SETTINGS.rateTypes,
+        loanPurposes:
+          Array.isArray(parsed.loanPurposes) && parsed.loanPurposes.length > 0
+            ? parsed.loanPurposes
+            : DEFAULT_DROPDOWN_SETTINGS.loanPurposes,
+        repaymentTypes:
+          Array.isArray(parsed.repaymentTypes) &&
+          parsed.repaymentTypes.length > 0
+            ? parsed.repaymentTypes
+            : DEFAULT_DROPDOWN_SETTINGS.repaymentTypes,
+        entityTypes:
+          Array.isArray(parsed.entityTypes) && parsed.entityTypes.length > 0
+            ? parsed.entityTypes
+            : DEFAULT_DROPDOWN_SETTINGS.entityTypes,
       };
     }
   } catch {}
@@ -717,12 +743,27 @@ export function setCachedDropdownSettings(settings: DropdownOptionsSettings) {
   } catch {}
 }
 
+export interface FutureOutlookSliderRangeItem {
+  id: string;
+  label: string;
+  low: string;
+  high: string;
+}
+
+export interface FutureOutlookOtherAssumptionItem {
+  id: string;
+  label: string;
+  value: string;
+}
+
 export interface FutureOutlookGlobalAssumptions {
   forecastCpi: number; // e.g. 3.0 (%)
   taxReformDate: string; // e.g. "1/7/2027"
   cgtTaxRate: number; // e.g. 30.0 (%)
   investmentReturn: number; // e.g. 5.0 (%)
   incomeTaxRate: number; // e.g. 30.0 (%)
+  sliderRanges?: FutureOutlookSliderRangeItem[];
+  otherAssumptions?: FutureOutlookOtherAssumptionItem[];
 }
 
 export const DEFAULT_FUTURE_OUTLOOK_ASSUMPTIONS: FutureOutlookGlobalAssumptions = {
@@ -754,6 +795,51 @@ export function setCachedFutureOutlookAssumptions(assumptions: FutureOutlookGlob
   } catch {}
 }
 
+export interface ComplianceSettings {
+  version: string;
+  title: string;
+  disclaimer: string;
+  notice: string;
+  footerNote: string;
+}
+
+export const DEFAULT_COMPLIANCE_SETTINGS: ComplianceSettings = {
+  version: "2026.3",
+  title: "Annual Property Investor Strategic Review & Disclosure Protocol",
+  disclaimer:
+    "LIABILITY DISCLAIMER & CONFIDENTIALITY: This document is strictly confidential and prepared solely for the nominated client family. No part of this publication may be reproduced, transmitted, or distributed without prior written consent from Horizon Advisory Partners Pty Ltd (AFSL 498210 / Australian Credit Licence 391822). While all reasonable care has been.",
+  notice:
+    "IMPORTANT NOTICE — GENERAL FINANCIAL ADVICE ONLY: The analysis, models, insights, stress tests, and projections set forth in this Property Investor CFO Strategic Review have been prepared for general illustrative and strategic advisory purposes only. This report does not constitute personal financial product advice, taxation advice, or credit assistance within the meaning of the Corporations Act 2001 (Cth) or National Consumer Credit Protection Act 2009 (Cth). Past performance of property markets, rental growth trajectories, and macroeconomic interest rate cycles is not a reliable indicator of future returns. Valuations, cash-flow yields, and loan balances reflect client-supplied records and market estimates as at the specified review date. Readers must not act upon any forecast without first seeking independent professional taxation, legal, and financial planning advice tailored to their specific circumstances.",
+  footerNote:
+    "Retains 14+ months resilience against high-rate macro environments.",
+};
+
+const COMPLIANCE_SETTINGS_CACHE_KEY = "picfo_compliance_settings_v1";
+
+export function getCachedComplianceSettings(): ComplianceSettings {
+  if (typeof window === "undefined") return DEFAULT_COMPLIANCE_SETTINGS;
+  try {
+    const raw = localStorage.getItem(COMPLIANCE_SETTINGS_CACHE_KEY);
+    if (!raw) return DEFAULT_COMPLIANCE_SETTINGS;
+    return { ...DEFAULT_COMPLIANCE_SETTINGS, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_COMPLIANCE_SETTINGS;
+  }
+}
+
+export function setCachedComplianceSettings(compliance: ComplianceSettings) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(
+      COMPLIANCE_SETTINGS_CACHE_KEY,
+      JSON.stringify(compliance)
+    );
+    window.dispatchEvent(
+      new CustomEvent("picfo-compliance-changed", { detail: compliance })
+    );
+  } catch {}
+}
+
 export function fetchSystemSettingsApi() {
   return apiFetch<{
     benchmarks: any[];
@@ -761,6 +847,7 @@ export function fetchSystemSettingsApi() {
     advisors?: AdvisorItem[];
     dropdowns?: DropdownOptionsSettings;
     futureOutlookAssumptions?: FutureOutlookGlobalAssumptions;
+    compliance?: ComplianceSettings;
   }>("/benchmarks/system-settings");
 }
 
@@ -770,6 +857,7 @@ export function saveSystemSettingsApi(payload: {
   advisors?: AdvisorItem[];
   dropdowns?: DropdownOptionsSettings;
   futureOutlookAssumptions?: FutureOutlookGlobalAssumptions;
+  compliance?: ComplianceSettings;
 }) {
   return apiFetch<{
     benchmarks: any[];
@@ -777,6 +865,7 @@ export function saveSystemSettingsApi(payload: {
     advisors?: AdvisorItem[];
     dropdowns?: DropdownOptionsSettings;
     futureOutlookAssumptions?: FutureOutlookGlobalAssumptions;
+    compliance?: ComplianceSettings;
   }>("/benchmarks/system-settings", {
     method: "PUT",
     body: JSON.stringify(payload),

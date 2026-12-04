@@ -41,9 +41,11 @@ const DEFAULT_SYSTEM_SETTINGS = {
       equity: 'Median gross rental residential\nstandalone houses.',
       category: 'Property Yield',
       picfoMetrics: ['Gross Rental Yield'],
-      includeInMarketData: false,
-      latestFy: '',
-      historicalValues: [],
+      includeInMarketData: true,
+      latestFy: '2026',
+      historicalValues: [
+        { id: 'hv-3-1', date: '30/6/2026', fy: '2026', value: '4.20%' },
+      ],
     },
   ],
   picfoMetrics: [
@@ -116,6 +118,16 @@ const DEFAULT_SYSTEM_SETTINGS = {
     investmentReturn: 5.0,
     incomeTaxRate: 30.0,
   },
+  compliance: {
+    version: '2026.3',
+    title: 'Annual Property Investor Strategic Review & Disclosure Protocol',
+    disclaimer:
+      'LIABILITY DISCLAIMER & CONFIDENTIALITY: This document is strictly confidential and prepared solely for the nominated client family. No part of this publication may be reproduced, transmitted, or distributed without prior written consent from Horizon Advisory Partners Pty Ltd (AFSL 498210 / Australian Credit Licence 391822). While all reasonable care has been.',
+    notice:
+      'IMPORTANT NOTICE — GENERAL FINANCIAL ADVICE ONLY: The analysis, models, insights, stress tests, and projections set forth in this Property Investor CFO Strategic Review have been prepared for general illustrative and strategic advisory purposes only. This report does not constitute personal financial product advice, taxation advice, or credit assistance within the meaning of the Corporations Act 2001 (Cth) or National Consumer Credit Protection Act 2009 (Cth). Past performance of property markets, rental growth trajectories, and macroeconomic interest rate cycles is not a reliable indicator of future returns. Valuations, cash-flow yields, and loan balances reflect client-supplied records and market estimates as at the specified review date. Readers must not act upon any forecast without first seeking independent professional taxation, legal, and financial planning advice tailored to their specific circumstances.',
+    footerNote:
+      'Retains 14+ months resilience against high-rate macro environments.',
+  },
 };
 
 @Injectable()
@@ -141,6 +153,9 @@ export class BenchmarksService {
         }
         if (!parsed.futureOutlookAssumptions || typeof parsed.futureOutlookAssumptions !== 'object') {
           parsed.futureOutlookAssumptions = DEFAULT_SYSTEM_SETTINGS.futureOutlookAssumptions;
+        }
+        if (!parsed.compliance || typeof parsed.compliance !== 'object') {
+          parsed.compliance = DEFAULT_SYSTEM_SETTINGS.compliance;
         }
         return parsed;
       } catch {
@@ -178,6 +193,14 @@ export class BenchmarksService {
         ? payload.advisors
         : existingParsed.advisors || DEFAULT_SYSTEM_SETTINGS.advisors,
       dropdowns: payload.dropdowns || existingParsed.dropdowns || DEFAULT_SYSTEM_SETTINGS.dropdowns,
+      futureOutlookAssumptions:
+        payload.futureOutlookAssumptions ||
+        existingParsed.futureOutlookAssumptions ||
+        DEFAULT_SYSTEM_SETTINGS.futureOutlookAssumptions,
+      compliance:
+        payload.compliance ||
+        existingParsed.compliance ||
+        DEFAULT_SYSTEM_SETTINGS.compliance,
     };
 
     if (existing) {
