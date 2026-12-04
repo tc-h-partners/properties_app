@@ -179,14 +179,20 @@ export default function AddEntityModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none">
       <div className="relative w-full max-w-[588px] sm:w-[588px] sm:h-[713px] max-h-[95vh] bg-white rounded-[16px] shadow-2xl border border-[#E9E9E9] overflow-y-auto p-6 sm:p-9 animate-in fade-in zoom-in-95 duration-150 flex flex-col justify-between">
-        {/* Close Button - Dark Navy Circle with White X */}
+        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#0E2841] text-white flex items-center justify-center hover:bg-[#163859] transition-colors cursor-pointer shadow-xs"
+          className="absolute top-5 right-5 w-[36px] h-[36px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer"
           aria-label="Close"
         >
-          <X className="w-4 h-4 stroke-[2.5]" />
+          <img
+            src="/images/ui/close-button.png"
+            alt="Close"
+            width={36}
+            height={36}
+            className="w-full h-full object-contain"
+          />
         </button>
 
         {/* Modal Header */}

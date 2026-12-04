@@ -378,14 +378,20 @@ export default function AddPropertyModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none">
       <div className="relative w-full max-w-[588px] sm:w-[588px] max-h-[90vh] overflow-y-auto bg-white rounded-[20px] shadow-2xl p-6 sm:p-9 animate-in fade-in zoom-in-95 duration-150">
-        {/* Figma Round Navy Close Button */}
+        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#183654] text-white flex items-center justify-center hover:bg-[#0E2841] transition-colors cursor-pointer"
+          className="absolute top-5 right-5 w-[36px] h-[36px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer"
           aria-label="Close"
         >
-          <X className="w-4 h-4 stroke-[2.5]" />
+          <img
+            src="/images/ui/close-button.png"
+            alt="Close"
+            width={36}
+            height={36}
+            className="w-full h-full object-contain"
+          />
         </button>
 
         {/* Header */}

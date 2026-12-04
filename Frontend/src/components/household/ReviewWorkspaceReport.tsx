@@ -1400,8 +1400,10 @@ interface ReviewPropertyCard {
   const [insightSaveMsg, setInsightSaveMsg] = useState("");
   const [isSubmittingInsight, setIsSubmittingInsight] = useState(false);
   const [newInsightFy, setNewInsightFy] = useState<string>(String(reviewYear || 2026));
-  const [newInsightProperty, setNewInsightProperty] = useState("Portfolio-Wide");
-  const [newInsightMetric, setNewInsightMetric] = useState("Rental Income");
+  const [newInsightScreen, setNewInsightScreen] = useState("Portfolio Overview");
+  const [newInsightProperty, setNewInsightProperty] = useState("");
+  const [newInsightMetric, setNewInsightMetric] = useState("Gross Yield");
+  const [newInsightManagement, setNewInsightManagement] = useState(true);
   const [newInsightHeading, setNewInsightHeading] = useState("");
   const [newInsightObservation, setNewInsightObservation] = useState("");
   const [newInsightRecommendation, setNewInsightRecommendation] = useState("");
@@ -1637,11 +1639,30 @@ interface ReviewPropertyCard {
       explicitFy ||
       (yearFilter !== "All" ? yearFilter : String(reviewYear || 2026));
 
+    const defaultScreenName =
+      activeTab === "property-analysis"
+        ? propertySubView === "cash-management"
+          ? "Cash Management"
+          : propertySubView === "capital-management"
+          ? "Capital Management"
+          : "Property Analysis"
+        : activeTab === "portfolio-overview"
+        ? portfolioSubTab === "Summary"
+          ? "Portfolio Overview"
+          : `Portfolio Overview - ${portfolioSubTab}`
+        : activeTab === "future-outlook"
+        ? "Future Outlook"
+        : activeTab === "insights"
+        ? "Portfolio Management Insights"
+        : "Executive Summary";
+
     setEditingInsightId(null);
     setCurrentInsightIndex(filteredInsights.length);
     setNewInsightFy(fy);
-    setNewInsightProperty(prop);
+    setNewInsightScreen(defaultScreenName);
+    setNewInsightProperty(prop === "Portfolio-Wide" ? "" : prop);
     setNewInsightMetric(met);
+    setNewInsightManagement(true);
     setNewInsightHeading("");
     setNewInsightObservation("");
     setNewInsightRecommendation("");
@@ -1659,8 +1680,14 @@ interface ReviewPropertyCard {
     setCurrentInsightIndex(idx);
     setEditingInsightId(item.id);
     setNewInsightFy(item.fy || String(reviewYear || 2026));
-    setNewInsightProperty(item.property || "Portfolio-Wide");
-    setNewInsightMetric(item.metric || "Rental Income");
+    setNewInsightScreen(item.screen || "Portfolio Overview");
+    setNewInsightProperty(
+      item.property && item.property !== "Portfolio-Wide" ? item.property : ""
+    );
+    setNewInsightMetric(item.metric || "Gross Yield");
+    setNewInsightManagement(
+      String(item.maintenanceInsight || "").toLowerCase() !== "no"
+    );
     setNewInsightHeading(item.heading || "");
     setNewInsightObservation(item.insight === "-" ? "" : item.insight);
     setNewInsightRecommendation(
@@ -1810,13 +1837,19 @@ interface ReviewPropertyCard {
         const targetReview = matchedExistingReview || matchedReviewByFy || activeReview;
         const targetReviewId = targetReview?.id || existingItem?.reviewId || effectiveReviewId;
 
+        const resolvedScreen =
+          newInsightScreen.trim() || existingItem?.screen || screenName;
+        const resolvedProperty =
+          newInsightProperty || currentProperty?.address || "Portfolio-Wide";
+        const resolvedManagement = newInsightManagement
+          ? newInsightObservation.slice(0, 36) || "Yes"
+          : "No";
+
         const res = await updateInsightApi(targetReviewId, editingInsightId, {
           criterionTitle: newInsightHeading.trim(),
-          screen: existingItem?.screen || screenName,
-          propertyName:
-            newInsightProperty || currentProperty?.address || "Portfolio-Wide",
-          maintenanceInsight:
-            newInsightObservation.slice(0, 36) || "Adviser review",
+          screen: resolvedScreen,
+          propertyName: resolvedProperty,
+          maintenanceInsight: resolvedManagement,
           metric: newInsightMetric,
           owner: newInsightOwner,
           action: newInsightAction.trim() || "Review",
@@ -1837,10 +1870,9 @@ interface ReviewPropertyCard {
           id: finalId,
           fy: newInsightFy,
           reviewId: targetReviewId,
-          screen: existingItem?.screen || screenName,
-          property: newInsightProperty,
-          maintenanceInsight:
-            newInsightObservation.slice(0, 36) || "Adviser review",
+          screen: resolvedScreen,
+          property: resolvedProperty,
+          maintenanceInsight: resolvedManagement,
           metric: newInsightMetric,
           heading: newInsightHeading.trim(),
           insight: newInsightObservation.trim() || "-",
@@ -1875,13 +1907,18 @@ interface ReviewPropertyCard {
           }
         }
 
+        const resolvedScreen = newInsightScreen.trim() || screenName;
+        const resolvedProperty =
+          newInsightProperty || currentProperty?.address || "Portfolio-Wide";
+        const resolvedManagement = newInsightManagement
+          ? newInsightObservation.slice(0, 36) || "Yes"
+          : "No";
+
         const res = await createInsightApi(targetReviewId, {
           criterionTitle: newInsightHeading.trim(),
-          screen: screenName,
-          propertyName:
-            newInsightProperty || currentProperty?.address || "Portfolio-Wide",
-          maintenanceInsight:
-            newInsightObservation.slice(0, 36) || "Adviser review",
+          screen: resolvedScreen,
+          propertyName: resolvedProperty,
+          maintenanceInsight: resolvedManagement,
           metric: newInsightMetric,
           owner: newInsightOwner,
           action: newInsightAction.trim() || "Review",
@@ -1902,10 +1939,9 @@ interface ReviewPropertyCard {
             id: res.id,
             reviewId: targetReviewId,
             fy: String(targetReview?.financialYear || newInsightFy || reviewYear),
-            screen: screenName,
-            property: newInsightProperty || "Portfolio-Wide",
-            maintenanceInsight:
-              newInsightObservation.slice(0, 36) || "Adviser review",
+            screen: resolvedScreen,
+            property: resolvedProperty,
+            maintenanceInsight: resolvedManagement,
             metric: newInsightMetric,
             heading: newInsightHeading.trim(),
             insight: newInsightObservation.trim() || "-",
@@ -5954,93 +5990,6 @@ interface ReviewPropertyCard {
             </div>
           </div>
 
-          {/* Performance vs Assumptions Banner */}
-          <div className="bg-white border border-[#E2E8F0] rounded-[14px] p-3.5 shadow-2xs">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-              {/* Col 1 */}
-              <div>
-                <h3 className="font-['Poppins',sans-serif] text-[13.5px] font-bold text-[#0E2841] leading-tight">
-                  Current Client Portfolio
-                </h3>
-                <p className="text-[11.5px] text-[#64748B] mt-0.5">
-                  Performance (vs Assumptions)
-                </p>
-              </div>
-
-              {/* Col 2: Home Value Growth */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-[34px] h-[34px] rounded-[8px] border border-[#E2E8F0] bg-white flex items-center justify-center text-[#0E2841] shrink-0">
-                  <Home className="w-4 h-4 text-[#0E2841]" />
-                </div>
-                <div>
-                  <span className="block text-[12px] font-semibold text-[#0E2841]">
-                    Home Value Growth (CAGR)
-                  </span>
-                  <div className="flex items-center gap-1 text-[10.5px] text-[#64748B] mt-0.5">
-                    <span>Assumption: {activeLevers.homeGrowthRate.toFixed(1)}%</span>
-                    <span>|</span>
-                    <span>Your Portfolio:</span>
-                    <span className="px-1.5 py-0.2 bg-[#DCFCE7] text-[#15803D] font-bold rounded-[4px] text-[10px]">
-                      {futureOutlookData.clientPortfolioCagr.toFixed(1)}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Col 3: Investment Property Growth */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-[34px] h-[34px] rounded-[8px] border border-[#E2E8F0] bg-white flex items-center justify-center text-[#0E2841] shrink-0">
-                  <Building2 className="w-4 h-4 text-[#0E2841]" />
-                </div>
-                <div>
-                  <span className="block text-[12px] font-semibold text-[#0E2841]">
-                    Investment Property Growth
-                  </span>
-                  <div className="flex items-center gap-1 text-[10.5px] text-[#64748B] mt-0.5">
-                    <span>Assumption: {activeLevers.invGrowthRate.toFixed(1)}%</span>
-                    <span>|</span>
-                    <span>Your Portfolio:</span>
-                    <span className="px-1.5 py-0.2 bg-[#DCFCE7] text-[#15803D] font-bold rounded-[4px] text-[10px]">
-                      {(futureOutlookData.clientPortfolioCagr + 2.6).toFixed(1)}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Col 4: Investment Return */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-[34px] h-[34px] rounded-[8px] border border-[#E2E8F0] bg-white flex items-center justify-center text-[#0E2841] shrink-0">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#0E2841"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="8" cy="8" r="5" />
-                    <circle cx="16" cy="16" r="5" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="block text-[12px] font-semibold text-[#0E2841]">
-                    Investment Return
-                  </span>
-                  <div className="flex items-center gap-1 text-[10.5px] text-[#64748B] mt-0.5">
-                    <span>Assumption: {globalAssumptions.investmentReturn.toFixed(1)}%</span>
-                    <span>|</span>
-                    <span>Your Portfolio:</span>
-                    <span className="px-1.5 py-0.2 bg-[#DCFCE7] text-[#15803D] font-bold rounded-[4px] text-[10px]">
-                      {(globalAssumptions.investmentReturn + 0.3).toFixed(1)}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Main 2-Column Grid: LEFT = Dark Navy Chart Card, RIGHT = 3 Asset Assumption Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* LEFT COLUMN: Dark Navy Chart Card (lg:col-span-5) */}
@@ -7114,422 +7063,302 @@ interface ReviewPropertyCard {
       {/* ================================================================= */}
       {/* MODAL: ADD / REVIEW INSIGHT & RECOMMENDATION                      */}
       {/* ================================================================= */}
-      {isAddInsightOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-start sm:items-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-[16px] w-full max-w-[620px] shadow-2xl relative my-auto flex flex-col max-h-[calc(100vh-2rem)] animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
-            {/* Header with Navigation Arrows to scroll forward and back across recorded insights */}
-            <div className="shrink-0 p-4 sm:p-5 pb-3 border-b border-[#F0F1F3] flex items-center justify-between bg-white">
-              {/* Left Arrow (Previous recorded insight) - Orange accented per user mockup */}
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={handlePrevInsight}
-                  disabled={!hasPrevInsight}
-                  className="w-[36px] h-[36px] rounded-full bg-[#FFF7ED] border border-[#F97316] text-[#EA580C] hover:bg-[#FFEDD5] disabled:opacity-20 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer shadow-xs active:scale-95"
-                  title={
-                    hasPrevInsight
-                      ? isNewInsightMode
-                        ? "Back to last recorded insight"
-                        : "Previous recorded insight (← Arrow Left)"
-                      : "No previous insight"
-                  }
-                >
-                  <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
-                </button>
-                {filteredInsights.length > 0 && (
-                  <span className="text-[12px] font-bold text-[#EA580C] bg-[#FFF7ED] px-2 py-0.5 rounded-full border border-[#FED7AA] hidden sm:inline">
-                    {isNewInsightMode
-                      ? "New"
-                      : `${currentInsightIndex + 1} of ${filteredInsights.length}`}
-                  </span>
-                )}
-              </div>
+      {isAddInsightOpen && (() => {
+        const bannerItem =
+          !isNewInsightMode && filteredInsights[currentInsightIndex]
+            ? filteredInsights[currentInsightIndex]
+            : filteredInsights[filteredInsights.length - 1] || null;
+        const bannerScreen = bannerItem?.screen || newInsightScreen || "Portfolio Overview";
+        const bannerProperty = bannerItem?.property || newInsightProperty || "Portfolio-Wide";
+        const bannerMetric = bannerItem?.metric || newInsightMetric || "Gross Yield";
+        const bannerCountLabel =
+          filteredInsights.length === 0
+            ? "0 of 0"
+            : isNewInsightMode
+            ? `New of ${filteredInsights.length}`
+            : `${currentInsightIndex + 1} of ${filteredInsights.length}`;
 
-              {/* Center Title and Status Badge */}
-              <div className="text-center px-1">
-                <h2 className="text-[17px] sm:text-[19px] font-bold text-[#0e2841] font-['Poppins',sans-serif] leading-tight">
-                  {isNewInsightMode
-                    ? `Add Insight & Recommendation FY${newInsightFy || reviewYear}`
-                    : `Review Insight FY${
-                        filteredInsights[currentInsightIndex]?.fy ||
+        return (
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex justify-center items-start sm:items-center p-2 sm:p-4 overflow-y-auto">
+            <div className="bg-white rounded-[16px] w-full max-w-[560px] shadow-2xl relative my-auto flex flex-col max-h-[calc(100vh-2rem)] animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+              {/* Top-right Close Button */}
+              <button
+                type="button"
+                onClick={() => setIsAddInsightOpen(false)}
+                className="absolute top-4 right-4 sm:top-5 sm:right-5 w-[36px] h-[36px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer z-10"
+                title="Close"
+                aria-label="Close"
+              >
+                <img
+                  src="/images/ui/close-button.png"
+                  alt="Close"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain"
+                />
+              </button>
+
+              {/* Modal Header Title */}
+              <div className="shrink-0 px-6 sm:px-7 pt-6 sm:pt-7 pb-4 bg-white">
+                <h2 className="text-center font-['Poppins',sans-serif] font-bold text-[19px] sm:text-[21px] text-[#0E2841] tracking-[-0.02em] pr-8 sm:pr-0">
+                  Add Insight &amp; Recommendation{" "}
+                  <span className="ml-1">
+                    FY
+                    {isNewInsightMode
+                      ? newInsightFy || reviewYear
+                      : filteredInsights[currentInsightIndex]?.fy ||
                         newInsightFy ||
-                        reviewYear
-                      }`}
-                </h2>
-                <div className="flex items-center justify-center gap-2 mt-0.5">
-                  <span
-                    className={`text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                      isNewInsightMode
-                        ? "bg-[#EBF7EE] text-[#18794E]"
-                        : "bg-[#EEF4F9] text-[#0e2841]"
-                    }`}
-                  >
-                    {isNewInsightMode
-                      ? `New Insight (${filteredInsights.length} matching)`
-                      : `Insight ${currentInsightIndex + 1} of ${
-                          filteredInsights.length
-                        } matching`}
+                        reviewYear}
                   </span>
-                  {!isNewInsightMode && (
+                </h2>
+
+                {/* Previously Recorded Insights Carousel Banner */}
+                <div className="mt-5 bg-[#F4F6FA] rounded-[12px] p-2">
+                  <div className="bg-white rounded-[10px] px-3 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex items-center justify-between gap-2.5">
                     <button
                       type="button"
-                      onClick={() => openAddInsightModal()}
-                      className="text-[11px] font-semibold text-[#0e2841] hover:underline cursor-pointer flex items-center gap-0.5"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>Add New</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Right Arrow (Next recorded insight / New) - Orange accented per user mockup & Close Button */}
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={handleNextInsight}
-                  disabled={!hasNextInsight && !(!isNewInsightMode && currentInsightIndex === filteredInsights.length - 1)}
-                  className="w-[36px] h-[36px] rounded-full bg-[#FFF7ED] border border-[#F97316] text-[#EA580C] hover:bg-[#FFEDD5] disabled:opacity-20 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer shadow-xs active:scale-95"
-                  title={
-                    currentInsightIndex < filteredInsights.length - 1
-                      ? "Next recorded insight (→ Arrow Right)"
-                      : currentInsightIndex === filteredInsights.length - 1
-                      ? "Go to new insight form"
-                      : "At latest entry"
-                  }
-                >
-                  <ChevronRight className="w-5 h-5 stroke-[2.5]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsAddInsightOpen(false)}
-                  className="w-[34px] h-[34px] rounded-full bg-[#0e2841] text-white flex items-center justify-center hover:bg-[#163859] transition-colors cursor-pointer shadow-2xs ml-1"
-                  title="Close"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* In-Modal Filter Bar: Filter what you scroll through in this popup */}
-            <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-              <div className="flex items-center gap-1.5 font-medium text-[#475569]">
-                <Filter className="w-3.5 h-3.5 text-[#0e2841]" />
-                <span>Filter list:</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Property Filter */}
-                <select
-                  value={propertyFilter}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setPropertyFilter(val);
-                    const nextList = insights.filter((i) => {
-                      if (priorityFilter !== "All" && i.priority !== priorityFilter)
-                        return false;
-                      if (val !== "All" && i.property !== val) return false;
-                      if (yearFilter !== "All" && String(i.fy) !== String(yearFilter))
-                        return false;
-                      return true;
-                    });
-                    if (nextList.length > 0) {
-                      loadInsightFromItem(nextList[0], 0);
-                    }
-                  }}
-                  className="h-[28px] px-2 rounded-[6px] font-medium text-[12px] focus:outline-none cursor-pointer max-w-[140px] truncate"
-                  title="Filter insights by property"
-                >
-                  <option value="All">All Properties</option>
-                  {availableProperties.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-
-                {/* Year Filter */}
-                <select
-                  value={yearFilter}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setYearFilter(val);
-                    const nextList = insights.filter((i) => {
-                      if (priorityFilter !== "All" && i.priority !== priorityFilter)
-                        return false;
-                      if (propertyFilter !== "All" && i.property !== propertyFilter)
-                        return false;
-                      if (val !== "All" && String(i.fy) !== String(val))
-                        return false;
-                      return true;
-                    });
-                    if (nextList.length > 0) {
-                      loadInsightFromItem(nextList[0], 0);
-                    }
-                  }}
-                  className="h-[28px] px-2 rounded-[6px] font-medium text-[12px] focus:outline-none cursor-pointer"
-                  title="Filter insights by financial year"
-                >
-                  <option value="All">All Years</option>
-                  {availableYears.map((fy) => (
-                    <option key={fy} value={fy}>
-                      FY{fy}
-                    </option>
-                  ))}
-                </select>
-
-                {/* Priority Filter */}
-                <select
-                  value={priorityFilter}
-                  onChange={(e) => {
-                    const val = e.target.value as any;
-                    setPriorityFilter(val);
-                    const nextList = insights.filter((i) => {
-                      if (val !== "All" && i.priority !== val) return false;
-                      if (propertyFilter !== "All" && i.property !== propertyFilter)
-                        return false;
-                      if (yearFilter !== "All" && String(i.fy) !== String(yearFilter))
-                        return false;
-                      return true;
-                    });
-                    if (nextList.length > 0) {
-                      loadInsightFromItem(nextList[0], 0);
-                    }
-                  }}
-                  className="h-[28px] px-2 rounded-[6px] font-medium text-[12px] focus:outline-none cursor-pointer"
-                  title="Filter insights by priority"
-                >
-                  <option value="All">All Priorities</option>
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
-                </select>
-
-                {(propertyFilter !== "All" ||
-                  yearFilter !== "All" ||
-                  priorityFilter !== "All") && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPropertyFilter("All");
-                      setYearFilter("All");
-                      setPriorityFilter("All");
-                      if (insights.length > 0) {
-                        loadInsightFromItem(insights[0], 0);
+                      onClick={handlePrevInsight}
+                      disabled={!hasPrevInsight}
+                      className="w-[34px] h-[34px] rounded-[8px] bg-white border border-[#EEF1F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#0E2841] hover:bg-[#F8FAFC] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      title={
+                        hasPrevInsight
+                          ? isNewInsightMode
+                            ? "Back to last recorded insight"
+                            : "Previous recorded insight (← Arrow Left)"
+                          : "No previous insight"
                       }
-                    }}
-                    className="text-[11.5px] text-[#DC2626] hover:underline font-semibold cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Form wrapping body and sticky footer */}
-            <form
-              id="insightForm"
-              onSubmit={handleAddInsightSubmit}
-              className="flex flex-col flex-1 overflow-hidden"
-            >
-              {/* Scrollable Form Body */}
-              <div className="overflow-y-auto px-5 sm:px-6 py-4 space-y-3.5 text-[13px] flex-1">
-                {/* Top Row: Year, Property, Metric */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                    Financial Year (FY)
-                  </label>
-                  <select
-                    value={newInsightFy}
-                    onChange={(e) => setNewInsightFy(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
-                  >
-                    {availableYears.map((fy) => (
-                      <option key={fy} value={fy}>
-                        FY{fy}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                    Select Property
-                  </label>
-                  <select
-                    value={newInsightProperty}
-                    onChange={(e) => setNewInsightProperty(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
-                  >
-                    <option value="Portfolio-Wide">Portfolio-Wide</option>
-                    {propertiesList
-                      .filter((p) => p.id !== "empty-prop")
-                      .map((p) => (
-                        <option key={p.id} value={p.address}>
-                          {p.address}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                    Metric / Area
-                  </label>
-                  <select
-                    value={newInsightMetric}
-                    onChange={(e) => setNewInsightMetric(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
-                  >
-                    <option value="Rental Income">Rental Income</option>
-                    <option value="Rental Yield">Rental Yield</option>
-                    <option value="Valuation">Valuation</option>
-                    <option value="Capital Growth">Capital Growth</option>
-                    <option value="Operating Expenses">
-                      Operating Expenses
-                    </option>
-                    <option value="Debt & Refinancing">
-                      Debt &amp; Refinancing
-                    </option>
-                    <option value="Cash Flow">Cash Flow</option>
-                    <option value="Equity & LVR">Equity &amp; LVR</option>
-                    <option value="Portfolio Performance">
-                      Portfolio Performance
-                    </option>
-                    <option value="Future Outlook">Future Outlook</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                  Heading <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newInsightHeading}
-                  onChange={(e) => setNewInsightHeading(e.target.value)}
-                  placeholder={`e.g. ${
-                    newInsightMetric || "Rental Income"
-                  } Review`}
-                  className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                  Observation / Insight
-                </label>
-                <textarea
-                  rows={2}
-                  value={newInsightObservation}
-                  onChange={(e) => setNewInsightObservation(e.target.value)}
-                  placeholder="Enter observation..."
-                  className="w-full p-2.5 sm:p-3 rounded-[8px] text-[13px] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                  Recommendation
-                </label>
-                <textarea
-                  rows={2}
-                  value={newInsightRecommendation}
-                  onChange={(e) => setNewInsightRecommendation(e.target.value)}
-                  placeholder="Enter recommendation..."
-                  className="w-full p-2.5 sm:p-3 rounded-[8px] text-[13px] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                  Priority
-                </label>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {(["High", "Medium", "Low"] as const).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setNewInsightPriority(p)}
-                      className={`h-[36px] rounded-[8px] font-medium text-[13px] border transition-colors cursor-pointer ${
-                        newInsightPriority === p
-                          ? "bg-[#0e2841] text-white border-[#0e2841]"
-                          : "bg-[#f6f9fb] text-[#434750] border-[#dce4e8] hover:border-[#0e2841]"
-                      }`}
                     >
-                      {p}
+                      <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
                     </button>
-                  ))}
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                    Owner
-                  </label>
-                  <select
-                    value={newInsightOwner}
-                    onChange={(e) => setNewInsightOwner(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none transition-colors cursor-pointer"
-                  >
-                    <option value="Adviser">Adviser</option>
-                    <option value="Client">Client</option>
-                    <option value="Mortgage Broker">Mortgage Broker</option>
-                    <option value="Property Manager">Property Manager</option>
-                  </select>
-                </div>
+                    <div className="text-center min-w-0 flex-1 px-1">
+                      <p className="font-['Poppins',sans-serif] font-bold text-[14.5px] sm:text-[15.5px] text-[#0E2841] leading-snug">
+                        Previously Recorded Insights ({bannerCountLabel})
+                      </p>
+                      <p className="font-['Poppins',sans-serif] font-medium text-[10.5px] sm:text-[11px] text-[#1A2B3C] leading-[1.45] mt-0.5 truncate">
+                        <span>Screen: {bannerScreen}</span>
+                        <span className="ml-2.5">Property: {bannerProperty}</span>
+                      </p>
+                      <p className="font-['Poppins',sans-serif] font-medium text-[10.5px] sm:text-[11px] text-[#1A2B3C] leading-[1.45] truncate">
+                        Metric: {bannerMetric}
+                      </p>
+                    </div>
 
-                <div>
-                  <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                    Target Action
-                  </label>
-                  <input
-                    type="text"
-                    value={newInsightAction}
-                    onChange={(e) => setNewInsightAction(e.target.value)}
-                    placeholder="e.g. Reset rent Q3"
-                    className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-medium text-[#1a1c1e] mb-1 text-[12.5px]">
-                  Notes
-                </label>
-                <input
-                  type="text"
-                  value={newInsightNotes}
-                  onChange={(e) => setNewInsightNotes(e.target.value)}
-                  placeholder="Optional notes..."
-                  className="w-full h-[40px] px-3 rounded-[8px] text-[13px] focus:outline-none"
-                />
-              </div>
-              </div>
-
-              {/* Sticky Modal Footer */}
-              <div className="shrink-0 px-5 sm:px-6 py-3 border-t border-[#F0F1F3] bg-[#FAFAFA] flex items-center justify-between gap-3">
-                <div>
-                  {editingInsightId && (
                     <button
                       type="button"
-                      onClick={handleDeleteCurrentInsight}
-                      className="h-[38px] px-3.5 rounded-[8px] border border-red-200 text-red-600 hover:bg-red-50 text-[12.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5"
+                      onClick={handleNextInsight}
+                      disabled={
+                        !hasNextInsight &&
+                        !(!isNewInsightMode && currentInsightIndex === filteredInsights.length - 1)
+                      }
+                      className="w-[34px] h-[34px] rounded-[8px] bg-white border border-[#EEF1F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#0E2841] hover:bg-[#F8FAFC] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      title={
+                        currentInsightIndex < filteredInsights.length - 1
+                          ? "Next recorded insight (→ Arrow Right)"
+                          : currentInsightIndex === filteredInsights.length - 1
+                          ? "Go to new insight form"
+                          : "At latest entry"
+                      }
                     >
-                      <DeleteIcon className="w-3.5 h-3.5" />
-                      <span>Delete</span>
+                      <ChevronRight className="w-4 h-4 stroke-[2.2]" />
                     </button>
-                  )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Form wrapping scrollable body and bottom Save CTA */}
+              <form
+                id="insightForm"
+                onSubmit={handleAddInsightSubmit}
+                className="flex flex-col flex-1 overflow-hidden"
+              >
+                <div className="overflow-y-auto px-6 sm:px-7 pt-1 pb-5 space-y-4 flex-1">
+                  {/* Row 1: Screen & Property */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                        Screen
+                      </label>
+                      <input
+                        type="text"
+                        value={newInsightScreen}
+                        onChange={(e) => setNewInsightScreen(e.target.value)}
+                        placeholder="Portfolio Overview"
+                        className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                        Property
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={newInsightProperty}
+                          onChange={(e) => setNewInsightProperty(e.target.value)}
+                          className={`w-full h-[44px] pl-3.5 pr-9 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] appearance-none focus:outline-none transition-colors cursor-pointer ${
+                            !newInsightProperty ? "!text-[#BCBCBC]" : ""
+                          }`}
+                        >
+                          <option value="">Please select</option>
+                          <option value="Portfolio-Wide">Portfolio-Wide</option>
+                          {propertiesList
+                            .filter((p) => p.id !== "empty-prop")
+                            .map((p) => (
+                              <option key={p.id} value={p.address}>
+                                {p.address}
+                              </option>
+                            ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Metric */}
+                  <div>
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      Metric
+                    </label>
+                    <input
+                      type="text"
+                      list="insight-metric-options"
+                      value={newInsightMetric}
+                      onChange={(e) => setNewInsightMetric(e.target.value)}
+                      placeholder="Gross Yield"
+                      className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                    />
+                    <datalist id="insight-metric-options">
+                      <option value="Gross Yield" />
+                      <option value="Net Yield" />
+                      <option value="Total Property Return" />
+                      <option value="Rental Income" />
+                      <option value="Rental Yield" />
+                      <option value="Valuation" />
+                      <option value="Capital Growth" />
+                      <option value="Operating Expenses" />
+                      <option value="Debt & Refinancing" />
+                      <option value="Cash Flow" />
+                      <option value="Equity & LVR" />
+                      <option value="Portfolio Performance" />
+                      <option value="Future Outlook" />
+                    </datalist>
+                  </div>
+
+                  {/* Row 3: Management Insight & Priority */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                        Management Insight
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setNewInsightManagement((prev) => !prev)}
+                        className="input-global w-full h-[44px] px-3.5 rounded-[8px] flex items-center gap-2.5 text-left cursor-pointer transition-colors"
+                      >
+                        <span
+                          className={`w-[18px] h-[18px] rounded-[4px] flex items-center justify-center shrink-0 transition-colors ${
+                            newInsightManagement
+                              ? "bg-[#0E2841] text-white"
+                              : "bg-white border border-[#CBD5E1]"
+                          }`}
+                        >
+                          {newInsightManagement && (
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          )}
+                        </span>
+                        <span className="font-['Poppins',sans-serif] text-[13.5px] text-[#A3AAB4]">
+                          Add
+                        </span>
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                        Priority
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={newInsightPriority}
+                          onChange={(e) =>
+                            setNewInsightPriority(
+                              e.target.value as "High" | "Medium" | "Low"
+                            )
+                          }
+                          className="w-full h-[44px] pl-3.5 pr-9 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] appearance-none focus:outline-none transition-colors cursor-pointer"
+                        >
+                          <option value="High">High</option>
+                          <option value="Medium">Medium</option>
+                          <option value="Low">Low</option>
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 4: Title */}
+                  <div>
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      Title
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newInsightHeading}
+                      onChange={(e) => setNewInsightHeading(e.target.value)}
+                      placeholder="e.g. Fixed Rate Rollover & Retention Review"
+                      className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  {/* Row 5: Observation */}
+                  <div>
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      Observation
+                    </label>
+                    <input
+                      type="text"
+                      value={newInsightObservation}
+                      onChange={(e) => setNewInsightObservation(e.target.value)}
+                      placeholder="e.g. Fixed Rate Rollover & Retention Review"
+                      className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  {/* Row 6: Strategic Recommendation */}
+                  <div>
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      Strategic Recommendation
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={newInsightRecommendation}
+                      onChange={(e) => setNewInsightRecommendation(e.target.value)}
+                      placeholder="e.g. Fixed Rate Rollover & Retention Review"
+                      className="w-full min-h-[76px] px-3.5 py-3 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors resize-none"
+                    />
+                  </div>
+
+                  {/* Row 7: Potential Strategic Outcome */}
+                  <div>
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      Potential Strategic Outcome
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={newInsightNotes}
+                      onChange={(e) => setNewInsightNotes(e.target.value)}
+                      placeholder="e.g. Fixed Rate Rollover & Retention Review"
+                      className="w-full min-h-[76px] px-3.5 py-3 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors resize-none"
+                    />
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                {/* Modal Footer with Centered Navy Save Button */}
+                <div className="shrink-0 px-6 sm:px-7 pt-2 pb-6 bg-white flex flex-col items-center gap-2.5">
                   {insightSaveMsg && (
                     <span
-                      className={`text-[12.5px] font-medium animate-in fade-in ${
+                      className={`text-[12.5px] font-medium ${
                         insightSaveMsg.includes("Failed") ||
                         insightSaveMsg.includes("Please")
                           ? "text-[#DC2626]"
@@ -7539,43 +7368,53 @@ interface ReviewPropertyCard {
                       {insightSaveMsg}
                     </span>
                   )}
-                  {editingInsightId && (
-                    <button
-                      type="button"
-                      onClick={() => openAddInsightModal()}
-                      className="h-[38px] px-3.5 rounded-[8px] border border-[#0e2841] text-[#0e2841] hover:bg-[#f0f4f8] text-[12.5px] font-medium transition-colors cursor-pointer"
-                    >
-                      + New Insight
-                    </button>
-                  )}
+
                   {canEdit ? (
                     <button
                       type="submit"
                       disabled={isSubmittingInsight}
-                      className="bg-[#0e2841] hover:bg-[#163859] disabled:opacity-50 disabled:cursor-not-allowed text-white h-[38px] px-6 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer shadow-xs flex items-center gap-2"
+                      className="bg-[#0E2841] hover:bg-[#163859] disabled:opacity-50 disabled:cursor-not-allowed text-white h-[48px] w-full max-w-[320px] rounded-[8px] font-['Poppins',sans-serif] text-[14.5px] font-semibold transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-2"
                     >
                       {isSubmittingInsight ? (
                         <>
-                          <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          <span>Updating...</span>
+                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          <span>Saving...</span>
                         </>
                       ) : (
-                        <span>
-                          {editingInsightId ? "Update Insight" : "Save Insight"}
-                        </span>
+                        <span>Save</span>
                       )}
                     </button>
                   ) : (
-                    <span className="text-[12px] text-[#64748B] italic px-2">
+                    <span className="text-[12.5px] text-[#64748B] italic py-2">
                       Read-only report mode
                     </span>
                   )}
+
+                  {editingInsightId && canEdit && (
+                    <div className="flex items-center gap-4 text-[12px] font-medium">
+                      <button
+                        type="button"
+                        onClick={() => openAddInsightModal()}
+                        className="text-[#0E2841] hover:underline cursor-pointer"
+                      >
+                        + Add New Insight
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteCurrentInsight}
+                        className="text-red-600 hover:underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <DeleteIcon className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

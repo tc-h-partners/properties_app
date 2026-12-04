@@ -210,22 +210,15 @@ function CircleCrossCloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Close modal"
-      className="absolute top-[15px] right-[17px] w-[42px] h-[42px] rounded-full bg-[#3A5978] border-[3px] border-[#0E2841] hover:bg-[#0E2841] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+      className="absolute top-[15px] right-[17px] w-[39px] h-[39px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M2.5 2.5L13.5 13.5M13.5 2.5L2.5 13.5"
-          stroke="white"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      </svg>
+      <img
+        src="/images/ui/close-button.png"
+        alt="Close"
+        width={39}
+        height={39}
+        className="w-full h-full object-contain"
+      />
     </button>
   );
 }
