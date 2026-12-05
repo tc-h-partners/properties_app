@@ -93,6 +93,16 @@ function toHtmlDateValue(val: string): string {
   return "";
 }
 
+function toDisplayDmyDate(val: string): string {
+  if (!val) return "";
+  const clean = val.includes("T") ? val.split("T")[0] : val;
+  const parts = clean.split(/[/-]/);
+  if (parts.length === 3 && parts[0].length === 4) {
+    return `${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}-${parts[0]}`;
+  }
+  return val;
+}
+
 
 
 export interface PropertyExpenseItem {
@@ -310,15 +320,89 @@ export const EXPENSE_CATEGORIES_CONFIG = [
   },
 ];
 
-// Flat default list of all 24 categorized property expense items
-export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = EXPENSE_CATEGORIES_CONFIG.flatMap(
-  (cat) =>
-    cat.items.map((item) => ({
-      ...item,
-      category: cat.key,
-      amount: "",
-    }))
-);
+// Centrally governed property expense items (sorted A–Z)
+export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
+  {
+    id: "exp-agent-fees",
+    name: "Agent Fees",
+    category: "Property Management",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "propertyManagementFees",
+  },
+  {
+    id: "exp-council-rates",
+    name: "Council Rates",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "councilRates",
+  },
+  {
+    id: "exp-depreciation",
+    name: "Depreciation",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "depreciationNonCash",
+  },
+  {
+    id: "exp-insurance",
+    name: "Insurance",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "insurance",
+  },
+  {
+    id: "exp-interest",
+    name: "Interest",
+    category: "Finance Cost",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "bankMortgageInterest",
+  },
+  {
+    id: "exp-land-tax",
+    name: "Land Tax",
+    category: "Government & Statutory Charges",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "landTax",
+  },
+  {
+    id: "exp-other",
+    name: "Other",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$3245",
+    fieldKey: "otherExpenses",
+  },
+  {
+    id: "exp-pest-control",
+    name: "Pest Control",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$840",
+    fieldKey: "pestControl",
+  },
+  {
+    id: "exp-repairs",
+    name: "Repairs",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$840",
+    fieldKey: "repairsMaintenance",
+  },
+  {
+    id: "exp-water",
+    name: "Water",
+    category: "Property Operating Costs",
+    amount: "",
+    placeholder: "$840",
+    fieldKey: "waterRates",
+  },
+];
 
 // Small dark solid dropdown arrow matching Figma's `arrow-down` in table headers
 function TableSortArrow() {
@@ -733,6 +817,16 @@ export default function FinancialDataInput({
 
   const [selectedPropertyStatus, setSelectedPropertyStatus] = useState<string>("Not Started");
   const [propertySavedAt, setPropertySavedAt] = useState<string | Date | null>(null);
+  const [expenseSortDir, setExpenseSortDir] = useState<"asc" | "desc">("asc");
+
+  // Sorted expense items (default A–Z)
+  const sortedExpenseItems = useMemo(() => {
+    return [...expenseItems].sort((a, b) =>
+      expenseSortDir === "asc"
+        ? a.name.localeCompare(b.name)
+        : b.name.localeCompare(a.name)
+    );
+  }, [expenseItems, expenseSortDir]);
 
   // Total Property Outgoings / Expenses (Dynamic sum of all active expense items)
   const totalExpensesSum = useMemo(() => {
@@ -848,7 +942,7 @@ export default function FinancialDataInput({
     const rev = selectedProperty.revSnap;
     const raw = selectedProperty.rawProperty;
 
-    setSoldDate(raw?.soldDate || "");
+    setSoldDate(toDisplayDmyDate(raw?.soldDate || ""));
     const eofyValNum = parseNum(eofy ? eofy.valuation : raw?.purchasePrice, 0);
     setEofyValuation(eofyValNum > 0 ? fmtMoney(eofyValNum) : "");
 
@@ -923,29 +1017,7 @@ export default function FinancialDataInput({
       amount: findSavedValue(item),
     }));
 
-    // Retain any custom expense items previously added by the user
-    const customSaved = Array.isArray(savedExp.expenseItems)
-      ? savedExp.expenseItems
-          .filter(
-            (si: any) =>
-              si.isCustom ||
-              !DEFAULT_EXPENSE_ITEMS.some(
-                (di) =>
-                  di.id === si.id ||
-                  (di.name.toLowerCase() === (si.name || "").toLowerCase() &&
-                    di.category === si.category)
-              )
-          )
-          .map((si: any) => ({
-            id: si.id || `custom-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-            name: si.name,
-            category: si.category || "Property Management",
-            amount: si.amount || "",
-            isCustom: true,
-          }))
-      : [];
-
-    setExpenseItems([...loadedDefaults, ...customSaved]);
+    setExpenseItems(loadedDefaults);
 
     if (Array.isArray(savedExp.expenseItems) && savedExp.expenseItems.length > 0) {
       const savedCats = savedExp.expenseItems
@@ -1377,7 +1449,7 @@ export default function FinancialDataInput({
             <span
               className={
                 selectedPropertyStatus === "Completed"
-                  ? "text-[#071E36] font-bold"
+                  ? "text-[#18794E] font-bold"
                   : selectedPropertyStatus === "In Progress"
                   ? "text-[#C66900] font-bold"
                   : "text-[#8C9BA8] font-bold"
@@ -1899,22 +1971,26 @@ export default function FinancialDataInput({
                       <span className="text-[13.5px] font-medium text-[#1A1C1E] whitespace-nowrap">
                         Sold Date
                       </span>
-                      <div className="relative">
+                      <div className="relative flex items-center">
                         <input
                           ref={soldDateInputRef}
                           type="date"
                           value={toHtmlDateValue(soldDate)}
+                          onChange={(e) =>
+                            setSoldDate(toDisplayDmyDate(e.target.value))
+                          }
+                          className="sr-only"
+                          tabIndex={-1}
+                        />
+                        <input
+                          type="text"
+                          value={soldDate}
                           onChange={(e) => setSoldDate(e.target.value)}
-                          onClick={() => {
-                            try {
-                              soldDateInputRef.current?.showPicker();
-                            } catch {}
-                          }}
-                          className="h-[44px] w-[170px] px-3.5 pr-10 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841] cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                          placeholder="dd-mm-yyyy"
+                          className="h-[44px] w-[170px] px-3.5 pr-10 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
                         />
                         <button
                           type="button"
-                          tabIndex={-1}
                           onClick={() => {
                             try {
                               soldDateInputRef.current?.showPicker();
@@ -1923,9 +1999,10 @@ export default function FinancialDataInput({
                             }
                           }}
                           className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
+                          title="Choose date"
                         >
                           <img
-                            src="/images/household/calendar-input.png"
+                            src="/images/household/calendar-input-navy.png"
                             alt=""
                             width={18}
                             height={18}
@@ -1957,7 +2034,7 @@ export default function FinancialDataInput({
                       eofyValuation,
                       setEofyValuation,
                       false,
-                      "$ Enter amount"
+                      "$840000"
                     )}
                   </div>
 
@@ -1967,14 +2044,14 @@ export default function FinancialDataInput({
                       eofyRent,
                       setEofyRent,
                       false,
-                      "$ Enter amount"
+                      "$780"
                     )}
                     {renderPropertyField(
                       "Market Rent (pw) ($)",
                       eofyMarketRent,
                       setEofyMarketRent,
                       true,
-                      "$ Enter amount"
+                      "$840"
                     )}
                   </div>
                 </div>
@@ -1996,7 +2073,7 @@ export default function FinancialDataInput({
                       reviewValuation,
                       setReviewValuation,
                       false,
-                      "$ Enter amount"
+                      "$840000"
                     )}
                   </div>
 
@@ -2006,14 +2083,14 @@ export default function FinancialDataInput({
                       reviewRent,
                       setReviewRent,
                       false,
-                      "$ Enter amount"
+                      "$780"
                     )}
                     {renderPropertyField(
                       "Market Rent (pw) ($)",
                       reviewMarketRent,
                       setReviewMarketRent,
                       true,
-                      "$ Enter amount"
+                      "$840"
                     )}
                   </div>
                 </div>
@@ -2025,7 +2102,7 @@ export default function FinancialDataInput({
                   <h3 className="text-[18px] font-bold text-[#071E36]">
                     Tax Return Summary &amp; Expenses
                   </h3>
-                  <div className="text-left leading-[16px]">
+                  <div className="text-left leading-[18px]">
                     <div className="text-[12px] text-[#1A1C1E]">
                       Total Outgoings
                     </div>
@@ -2041,94 +2118,101 @@ export default function FinancialDataInput({
                     grossRent,
                     setGrossRent,
                     false,
-                    "$ Enter amount"
+                    "$40,560"
                   )}
                   {renderPropertyField(
                     "weeks rented",
                     weeksRented,
                     setWeeksRented,
                     false,
-                    "52"
+                    "$40,560"
                   )}
                 </div>
               </div>
 
-              {/* Card 5: Expense Classification Reference Guide */}
+              {/* Card 5: Tax Return Summary & Expenses Table */}
               <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                {/* Header matching image */}
-                <div className="border-b border-[#F0F1F3] pb-4 mb-6">
-                  <h3 className="text-[17px] sm:text-[18px] font-bold text-[#071E36] tracking-tight">
-                    Expense Classification Reference Guide
-                  </h3>
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#F2F3F5] pb-5 mb-5">
+                  <div>
+                    <h3 className="text-[18px] font-bold text-[#071E36] tracking-tight">
+                      Tax Return Summary &amp; Expenses
+                    </h3>
+                    <p className="text-[14px] text-[#1A1C1E] font-normal mt-1.5">
+                      Expense items and categories are centrally governed in System Settings (sorted A–Z)
+                    </p>
+                  </div>
+                  <div className="text-left sm:text-left shrink-0 sm:min-w-[140px]">
+                    <div className="text-[16px] font-bold text-[#071E36] leading-snug">
+                      Total Outgoings
+                    </div>
+                    <div className="text-[16px] font-bold text-[#071E36] mt-1.5 leading-snug">
+                      {fmtMoney(totalExpensesSum)}
+                    </div>
+                  </div>
                 </div>
 
-                {/* 4 Grouped Category Sections */}
-                <div className="space-y-5">
-                  {EXPENSE_CATEGORIES_CONFIG.map((catConfig) => {
-                    const items = expenseItems.filter(
-                      (i) => i.category === catConfig.key
-                    );
-
-                    return (
-                      <div
-                        key={catConfig.key}
-                        className="bg-[#F1F3F5] rounded-[14px] p-5 sm:p-6"
-                      >
-                        <h4 className="text-[14px] sm:text-[15px] font-bold text-[#111827] mb-4">
-                          {catConfig.title}
-                        </h4>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4">
-                          {items.map((item) => (
-                            <div
-                              key={item.id}
-                              className={
-                                item.isFullWidth
-                                  ? "col-span-1 md:col-span-3"
-                                  : "col-span-1"
-                              }
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[680px]">
+                    <thead>
+                      <tr>
+                        <th className="py-3 pr-4 font-['Poppins',sans-serif] font-normal text-[13.5px] text-[#8C9BA8] w-[34%]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpenseSortDir((prev) =>
+                                prev === "asc" ? "desc" : "asc"
+                              )
+                            }
+                            className="inline-flex items-center gap-2 cursor-pointer hover:text-[#071E36] transition-colors"
+                          >
+                            <span>Expense Item</span>
+                            <span
+                              className={`inline-flex transition-transform ${
+                                expenseSortDir === "desc" ? "rotate-180" : ""
+                              }`}
                             >
-                              <div className="flex items-center justify-between mb-1.5">
-                                <label className="block text-[13px] font-medium text-[#1A1C1E]">
-                                  <span>{item.name}</span>
-                                  {item.hasAsterisk && (
-                                    <span className="text-[#9AA5B1] ml-1 font-normal">
-                                      *
-                                    </span>
-                                  )}
-                                </label>
-                                {item.isCustom && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteExpenseItem(item.id)}
-                                    title="Delete custom item"
-                                    className={DELETE_ICON_BTN_CLASS}
-                                  >
-                                    <DeleteIcon />
-                                  </button>
-                                )}
-                              </div>
-                              <input
-                                type="text"
-                                value={item.amount}
-                                onFocus={(e) =>
-                                  handleExpenseAmountFocus(e, item.id, item.amount)
-                                }
-                                onChange={(e) =>
-                                  handleExpenseAmountChange(item.id, e.target.value)
-                                }
-                                onBlur={(e) =>
-                                  handleExpenseAmountBlur(item.id, e.target.value)
-                                }
-                                placeholder={item.placeholder || "$780"}
-                                className="w-full h-[44px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#ACB5BB] focus:outline-none focus:border-[#071E36] focus:ring-1 focus:ring-[#071E36]/20 transition-all font-['Poppins',sans-serif]"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
+                              <TableSortArrow />
+                            </span>
+                          </button>
+                        </th>
+                        <th className="py-3 px-4 font-['Poppins',sans-serif] font-normal text-[13.5px] text-[#8C9BA8] w-[38%]">
+                          Category
+                        </th>
+                        <th className="py-3 pl-4 font-['Poppins',sans-serif] font-normal text-[13.5px] text-[#8C9BA8] w-[28%]">
+                          Amount
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedExpenseItems.map((item) => (
+                        <tr key={item.id} className="h-[58px]">
+                          <td className="py-2 pr-4 text-[13.5px] text-[#1A1C1E] font-normal">
+                            {item.name}
+                          </td>
+                          <td className="py-2 px-4 text-[13.5px] text-[#1A1C1E] font-normal">
+                            {item.category}
+                          </td>
+                          <td className="py-2 pl-4">
+                            <input
+                              type="text"
+                              value={item.amount}
+                              onFocus={(e) =>
+                                handleExpenseAmountFocus(e, item.id, item.amount)
+                              }
+                              onChange={(e) =>
+                                handleExpenseAmountChange(item.id, e.target.value)
+                              }
+                              onBlur={(e) =>
+                                handleExpenseAmountBlur(item.id, e.target.value)
+                              }
+                              placeholder={item.placeholder || "$3245"}
+                              className="w-full h-[44px] px-3.5 bg-[#F7F8FA] border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
