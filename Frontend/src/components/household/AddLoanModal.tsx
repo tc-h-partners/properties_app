@@ -1,14 +1,38 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { X, ChevronDown, Check } from "lucide-react";
 import { DeleteIcon, DELETE_ICON_BTN_CLASS } from "@/components/ui/ActionIcons";
+import DateInput, { normalizeToDmy, parseDmyDate } from "@/components/ui/DateInput";
 import {
   DropdownOptionsSettings,
+  fetchSystemSettingsApi,
   getCachedDropdownSettings,
+  setCachedDropdownSettings,
   DEFAULT_LENDERS,
 } from "@/lib/api";
+
+function addYearsToDmy(dateStr: string, years: number): string {
+  const normalized = normalizeToDmy(dateStr);
+  const parsed = parseDmyDate(normalized);
+  if (!parsed) return "";
+
+  const targetYear = parsed.getFullYear() + years;
+  const month = parsed.getMonth(); // 0-indexed
+  let day = parsed.getDate();
+
+  // Clamp Feb 29 on non-leap target years to Feb 28
+  const maxDayInMonth = new Date(targetYear, month + 1, 0).getDate();
+  if (day > maxDayInMonth) {
+    day = maxDayInMonth;
+  }
+
+  return `${String(day).padStart(2, "0")}/${String(month + 1).padStart(
+    2,
+    "0"
+  )}/${targetYear}`;
+}
 
 export interface NewLoanFormPayload {
   lender: string;
@@ -76,48 +100,12 @@ interface AddLoanModalProps {
   availableProperties?: string[];
 }
 
-function toIsoDate(dateStr?: string | null): string {
-  if (!dateStr || dateStr === "---" || dateStr === "----" || dateStr === "-") return "";
-  const trimmed = String(dateStr).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-
-  const dmyMatch = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if (dmyMatch) {
-    const day = dmyMatch[1].padStart(2, "0");
-    const month = dmyMatch[2].padStart(2, "0");
-    let year = dmyMatch[3];
-    if (year.length === 2) {
-      year = `20${year}`;
-    }
-    return `${year}-${month}-${day}`;
-  }
-
-  const parsed = new Date(trimmed);
-  if (!isNaN(parsed.getTime())) {
-    try {
-      return parsed.toISOString().split("T")[0];
-    } catch {
-      return "";
-    }
-  }
-  return "";
-}
-
-function formatToDisplayDate(isoDate: string): string {
-  if (!isoDate) return "";
-  const parts = isoDate.split("-");
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2]}-${parts[1]}-${parts[0].slice(2)}`;
-  }
-  return isoDate;
-}
-
 function DatePickerField({
   label,
   required,
   value,
   onChange,
-  placeholder = "dd-mm-yyyy",
+  placeholder = "DD/MM/YYYY",
 }: {
   label: string;
   required?: boolean;
@@ -125,53 +113,17 @@ function DatePickerField({
   onChange: (val: string) => void;
   placeholder?: string;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const displayVal = value ? formatToDisplayDate(value) : "";
-
   return (
     <div>
       <label className="block text-[13px] leading-[18px] font-medium text-[#1A1C1E] mb-[6px] font-['Poppins',sans-serif]">
         {label} {required && <span className="text-[#9E9E9E]">*</span>}
       </label>
-      <div
-        className="input-global relative w-full h-[45.41px] rounded-[12px] flex items-center gap-[9.55px] px-[12px] py-[10px] cursor-pointer hover:border-[#C7C7C7] transition-colors"
-        onClick={() => {
-          try {
-            inputRef.current?.showPicker();
-          } catch {
-            inputRef.current?.focus();
-          }
-        }}
-      >
-        <span
-          className={`text-[14px] leading-none flex-1 select-none font-['Poppins',sans-serif] ${
-            displayVal ? "text-black" : "text-[#BCBCBC]"
-          }`}
-        >
-          {displayVal || placeholder}
-        </span>
-        <button
-          type="button"
-          tabIndex={-1}
-          className="flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 transition-opacity"
-        >
-          <img
-            src="/images/household/calendar-input.png"
-            alt=""
-            width={18}
-            height={18}
-            className="w-[18px] h-[18px] object-contain shrink-0"
-          />
-        </button>
-        <input
-          ref={inputRef}
-          type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="sr-only"
-          tabIndex={-1}
-        />
-      </div>
+      <DateInput
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="w-full h-[45.41px] px-[12px] py-[10px] rounded-[12px] text-[14px] focus:outline-none font-['Poppins',sans-serif]"
+      />
     </div>
   );
 }
@@ -193,12 +145,13 @@ export default function AddLoanModal({
   const [purpose, setPurpose] = useState("Owner Occupied");
   const [repayment, setRepayment] = useState("Principal & Interest");
   const [rateType1, setRateType1] = useState("Variable");
-  const [rateType2, setRateType2] = useState("5.34");
+  const [rateType2, setRateType2] = useState("");
   const [loanAmount, setLoanAmount] = useState("");
   const [settlementDate, setSettlementDate] = useState("");
   const [ioExpiry, setIoExpiry] = useState("");
   const [fixedExpiry, setFixedExpiry] = useState("");
-  const [maturityDate, setMaturityDate] = useState("2026-10-27");
+  const [maturityDate, setMaturityDate] = useState("");
+  const [maturityManuallyEdited, setMaturityManuallyEdited] = useState(false);
 
   // Loan Allocation & Security
   const [security1, setSecurity1] = useState("");
@@ -210,14 +163,28 @@ export default function AddLoanModal({
       const freshSettings = getCachedDropdownSettings();
       setDropdownSettings(freshSettings);
 
-      const lendersList =
+      const rawLenders =
         freshSettings.lenders && freshSettings.lenders.length > 0
           ? freshSettings.lenders
           : DEFAULT_LENDERS;
+      const sortedLenders = [...rawLenders].sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" })
+      );
+
+      let isMounted = true;
+      fetchSystemSettingsApi()
+        .then((data) => {
+          if (!isMounted || !data?.dropdowns) return;
+          setCachedDropdownSettings(data.dropdowns);
+          setDropdownSettings(data.dropdowns);
+        })
+        .catch(() => {
+          // Keep cached lenders on network error
+        });
 
       if (initialData) {
         // Edit mode
-        setLender(initialData.lender || lendersList[0] || "ANZ");
+        setLender(initialData.lender || sortedLenders[0] || "ANZ");
         setIsTchLoan(
           initialData.isTchLoan !== undefined
             ? Boolean(initialData.isTchLoan)
@@ -233,13 +200,13 @@ export default function AddLoanModal({
             "Principal & Interest"
         );
         setRateType1(initialData.rateType || initialData.loanType || "Variable");
-        setRateType2(
+        const rawRateStr =
           initialData.rate !== undefined
             ? String(initialData.rate).replace(/[^0-9.]/g, "")
             : initialData.interestRate !== undefined
             ? String(initialData.interestRate).replace(/[^0-9.]/g, "")
-            : "5.34"
-        );
+            : "";
+        setRateType2(rawRateStr && Number(rawRateStr) > 0 ? rawRateStr : "");
 
         const rawAmt =
           initialData.rawLoanAmount !== undefined && initialData.rawLoanAmount !== ""
@@ -249,22 +216,32 @@ export default function AddLoanModal({
             : initialData.balance !== undefined
             ? String(initialData.balance).replace(/[^0-9.]/g, "")
             : "";
-        setLoanAmount(rawAmt || "");
+        setLoanAmount(rawAmt && Number(rawAmt) > 0 ? rawAmt : "");
 
         const rawSett =
           initialData.settlementDate || initialData.rawSettlementDate || "";
-        setSettlementDate(toIsoDate(rawSett));
+        const normalizedSett = normalizeToDmy(rawSett);
+        setSettlementDate(normalizedSett);
 
         const rawIo = initialData.ioExpiry === "----" ? "" : initialData.ioExpiry || "";
-        setIoExpiry(toIsoDate(rawIo));
+        setIoExpiry(normalizeToDmy(rawIo));
 
         const rawFixed =
           initialData.fixedExpiry === "----" ? "" : initialData.fixedExpiry || "";
-        setFixedExpiry(toIsoDate(rawFixed));
+        setFixedExpiry(normalizeToDmy(rawFixed));
 
         const rawMaturity =
-          initialData.maturityDate || initialData.maturity || "27/10/2026";
-        setMaturityDate(toIsoDate(rawMaturity) || "2026-10-27");
+          initialData.maturityDate || initialData.maturity || "";
+        const normalizedMaturity = normalizeToDmy(rawMaturity);
+        if (normalizedMaturity) {
+          setMaturityDate(normalizedMaturity);
+          setMaturityManuallyEdited(true);
+        } else {
+          setMaturityDate(
+            normalizedSett ? addYearsToDmy(normalizedSett, 30) : ""
+          );
+          setMaturityManuallyEdited(false);
+        }
 
         setSecurity1(
           initialData.security1 ||
@@ -297,25 +274,44 @@ export default function AddLoanModal({
         setAdditionalSecurities(extras);
       } else {
         // Add mode
-        setLender(lendersList[0] || "ANZ");
+        setLender(sortedLenders[0] || "ANZ");
         setIsTchLoan(true);
         setLoanReference("");
         setPurpose("Owner Occupied");
         setRepayment("Principal & Interest");
         setRateType1("Variable");
-        setRateType2("5.34");
+        setRateType2("");
         setLoanAmount("");
         setSettlementDate("");
         setIoExpiry("");
         setFixedExpiry("");
-        setMaturityDate("2026-10-27");
+        setMaturityDate("");
+        setMaturityManuallyEdited(false);
         setSecurity1(
           availableProperties.length > 0 ? availableProperties[0] : ""
         );
         setAdditionalSecurities([]);
       }
+
+      return () => {
+        isMounted = false;
+      };
     }
   }, [isOpen, initialData, availableProperties]);
+
+  const lendersList = useMemo(() => {
+    const raw =
+      dropdownSettings.lenders && dropdownSettings.lenders.length > 0
+        ? dropdownSettings.lenders
+        : DEFAULT_LENDERS;
+    const unique = Array.from(new Set(raw));
+    if (lender && !unique.includes(lender)) {
+      unique.push(lender);
+    }
+    return unique.sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" })
+    );
+  }, [dropdownSettings.lenders, lender]);
 
   if (!isOpen) return null;
 
@@ -324,10 +320,22 @@ export default function AddLoanModal({
     availableProperties[0] ||
     "14 Bellevue Terrace, Paddington";
 
-  const lendersList =
-    dropdownSettings.lenders && dropdownSettings.lenders.length > 0
-      ? dropdownSettings.lenders
-      : DEFAULT_LENDERS;
+  const handleSettlementDateChange = (val: string) => {
+    setSettlementDate(val);
+    if (!maturityManuallyEdited || !maturityDate.trim()) {
+      const autoMaturity = addYearsToDmy(val, 30);
+      if (autoMaturity) {
+        setMaturityDate(autoMaturity);
+      } else if (!val.trim()) {
+        setMaturityDate("");
+      }
+    }
+  };
+
+  const handleMaturityDateChange = (val: string) => {
+    setMaturityDate(val);
+    setMaturityManuallyEdited(val.trim().length > 0);
+  };
 
   const handleAddSecurity = () => {
     const nextProp =
@@ -364,15 +372,15 @@ export default function AddLoanModal({
         )}`;
 
       const displaySettlementDate =
-        formatToDisplayDate(settlementDate) || settlementDate || "----";
+        normalizeToDmy(settlementDate) || settlementDate.trim() || "----";
       const displayIoExpiry =
-        formatToDisplayDate(ioExpiry) || ioExpiry || "----";
+        normalizeToDmy(ioExpiry) || ioExpiry.trim() || "----";
       const displayFixedExpiry =
-        formatToDisplayDate(fixedExpiry) || fixedExpiry || "----";
+        normalizeToDmy(fixedExpiry) || fixedExpiry.trim() || "----";
       const displayMaturityDate =
-        formatToDisplayDate(maturityDate) || maturityDate || "27/10/2026";
+        normalizeToDmy(maturityDate) || maturityDate.trim() || "----";
 
-      const cleanAmount = loanAmount.replace(/[^0-9.]/g, "") || "650000";
+      const cleanAmount = loanAmount.replace(/[^0-9.]/g, "");
 
       const payload: NewLoanFormPayload = {
         lender: lender.trim(),
@@ -384,11 +392,11 @@ export default function AddLoanModal({
         repaymentType: repayment.trim() || "Principal & Interest",
         rateType: rateType1.trim() || "Variable",
         loanType: rateType1.trim() || "Variable",
-        rate: rateType2.replace(/[^0-9.]/g, "") || "5.34",
+        rate: rateType2.replace(/[^0-9.]/g, ""),
         offsetBalance:
           initialData?.offsetBalance !== undefined
             ? String(initialData.offsetBalance)
-            : "24000",
+            : "",
         isTchLoan,
         settlementDate: displaySettlementDate,
         ioExpiry: displayIoExpiry,
@@ -611,15 +619,15 @@ export default function AddLoanModal({
               label="Settlement Date"
               required
               value={settlementDate}
-              onChange={setSettlementDate}
-              placeholder="dd-mm-yyyy"
+              onChange={handleSettlementDateChange}
+              placeholder="DD/MM/YYYY"
             />
             <DatePickerField
               label="IO Expiry"
               required
               value={ioExpiry}
               onChange={setIoExpiry}
-              placeholder="dd-mm-yyyy"
+              placeholder="DD/MM/YYYY"
             />
           </div>
 
@@ -629,13 +637,13 @@ export default function AddLoanModal({
               label="Fixed Expiry"
               value={fixedExpiry}
               onChange={setFixedExpiry}
-              placeholder="dd-mm-yyyy"
+              placeholder="DD/MM/YYYY"
             />
             <DatePickerField
               label="Maturity Date"
               value={maturityDate}
-              onChange={setMaturityDate}
-              placeholder="27-10-26"
+              onChange={handleMaturityDateChange}
+              placeholder="DD/MM/YYYY"
             />
           </div>
 

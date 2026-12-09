@@ -23,6 +23,7 @@ import AddLoanModal, {
 import FinancialDataInput from "@/components/household/FinancialDataInput";
 import ReviewWorkspaceReport from "@/components/household/ReviewWorkspaceReport";
 import ScreenLoader from "@/components/ui/ScreenLoader";
+import DateInput, { parseDmyDate } from "@/components/ui/DateInput";
 import {
   fetchHouseholdById,
   createEntityApi,
@@ -53,7 +54,7 @@ interface ClientEntityRow {
   mobile: string;
   email: string;
   entityType: string;
-  category?: "Entity" | "Investment";
+  category?: "Individual" | "Entity";
   abn?: string;
   rawType?: string;
 }
@@ -324,12 +325,12 @@ export default function HouseholdSingleViewPage() {
       // Map Entities from DB
       const dbEntities: ClientEntityRow[] = Array.isArray(h.entities)
         ? h.entities.map((e: any) => {
-          const isInvestment =
-            String(e.displayType || "").startsWith("Investment") ||
-            String(e.type || "").startsWith("INVESTMENT");
-          const cleanType = (e.displayType || e.type || "Discretionary Trust")
+          const cleanType = (e.displayType || e.type || "Individual")
             .replace(/^Investment \(/i, "")
             .replace(/\)$/, "");
+          const isIndividual =
+            cleanType.trim().toLowerCase() === "individual" ||
+            String(e.type || "").toUpperCase() === "INDIVIDUAL";
 
           return {
             id: e.id,
@@ -338,8 +339,8 @@ export default function HouseholdSingleViewPage() {
             rawDate: e.ageOrDob || "",
             mobile: e.phone || "-",
             email: e.email || "-",
-            entityType: e.displayType || e.type || "Individual",
-            category: isInvestment ? ("Investment" as const) : ("Entity" as const),
+            entityType: cleanType || "Individual",
+            category: isIndividual ? ("Individual" as const) : ("Entity" as const),
             abn:
               e.abnOrTfnMasked && e.abnOrTfnMasked !== "-"
                 ? e.abnOrTfnMasked
@@ -377,17 +378,17 @@ export default function HouseholdSingleViewPage() {
               p.purchaseDateStr ||
               (p.purchaseDate
                 ? new Date(p.purchaseDate).toLocaleDateString("en-GB")
-                : "24/10/2026"),
-            purchasePrice: formatMoney(p.purchasePrice),
+                : "-"),
+            purchasePrice: Number(p.purchasePrice) > 0 ? formatMoney(p.purchasePrice) : "-",
             rawPurchasePrice: String(p.purchasePrice ?? ""),
-            purchaseCost: formatMoney(p.acquisitionCosts ?? 45936),
+            purchaseCost: Number(p.acquisitionCosts) > 0 ? formatMoney(p.acquisitionCosts) : "-",
             rawPurchaseCost: String(p.acquisitionCosts ?? ""),
             livingArea: livingAreaVal ? String(livingAreaVal) : "-",
             rawLivingArea: livingAreaVal ? String(livingAreaVal) : "",
-            size: p.landSize || "600",
-            beds: Number(p.beds ?? 4),
-            baths: Number(p.baths ?? 2),
-            cars: Number(p.cars ?? 2),
+            size: p.landSize || "-",
+            beds: Number(p.beds ?? 0),
+            baths: Number(p.baths ?? 0),
+            cars: Number(p.cars ?? 0),
             owner1: p.owner1 || p.entity?.name || "Primary Owner",
             owner1Pct: p.owner1Pct || "100%",
             owner2: p.owner2 || "----",
@@ -410,7 +411,7 @@ export default function HouseholdSingleViewPage() {
                   : null;
               const rawBal = firstSnap?.loanBalance
                 ? Number(firstSnap.loanBalance)
-                : 650000;
+                : 0;
               const settDate =
                 l.closedDate && l.closedDate !== "----"
                   ? l.closedDate
@@ -421,23 +422,25 @@ export default function HouseholdSingleViewPage() {
                 loanReferences:
                   l.loanReference || l.accountName || l.id.slice(0, 8),
                 tchLoan: l.isTchLoan ? "yes" : "No",
-                loanAmount: formatMoney(rawBal),
-                rawLoanAmount: String(rawBal),
-                balance: String(rawBal),
+                loanAmount: rawBal > 0 ? formatMoney(rawBal) : "-",
+                rawLoanAmount: rawBal > 0 ? String(rawBal) : "",
+                balance: rawBal > 0 ? String(rawBal) : "",
                 purpose: l.purpose || "Investment",
                 repayment: l.repaymentType || l.loanType || "Interest only",
                 rateType: l.rateType || "Variable",
-                rate: firstSnap?.interestRate
-                  ? `${Number(firstSnap.interestRate) * 100}%`
-                  : "5.94%",
-                offsetBalance: firstSnap?.offsetBalance
-                  ? String(firstSnap.offsetBalance)
-                  : "24000",
+                rate:
+                  firstSnap?.interestRate && Number(firstSnap.interestRate) > 0
+                    ? `${Number(firstSnap.interestRate) * 100}%`
+                    : "-",
+                offsetBalance:
+                  firstSnap?.offsetBalance && Number(firstSnap.offsetBalance) > 0
+                    ? String(firstSnap.offsetBalance)
+                    : "",
                 settlementDate: settDate,
                 rawSettlementDate: settDate !== "----" ? settDate : "",
                 ioExpiry: l.ioExpiry || "----",
                 fixedExpiry: l.fixedExpiry || "----",
-                maturity: l.maturityDate || "24/10/2026",
+                maturity: l.maturityDate || "----",
                 security1: l.security1 || p.address,
                 security2: l.security2 || "----",
                 security3: l.security3 || "----",
@@ -641,7 +644,7 @@ export default function HouseholdSingleViewPage() {
   const [editingLoan, setEditingLoan] = useState<LoanRow | null>(null);
   const [isReviewYearDropdownOpen, setIsReviewYearDropdownOpen] = useState(false);
   const reviewYearDropdownRef = useRef<HTMLDivElement>(null);
-  const dateSelectorInputRef = useRef<HTMLInputElement>(null);
+  const [typedReviewDate, setTypedReviewDate] = useState<string>("");
   const [customReviewYear, setCustomReviewYear] = useState<string>("");
   const [addingReviewYear, setAddingReviewYear] = useState(false);
   const [addReviewError, setAddReviewError] = useState("");
@@ -680,17 +683,15 @@ export default function HouseholdSingleViewPage() {
   // DB Modal Handlers
   const handleAddEntity = async (newE: EntityFormData) => {
     if (!householdId) return;
+    const isIndividual = newE.category === "Individual";
     await createEntityApi(householdId, {
       name: newE.name,
-      type: newE.type,
-      displayType:
-        newE.category === "Investment"
-          ? `Investment (${newE.type})`
-          : newE.type,
-      abnOrTfnMasked: newE.abn || "-",
+      type: isIndividual ? "Individual" : newE.type,
+      displayType: isIndividual ? "Individual" : newE.type,
+      abnOrTfnMasked: isIndividual ? "-" : newE.abn || "-",
       ageOrDob: newE.regDate || "---",
-      phone: newE.phone,
-      email: newE.email,
+      phone: isIndividual ? newE.phone : "",
+      email: isIndividual ? newE.email : "",
     });
     await loadHouseholdFromDb();
   };
@@ -700,17 +701,15 @@ export default function HouseholdSingleViewPage() {
     updatedE: EntityFormData
   ) => {
     if (!householdId) return;
+    const isIndividual = updatedE.category === "Individual";
     await updateEntityApi(householdId, entityId, {
       name: updatedE.name,
-      type: updatedE.type,
-      displayType:
-        updatedE.category === "Investment"
-          ? `Investment (${updatedE.type})`
-          : updatedE.type,
-      abnOrTfnMasked: updatedE.abn || "-",
+      type: isIndividual ? "Individual" : updatedE.type,
+      displayType: isIndividual ? "Individual" : updatedE.type,
+      abnOrTfnMasked: isIndividual ? "-" : updatedE.abn || "-",
       ageOrDob: updatedE.regDate || "---",
-      phone: updatedE.phone,
-      email: updatedE.email,
+      phone: isIndividual ? updatedE.phone : "",
+      email: isIndividual ? updatedE.email : "",
     });
     await loadHouseholdFromDb();
   };
@@ -737,10 +736,10 @@ export default function HouseholdSingleViewPage() {
       purposeDisplay: p.purpose,
       type: p.purpose,
       purchaseDateStr: p.purchaseDate,
-      purchasePrice: parseNumeric(p.purchasePrice, 800000),
-      acquisitionCosts: parseNumeric(p.purchaseCosts, 45936),
-      currentValuation: parseNumeric(p.purchasePrice, 800000),
-      weeklyRent: parseNumeric(p.rentWeekly, 850),
+      purchasePrice: parseNumeric(p.purchasePrice, 0),
+      acquisitionCosts: parseNumeric(p.purchaseCosts, 0),
+      currentValuation: parseNumeric(p.purchasePrice, 0),
+      weeklyRent: parseNumeric(p.rentWeekly, 0),
       landSize: p.landSize,
       beds: p.beds,
       baths: p.baths,
@@ -776,10 +775,9 @@ export default function HouseholdSingleViewPage() {
       purposeDisplay: p.purpose,
       type: p.purpose,
       purchaseDateStr: p.purchaseDate,
-      purchasePrice: parseNumeric(p.purchasePrice, 800000),
-      acquisitionCosts: parseNumeric(p.purchaseCosts, 45936),
-      currentValuation: parseNumeric(p.purchasePrice, 800000),
-      weeklyRent: parseNumeric(p.rentWeekly, 850),
+      purchasePrice: parseNumeric(p.purchasePrice, 0),
+      acquisitionCosts: parseNumeric(p.purchaseCosts, 0),
+      currentValuation: parseNumeric(p.purchasePrice, 0),
       landSize: p.landSize,
       beds: p.beds,
       baths: p.baths,
@@ -798,7 +796,7 @@ export default function HouseholdSingleViewPage() {
 
   const handleAddLoan = async (l: NewLoanFormPayload) => {
     if (!householdId) return;
-    const loanBalanceVal = parseNumeric(l.loanAmount || l.balance, 650000);
+    const loanBalanceVal = parseNumeric(l.loanAmount || l.balance, 0);
     await createLoanApi(householdId, {
       lender: l.lender,
       loanReference: l.loanReference,
@@ -816,15 +814,15 @@ export default function HouseholdSingleViewPage() {
       security2: l.security2,
       security3: l.security3,
       loanBalance: loanBalanceVal,
-      offsetBalance: parseNumeric(l.offsetBalance, 24000),
-      interestRate: parseNumeric(l.rate, 5.94),
+      offsetBalance: parseNumeric(l.offsetBalance, 0),
+      interestRate: parseNumeric(l.rate, 0),
     });
     await loadHouseholdFromDb();
   };
 
   const handleUpdateLoan = async (loanId: string, l: NewLoanFormPayload) => {
     if (!householdId) return;
-    const loanBalanceVal = parseNumeric(l.loanAmount || l.balance, 650000);
+    const loanBalanceVal = parseNumeric(l.loanAmount || l.balance, 0);
     await updateLoanApi(householdId, loanId, {
       lender: l.lender,
       loanReference: l.loanReference,
@@ -842,8 +840,8 @@ export default function HouseholdSingleViewPage() {
       security2: l.security2,
       security3: l.security3,
       loanBalance: loanBalanceVal,
-      offsetBalance: parseNumeric(l.offsetBalance, 24000),
-      interestRate: parseNumeric(l.rate, 5.94),
+      offsetBalance: parseNumeric(l.offsetBalance, 0),
+      interestRate: parseNumeric(l.rate, 0),
     });
     await loadHouseholdFromDb();
   };
@@ -903,14 +901,15 @@ export default function HouseholdSingleViewPage() {
     handleSelectReviewYear(yr);
   };
 
-  const handleDateSelectorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    if (!val) return;
-    const match = val.match(/^(\d{4})/);
-    if (match) {
-      const yr = parseInt(match[1], 10);
-      handleSelectReviewYear(yr);
+  const handleTypedReviewDateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseDmyDate(typedReviewDate);
+    if (!parsed) {
+      setAddReviewError("Please enter a valid date in DD/MM/YYYY format");
+      return;
     }
+    setTypedReviewDate("");
+    handleSelectReviewYear(parsed.getFullYear());
   };
 
   return (
@@ -1829,34 +1828,27 @@ export default function HouseholdSingleViewPage() {
                             })}
                           </div>
 
-                          {/* Date Selector (Calendar Input) */}
+                          {/* Date Input (Typed DD/MM/YYYY) */}
                           <div className="pt-2 border-t border-[#F0F1F3] mb-3">
                             <label className="block text-[11.5px] font-medium text-[#4A5568] mb-1.5 flex items-center justify-between">
-                              <span className="flex items-center gap-1.5">
-                                <img
-                                  src="/images/household/calendar-input.png"
-                                  alt=""
-                                  width={14}
-                                  height={14}
-                                  className="w-[14px] h-[14px] object-contain shrink-0"
-                                />
-                                Date Selector (Calendar)
-                              </span>
+                              <span>Enter Date (DD/MM/YYYY)</span>
                               <span className="text-[10.5px] text-[#8C9BA8]">Picks Year</span>
                             </label>
-                            <div className="relative">
-                              <input
-                                ref={dateSelectorInputRef}
-                                type="date"
-                                onChange={handleDateSelectorChange}
-                                onClick={() => {
-                                  try {
-                                    dateSelectorInputRef.current?.showPicker();
-                                  } catch { }
-                                }}
-                                className="w-full h-[36px] px-3 bg-[#F9FAFB] border border-[#E2E8F0] rounded-[8px] text-[12.5px] text-[#1A1C1E] cursor-pointer focus:outline-none focus:border-[#0E2841]"
+                            <form onSubmit={handleTypedReviewDateSubmit} className="flex gap-2">
+                              <DateInput
+                                value={typedReviewDate}
+                                onChange={setTypedReviewDate}
+                                placeholder="DD/MM/YYYY"
+                                className="flex-1 h-[36px] px-3 bg-[#F9FAFB] border border-[#E2E8F0] rounded-[8px] text-[12.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
                               />
-                            </div>
+                              <button
+                                type="submit"
+                                disabled={!typedReviewDate.trim() || addingReviewYear}
+                                className="px-3 h-[36px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-50 text-white text-[12px] font-semibold rounded-[8px] transition-colors cursor-pointer shrink-0"
+                              >
+                                Go
+                              </button>
+                            </form>
                           </div>
 
                           {/* Custom Year Input */}

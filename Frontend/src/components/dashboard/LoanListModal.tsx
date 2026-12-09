@@ -293,8 +293,8 @@ export default function LoanListModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs select-none animate-in fade-in duration-200">
-      <div className="relative w-full max-w-[1180px] max-h-[92vh] flex flex-col bg-white rounded-[20px] shadow-2xl border border-[#E2E8F0] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs select-none animate-in fade-in duration-200">
+      <div className="relative w-[96vw] max-w-[1520px] max-h-[92vh] flex flex-col bg-white rounded-[20px] shadow-2xl border border-[#E2E8F0] overflow-hidden">
         {/* Close Button */}
         <button
           type="button"
@@ -512,16 +512,16 @@ export default function LoanListModal({
             </div>
           ) : (
             <div className="overflow-x-auto rounded-[12px] border border-[#EDEDF0]">
-              <table className="w-full text-left border-collapse min-w-[980px]">
+              <table className="w-full text-left border-collapse min-w-[1120px]">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-[#EDEDF0] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <th className="py-3 px-4 font-normal text-center">Client Household</th>
-                    <th className="py-3 px-4 font-normal text-center">Lender &amp; Reference</th>
-                    <th className="py-3 px-4 font-normal text-center">Structure</th>
-                    <th className="py-3 px-4 font-normal text-center">Balance / Limit</th>
-                    <th className="py-3 px-4 font-normal text-center">Rate &amp; Repayments</th>
-                    <th className="py-3 px-4 font-normal text-center">Key Dates</th>
-                    <th className="py-3 px-4 font-normal text-center">Action</th>
+                    <th className="py-3 px-4 font-normal text-left whitespace-nowrap">Client Household</th>
+                    <th className="py-3 px-4 font-normal text-left whitespace-nowrap">Lender &amp; Reference</th>
+                    <th className="py-3 px-4 font-normal text-left whitespace-nowrap">Structure</th>
+                    <th className="py-3 px-4 font-normal text-right whitespace-nowrap">Balance / Limit</th>
+                    <th className="py-3 px-4 font-normal text-right whitespace-nowrap">Rate &amp; Repayments</th>
+                    <th className="py-3 px-4 font-normal text-left whitespace-nowrap">Key Dates</th>
+                    <th className="py-3 px-4 font-normal text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9] text-[13.5px]">
@@ -531,8 +531,8 @@ export default function LoanListModal({
                       className="hover:bg-[#F8FAFC] transition-colors group"
                     >
                       {/* Client Household & Property */}
-                      <td className="py-3.5 px-4 max-w-[240px]">
-                        <p className="font-bold text-[#0E2841] leading-snug">
+                      <td className="py-3.5 px-4 max-w-[300px]">
+                        <p className="font-bold text-[#0E2841] leading-snug whitespace-nowrap truncate">
                           {l.householdName}
                         </p>
                         <p className="text-[12.5px] text-[#64748B] mt-0.5 truncate flex items-center gap-1">
@@ -542,49 +542,49 @@ export default function LoanListModal({
                       </td>
 
                       {/* Lender & Reference */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-[6px] text-[12px] font-bold bg-[#E2E8F0] text-[#0E2841]">
+                          <span className="px-2 py-0.5 rounded-[6px] text-[12px] font-bold bg-[#E2E8F0] text-[#0E2841] whitespace-nowrap">
                             {l.lender}
                           </span>
-                          <span className="font-mono text-[13px] text-[#1E293B] font-semibold">
+                          <span className="font-mono text-[13px] text-[#1E293B] font-semibold whitespace-nowrap">
                             {l.loanReference}
                           </span>
                         </div>
                         {l.accountName && l.accountName !== l.loanReference && (
-                          <p className="text-[11.5px] text-[#64748B] mt-1 max-w-[200px] truncate">
+                          <p className="text-[11.5px] text-[#64748B] mt-1 max-w-[260px] truncate">
                             {l.accountName}
                           </p>
                         )}
                       </td>
 
                       {/* Loan Structure & TC&H */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5 flex-nowrap">
                           {l.isTchLoan ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] font-bold bg-[#DCFCE7] text-[#166534]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] font-bold bg-[#DCFCE7] text-[#166534] whitespace-nowrap">
                               <ShieldCheck className="w-3 h-3" />
                               TC&amp;H
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-[#F1F5F9] text-[#64748B]">
+                            <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-[#F1F5F9] text-[#64748B] whitespace-nowrap">
                               Non-TC&amp;H
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold bg-[#E0F2FE] text-[#0369A1]">
+                          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold bg-[#E0F2FE] text-[#0369A1] whitespace-nowrap">
                             {l.loanType}
                           </span>
-                          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
+                          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] whitespace-nowrap">
                             {l.rateType}
                           </span>
                         </div>
-                        <p className="text-[11.5px] text-[#64748B] mt-1">
+                        <p className="text-[11.5px] text-[#64748B] mt-1 whitespace-nowrap">
                           {l.purpose} • {l.repaymentType}
                         </p>
                       </td>
 
                       {/* Balance & Limit */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <p className="font-extrabold text-[#0E2841] text-[14.5px]">
                           {formatCurrency(l.loanBalance)}
                         </p>
@@ -601,7 +601,7 @@ export default function LoanListModal({
                       </td>
 
                       {/* Rate & Repayments */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <p className="font-bold text-[#0E2841]">
                           {formatPercent(l.interestRate)}
                         </p>
@@ -613,23 +613,23 @@ export default function LoanListModal({
                       </td>
 
                       {/* Key Dates */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="space-y-0.5 text-[12px]">
                           {activeCategory === "fixed-expiry" && (
-                            <p className="text-[#DC2626] font-semibold flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
+                            <p className="text-[#DC2626] font-semibold flex items-center gap-1 whitespace-nowrap">
+                              <Clock className="w-3 h-3 shrink-0" />
                               Fixed Expiry: {l.fixedExpiry}
                             </p>
                           )}
                           {activeCategory === "io-expiry" && (
-                            <p className="text-[#D97706] font-semibold flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
+                            <p className="text-[#D97706] font-semibold flex items-center gap-1 whitespace-nowrap">
+                              <Clock className="w-3 h-3 shrink-0" />
                               IO Expiry: {l.ioExpiry}
                             </p>
                           )}
                           {activeCategory === "settlement" && (
-                            <p className="text-[#0E2841] font-semibold flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[#0E2841]" />
+                            <p className="text-[#0E2841] font-semibold flex items-center gap-1 whitespace-nowrap">
+                              <Calendar className="w-3 h-3 text-[#0E2841] shrink-0" />
                               Settlement: {l.settlementDate || l.maturityDate}
                             </p>
                           )}
@@ -637,19 +637,19 @@ export default function LoanListModal({
                             activeCategory !== "io-expiry" &&
                             activeCategory !== "settlement" && (
                               <>
-                                <p className="text-[#475569]">
+                                <p className="text-[#475569] whitespace-nowrap">
                                   Settlement:{" "}
                                   <span className="font-medium">
                                     {l.settlementDate || l.maturityDate || "----"}
                                   </span>
                                 </p>
                                 {l.ioExpiry && l.ioExpiry !== "----" && (
-                                  <p className="text-[#64748B]">
+                                  <p className="text-[#64748B] whitespace-nowrap">
                                     IO: {l.ioExpiry}
                                   </p>
                                 )}
                                 {l.fixedExpiry && l.fixedExpiry !== "----" && (
-                                  <p className="text-[#64748B]">
+                                  <p className="text-[#64748B] whitespace-nowrap">
                                     Fixed: {l.fixedExpiry}
                                   </p>
                                 )}
@@ -659,7 +659,7 @@ export default function LoanListModal({
                       </td>
 
                       {/* Action to Household */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <Link
                           href={`/household/${l.householdId}?tab=properties-loans`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[8px] bg-[#0E2841] hover:bg-[#183654] text-white text-[12px] font-medium transition-colors cursor-pointer shadow-xs"

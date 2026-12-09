@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { X, ChevronDown, AlertCircle } from "lucide-react";
 import { DeleteIcon } from "@/components/ui/ActionIcons";
+import DateInput, { normalizeToDmy } from "@/components/ui/DateInput";
 import {
   DropdownOptionsSettings,
   getCachedDropdownSettings,
@@ -84,39 +85,6 @@ interface AddPropertyModalProps {
   availableEntities?: AvailableEntityItem[];
 }
 
-function toIsoDate(dateStr?: string | null): string {
-  if (!dateStr || dateStr === "---" || dateStr === "-") return "";
-  const trimmed = String(dateStr).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-
-  const dmyMatch = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-  if (dmyMatch) {
-    const day = dmyMatch[1].padStart(2, "0");
-    const month = dmyMatch[2].padStart(2, "0");
-    const year = dmyMatch[3];
-    return `${year}-${month}-${day}`;
-  }
-
-  const parsed = new Date(trimmed);
-  if (!isNaN(parsed.getTime())) {
-    try {
-      return parsed.toISOString().split("T")[0];
-    } catch {
-      return "";
-    }
-  }
-  return "";
-}
-
-function formatToDisplayDate(isoDate: string): string {
-  if (!isoDate) return "";
-  const parts = isoDate.split("-");
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-  return isoDate;
-}
-
 function cleanStreetAddress(addr?: string, state?: string, postcode?: string): string {
   if (!addr) return "";
   let res = addr.trim();
@@ -138,21 +106,19 @@ export default function AddPropertyModal({
   const [dropdownSettings, setDropdownSettings] =
     useState<DropdownOptionsSettings>(getCachedDropdownSettings());
 
-  const dateInputRef = useRef<HTMLInputElement>(null);
-
   const [address, setAddress] = useState("");
   const [state, setState] = useState("VIC");
-  const [postcode, setPostcode] = useState("3039");
+  const [postcode, setPostcode] = useState("");
   const [propertyType, setPropertyType] = useState("House");
   const [purpose, setPurpose] = useState("Investment");
-  const [purchaseDate, setPurchaseDate] = useState("2026-10-24");
-  const [purchasePrice, setPurchasePrice] = useState("800000");
-  const [purchaseCosts, setPurchaseCosts] = useState("45936");
+  const [purchaseDate, setPurchaseDate] = useState("");
+  const [purchasePrice, setPurchasePrice] = useState("");
+  const [purchaseCosts, setPurchaseCosts] = useState("");
   const [livingArea, setLivingArea] = useState("");
-  const [landSize, setLandSize] = useState("600");
-  const [beds, setBeds] = useState("3");
-  const [baths, setBaths] = useState("2");
-  const [cars, setCars] = useState("2");
+  const [landSize, setLandSize] = useState("");
+  const [beds, setBeds] = useState("");
+  const [baths, setBaths] = useState("");
+  const [cars, setCars] = useState("");
 
   // Ownership structure
   const [owner1, setOwner1] = useState("");
@@ -172,18 +138,18 @@ export default function AddPropertyModal({
         // Edit mode: prefill existing property details
         setAddress(cleanStreetAddress(initialData.address, initialData.state, initialData.postcode));
         setState(initialData.state || freshSettings.states[0] || "VIC");
-        setPostcode(initialData.postcode || "3039");
+        setPostcode(initialData.postcode || "");
         setPropertyType(initialData.type || freshSettings.propertyTypes[0] || "House");
         setPurpose(initialData.purpose || freshSettings.propertyPurposes[0] || "Investment");
 
-        const iso = toIsoDate(initialData.purchaseDate);
-        setPurchaseDate(iso || "2026-10-24");
+        const dmy = normalizeToDmy(initialData.purchaseDate);
+        setPurchaseDate(dmy);
 
         const rawPrice =
           initialData.rawPurchasePrice !== undefined && initialData.rawPurchasePrice !== ""
             ? String(initialData.rawPurchasePrice)
             : String(initialData.purchasePrice || "").replace(/[^0-9.]/g, "");
-        setPurchasePrice(rawPrice || "800000");
+        setPurchasePrice(rawPrice && Number(rawPrice) > 0 ? rawPrice : "");
 
         const rawCost =
           initialData.rawPurchaseCost !== undefined && initialData.rawPurchaseCost !== ""
@@ -191,7 +157,7 @@ export default function AddPropertyModal({
             : initialData.purchaseCosts !== undefined
             ? String(initialData.purchaseCosts).replace(/[^0-9.]/g, "")
             : String(initialData.purchaseCost || "").replace(/[^0-9.]/g, "");
-        setPurchaseCosts(rawCost || "45936");
+        setPurchaseCosts(rawCost && Number(rawCost) > 0 ? rawCost : "");
 
         const rawLiving =
           initialData.rawLivingArea !== undefined && initialData.rawLivingArea !== ""
@@ -201,10 +167,11 @@ export default function AddPropertyModal({
             : "";
         setLivingArea(rawLiving);
 
-        setLandSize(initialData.landSize || initialData.size || "600");
-        setBeds(String(initialData.beds ?? 3));
-        setBaths(String(initialData.baths ?? 2));
-        setCars(String(initialData.cars ?? 2));
+        const rawLand = initialData.landSize || initialData.size || "";
+        setLandSize(rawLand && rawLand !== "-" && rawLand !== "---" ? String(rawLand) : "");
+        setBeds(initialData.beds && Number(initialData.beds) > 0 ? String(initialData.beds) : "");
+        setBaths(initialData.baths && Number(initialData.baths) > 0 ? String(initialData.baths) : "");
+        setCars(initialData.cars && Number(initialData.cars) > 0 ? String(initialData.cars) : "");
 
         setOwner1(
           initialData.owner1 ||
@@ -216,20 +183,20 @@ export default function AddPropertyModal({
         setAdditionalPersons(initialData.additionalPersons || []);
         setValidationError("");
       } else {
-        // Add mode: default values
+        // Add mode: empty fields
         setAddress("");
         setState(freshSettings.states[0] || "VIC");
-        setPostcode("3039");
+        setPostcode("");
         setPropertyType(freshSettings.propertyTypes[0] || "House");
         setPurpose(freshSettings.propertyPurposes[0] || "Investment");
-        setPurchaseDate("2026-10-24");
-        setPurchasePrice("800000");
-        setPurchaseCosts("45936");
+        setPurchaseDate("");
+        setPurchasePrice("");
+        setPurchaseCosts("");
         setLivingArea("");
-        setLandSize("600");
-        setBeds("3");
-        setBaths("2");
-        setCars("2");
+        setLandSize("");
+        setBeds("");
+        setBaths("");
+        setCars("");
 
         if (availableEntities && availableEntities.length > 0) {
           setOwner1(availableEntities[0].name);
@@ -332,26 +299,24 @@ export default function AddPropertyModal({
         cleanOwner2 === "----" ? "---" : owner2Pct.trim() || "0%";
 
       const formattedDate =
-        formatToDisplayDate(purchaseDate) ||
-        purchaseDate.trim() ||
-        new Date().toLocaleDateString("en-GB");
+        normalizeToDmy(purchaseDate) || purchaseDate.trim();
 
       const payload: NewPropertyFormPayload = {
         address: address.trim(),
         state: state.trim() || "VIC",
-        postcode: postcode.trim() || "3039",
+        postcode: postcode.trim(),
         type: propertyType.trim() || "House",
         purpose: purpose.trim() || "Investment",
         purchaseDate: formattedDate,
-        purchasePrice: purchasePrice.trim() || "800000",
-        purchaseCosts: purchaseCosts.trim() || "45936",
-        currentValue: purchasePrice.trim() || "800000",
+        purchasePrice: purchasePrice.trim(),
+        purchaseCosts: purchaseCosts.trim(),
+        currentValue: purchasePrice.trim(),
         livingArea: livingArea.trim(),
-        rentWeekly: "850",
-        landSize: landSize.trim() || "600",
-        beds: parseInt(beds, 10) || 3,
-        baths: parseInt(baths, 10) || 2,
-        cars: parseInt(cars, 10) || 2,
+        rentWeekly: "",
+        landSize: landSize.trim(),
+        beds: parseInt(beds, 10) || 0,
+        baths: parseInt(baths, 10) || 0,
+        cars: parseInt(cars, 10) || 0,
         owner1: owner1.trim() || "Primary Owner",
         owner1Pct: owner1Pct.trim() || "100%",
         owner2: cleanOwner2,
@@ -533,40 +498,12 @@ export default function AddPropertyModal({
               <label className="block text-[13px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
                 Purchase Date
               </label>
-              <div className="relative">
-                <input
-                  ref={dateInputRef}
-                  type="date"
-                  value={purchaseDate}
-                  onChange={(e) => setPurchaseDate(e.target.value)}
-                  onClick={() => {
-                    try {
-                      dateInputRef.current?.showPicker();
-                    } catch {}
-                  }}
-                  className="w-full h-[46px] px-3.5 pr-10 rounded-[8px] text-[13.5px] focus:outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                />
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onClick={() => {
-                    try {
-                      dateInputRef.current?.showPicker();
-                    } catch {
-                      dateInputRef.current?.focus();
-                    }
-                  }}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
-                >
-                  <img
-                    src="/images/household/calendar-input.png"
-                    alt=""
-                    width={18}
-                    height={18}
-                    className="w-[18px] h-[18px] object-contain shrink-0"
-                  />
-                </button>
-              </div>
+              <DateInput
+                value={purchaseDate}
+                onChange={setPurchaseDate}
+                placeholder="DD/MM/YYYY"
+                className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
+              />
             </div>
 
             <div>

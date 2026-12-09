@@ -213,7 +213,7 @@ export class ClientsService {
           const settlementDate =
             loan.maturityDate && loan.maturityDate !== '----'
               ? loan.maturityDate
-              : prop.purchaseDateStr || '24/10/2026';
+              : prop.purchaseDateStr || '----';
 
           if (settlementDate && settlementDate !== '----') {
             settlementDateAmount += balance;
@@ -247,8 +247,8 @@ export class ClientsService {
             security3: loan.security3 || '----',
             loanBalance: balance,
             offsetBalance: snap ? Number(snap.offsetBalance) : 0,
-            interestRate: snap ? Number(snap.interestRate) : 0.0594,
-            marketRate: snap ? Number(snap.marketRate) : 0.0605,
+            interestRate: snap ? Number(snap.interestRate) : 0,
+            marketRate: snap ? Number(snap.marketRate) : 0,
             loanLimit: snap ? Number(snap.loanLimit) : balance,
             annualRepayments: snap ? Number(snap.annualRepayments) : 0,
             interestPaid: snap ? Number(snap.interestPaid) : 0,
@@ -569,10 +569,10 @@ export class ClientsService {
         displayType,
         abnOrTfnMasked: dto.abnOrTfnMasked || '-',
         ageOrDob: dto.ageOrDob || '---',
-        phone: dto.phone || '+61 412 890 231',
-        email: dto.email || 'info@entity.com.au',
+        phone: dto.phone || '',
+        email: dto.email || '',
         annualSalary: dto.annualSalary ?? 0,
-        marginalTaxRate: dto.marginalTaxRate ?? 0.37,
+        marginalTaxRate: dto.marginalTaxRate ?? 0,
         superBalance: dto.superBalance ?? 0,
       },
     });
@@ -612,10 +612,10 @@ export class ClientsService {
     const purposeDisplay =
       dto.purposeDisplay ||
       (propType === PropertyType.OWNER_OCCUPIED ? 'Owner-Occupied' : 'Investment');
-    const purchasePrice = Number(dto.purchasePrice || 800000);
-    const currentValuation = Number(dto.currentValuation || purchasePrice || 1150000);
+    const purchasePrice = Number(dto.purchasePrice || 0);
+    const currentValuation = Number(dto.currentValuation || purchasePrice || 0);
     const weeklyRent =
-      propType === PropertyType.OWNER_OCCUPIED ? 0 : Number(dto.weeklyRent || 850);
+      propType === PropertyType.OWNER_OCCUPIED ? 0 : Number(dto.weeklyRent || 0);
 
     // Derive suburb from address if not provided
     const addressParts = dto.address.split(',').map((s) => s.trim());
@@ -623,8 +623,8 @@ export class ClientsService {
       dto.suburb ||
       (addressParts.length > 1
         ? addressParts[addressParts.length - 1].replace(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT|\d{4})\b/gi, '').trim()
-        : 'Sydney') ||
-      'Sydney';
+        : '') ||
+      '';
 
     const property = await this.prisma.property.create({
       data: {
@@ -634,20 +634,20 @@ export class ClientsService {
         address: dto.address,
         suburb: derivedSuburb,
         state: (dto.state || 'NSW').toUpperCase(),
-        postcode: dto.postcode || '2021',
+        postcode: dto.postcode || '',
         propertyCategory: dto.propertyCategory || 'House',
         type: propType,
         purposeDisplay,
         purchaseDate: parseFlexibleDate(dto.purchaseDate || dto.purchaseDateStr),
-        purchaseDateStr: dto.purchaseDateStr || dto.purchaseDate || '24/10/2026',
+        purchaseDateStr: dto.purchaseDateStr || dto.purchaseDate || '',
         purchasePrice,
-        acquisitionCosts: dto.acquisitionCosts ?? 45936,
+        acquisitionCosts: dto.acquisitionCosts ?? 0,
         currentValuation,
         weeklyRent,
-        landSize: dto.landSize || '600',
-        beds: dto.beds ?? 4,
-        baths: dto.baths ?? 2,
-        cars: dto.cars ?? 2,
+        landSize: dto.landSize || '',
+        beds: dto.beds ?? 0,
+        baths: dto.baths ?? 0,
+        cars: dto.cars ?? 0,
         owner1: dto.owner1 || 'Primary Owner',
         owner1Pct: dto.owner1Pct || '100%',
         owner2: dto.owner2 || '----',
@@ -675,18 +675,18 @@ export class ClientsService {
             snapshotPoint: point,
             valuation: point === SnapshotPoint.EOFY ? purchasePrice : currentValuation,
             weeklyRent,
-            marketWeeklyRent: weeklyRent,
+            marketWeeklyRent: 0,
             annualGrossRent: weeklyRent * 52,
             vacancyWeeks: 0,
-            councilRates: 1800,
-            waterRates: 840,
-            insurance: 1400,
-            propertyManagementFees: propType === PropertyType.OWNER_OCCUPIED ? 0 : 2400,
-            repairsMaintenance: 840,
-            landTax: 780,
-            strataFees: 780,
-            otherExpenses: 840,
-            depreciationNonCash: 6500,
+            councilRates: 0,
+            waterRates: 0,
+            insurance: 0,
+            propertyManagementFees: 0,
+            repairsMaintenance: 0,
+            landTax: 0,
+            strataFees: 0,
+            otherExpenses: 0,
+            depreciationNonCash: 0,
             status: 'Not Started',
           },
           update: {
@@ -830,9 +830,9 @@ export class ClientsService {
         repaymentType,
         rateType: dto.rateType || 'Variable',
         loanType,
-        ioExpiry: dto.ioExpiry || '24/10/2026',
+        ioExpiry: dto.ioExpiry || '----',
         fixedExpiry: dto.fixedExpiry || '----',
-        maturityDate: dto.maturityDate || '24/10/2026',
+        maturityDate: dto.maturityDate || '----',
         security1: dto.security1 || prop.address,
         security2: dto.security2 || '----',
         security3: dto.security3 || '----',
@@ -844,9 +844,9 @@ export class ClientsService {
 
     const latestReview = h.reviews[0];
     if (latestReview) {
-      const balance = Number(dto.loanBalance ?? 650000);
-      const offset = Number(dto.offsetBalance ?? 24000);
-      const rawRate = Number(dto.interestRate ?? 0.0594);
+      const balance = Number(dto.loanBalance ?? 0);
+      const offset = Number(dto.offsetBalance ?? 0);
+      const rawRate = Number(dto.interestRate ?? 0);
       const rateDecimal = rawRate > 1 ? rawRate / 100 : rawRate;
 
       for (const point of [SnapshotPoint.EOFY, SnapshotPoint.REVIEW_DATE]) {
@@ -865,7 +865,7 @@ export class ClientsService {
             loanBalance: balance,
             offsetBalance: offset,
             interestRate: rateDecimal,
-            marketRate: 0.0605,
+            marketRate: 0,
             annualRepayments: Math.round(balance * rateDecimal),
             interestPaid: Math.round(Math.max(0, balance - offset) * rateDecimal),
             loanLimit: balance,

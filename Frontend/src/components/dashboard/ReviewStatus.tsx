@@ -76,13 +76,23 @@ export default function ReviewStatus({
     );
   }, [selectedFy, reviewStatusByYear, counts]);
 
+  const buildHref = (tab?: string) => {
+    const params = new URLSearchParams();
+    if (tab) params.set("tab", tab);
+    if (selectedFy && selectedFy !== "All FYs") {
+      params.set("fy", selectedFy);
+    }
+    const qs = params.toString();
+    return qs ? `/household?${qs}` : "/household";
+  };
+
   const statusItems = [
     {
       title: "Total Households",
       value: String(activeCounts.totalHouseholds),
       subtitle: "Total managed client accounts",
       icon: "/images/dashboard/house-chimney.svg",
-      href: "/household",
+      href: buildHref(),
       hasChevron: false,
     },
     {
@@ -90,7 +100,7 @@ export default function ReviewStatus({
       value: String(activeCounts.completed),
       subtitle: "Reviews signed off & delivered",
       icon: "/images/dashboard/thumbs-up.svg",
-      href: "/household?tab=Completed",
+      href: buildHref("Completed"),
       hasChevron: true,
     },
     {
@@ -98,7 +108,7 @@ export default function ReviewStatus({
       value: String(activeCounts.inProgress),
       subtitle: "Under active adviser review",
       icon: "/images/dashboard/sync.svg",
-      href: "/household?tab=In+Progress",
+      href: buildHref("In Progress"),
       hasChevron: true,
     },
     {
@@ -106,7 +116,7 @@ export default function ReviewStatus({
       value: String(activeCounts.notStarted),
       subtitle: "Awaiting data intake & onboarding",
       icon: "/images/dashboard/discover.svg",
-      href: "/household?tab=Not+Started",
+      href: buildHref("Not Started"),
       hasChevron: true,
     },
   ];

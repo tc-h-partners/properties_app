@@ -8,8 +8,32 @@ import {
   Check,
   ChevronLeft,
   Plus,
+  Lock,
 } from "lucide-react";
+
+type RentFrequency = "weekly" | "fortnightly" | "monthly";
+
+const RENT_FREQ_SHORT: Record<RentFrequency, string> = {
+  weekly: "pw",
+  fortnightly: "pf",
+  monthly: "pm",
+};
+
+function rentToWeekly(amount: number, freq: RentFrequency): number {
+  if (!amount || isNaN(amount)) return 0;
+  if (freq === "fortnightly") return Number((amount / 2).toFixed(2));
+  if (freq === "monthly") return Number(((amount * 12) / 52).toFixed(2));
+  return amount;
+}
+
+function rentFromWeekly(weeklyAmount: number, freq: RentFrequency): number {
+  if (!weeklyAmount || isNaN(weeklyAmount)) return 0;
+  if (freq === "fortnightly") return Math.round(weeklyAmount * 2);
+  if (freq === "monthly") return Math.round((weeklyAmount * 52) / 12);
+  return Math.round(weeklyAmount);
+}
 import { DeleteIcon, DELETE_ICON_BTN_CLASS } from "@/components/ui/ActionIcons";
+import DateInput, { normalizeToDmy } from "@/components/ui/DateInput";
 import AddPropertyModal, { NewPropertyFormPayload } from "./AddPropertyModal";
 import AddLoanModal, { NewLoanFormPayload } from "./AddLoanModal";
 import {
@@ -80,30 +104,6 @@ function formatSavedDateTime(d?: any): string {
   const minsStr = mins > 0 ? `:${String(mins).padStart(2, "0")}` : "";
   return `${day}/${month}/${yr} @ ${hours}${minsStr}${ampm}`;
 }
-
-function toHtmlDateValue(val: string): string {
-  if (!val) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
-  if (val.includes("T")) return val.split("T")[0];
-  const parts = val.split(/[/-]/);
-  if (parts.length === 3) {
-    if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
-    if (parts[2].length === 4) return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
-  }
-  return "";
-}
-
-function toDisplayDmyDate(val: string): string {
-  if (!val) return "";
-  const clean = val.includes("T") ? val.split("T")[0] : val;
-  const parts = clean.split(/[/-]/);
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}-${parts[0]}`;
-  }
-  return val;
-}
-
-
 
 export interface PropertyExpenseItem {
   id: string;
@@ -327,7 +327,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Agent Fees",
     category: "Property Management",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "propertyManagementFees",
   },
   {
@@ -335,7 +335,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Council Rates",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "councilRates",
   },
   {
@@ -343,7 +343,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Depreciation",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "depreciationNonCash",
   },
   {
@@ -351,7 +351,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Insurance",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "insurance",
   },
   {
@@ -359,7 +359,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Interest",
     category: "Finance Cost",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "bankMortgageInterest",
   },
   {
@@ -367,7 +367,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Land Tax",
     category: "Government & Statutory Charges",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "landTax",
   },
   {
@@ -375,7 +375,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Other",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$3245",
+    placeholder: "$ Enter amount",
     fieldKey: "otherExpenses",
   },
   {
@@ -383,7 +383,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Pest Control",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$840",
+    placeholder: "$ Enter amount",
     fieldKey: "pestControl",
   },
   {
@@ -391,7 +391,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Repairs",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$840",
+    placeholder: "$ Enter amount",
     fieldKey: "repairsMaintenance",
   },
   {
@@ -399,7 +399,7 @@ export const DEFAULT_EXPENSE_ITEMS: PropertyExpenseItem[] = [
     name: "Water",
     category: "Property Operating Costs",
     amount: "",
-    placeholder: "$840",
+    placeholder: "$ Enter amount",
     fieldKey: "waterRates",
   },
 ];
@@ -587,9 +587,13 @@ export default function FinancialDataInput({
       : [];
     setSalaryRows(
       dbEntities.map((e: any) => {
-        const rateNum = Number(e.marginalTaxRate ?? 0.37);
+        const rateNum = Number(e.marginalTaxRate ?? 0);
         const pct =
-          rateNum <= 1 ? `${Math.round(rateNum * 100)}%` : `${Math.round(rateNum)}%`;
+          rateNum > 0
+            ? rateNum <= 1
+              ? `${Math.round(rateNum * 100)}%`
+              : `${Math.round(rateNum)}%`
+            : "";
         const salaryNum = parseNum(e.annualSalary, 0);
         const superNum = parseNum(e.superBalance, 0);
         return {
@@ -747,7 +751,7 @@ export default function FinancialDataInput({
             l.fixedExpiry && l.fixedExpiry !== "----" && l.fixedExpiry !== "-"
               ? l.fixedExpiry
               : "N/A",
-          maturity: l.maturityDate || "24/10/2026",
+          maturity: l.maturityDate || "----",
           security1: l.security1 || p.address,
           eofyBalance: eofyBal > 0 ? fmtMoney(eofyBal) : "",
           reviewBalance: revBal > 0 ? fmtMoney(revBal) : "",
@@ -785,7 +789,6 @@ export default function FinancialDataInput({
   // =========================================================================
   // TAB 2: Property Data State (Figma Frame 630:5992)
   // =========================================================================
-  const soldDateInputRef = useRef<HTMLInputElement>(null);
   const [soldDate, setSoldDate] = useState("");
   const [eofyValuation, setEofyValuation] = useState("");
   const [eofyRent, setEofyRent] = useState("");
@@ -793,6 +796,7 @@ export default function FinancialDataInput({
   const [reviewValuation, setReviewValuation] = useState("");
   const [reviewRent, setReviewRent] = useState("");
   const [reviewMarketRent, setReviewMarketRent] = useState("");
+  const [rentFrequency, setRentFrequency] = useState<RentFrequency>("weekly");
   const [grossRent, setGrossRent] = useState("");
   const [weeksRented, setWeeksRented] = useState("");
 
@@ -922,7 +926,6 @@ export default function FinancialDataInput({
   // =========================================================================
   // TAB 3: Loan Data State (Figma Frame 625:6863)
   // =========================================================================
-  const loanClosedDateInputRef = useRef<HTMLInputElement>(null);
   const [loanStatus, setLoanStatus] = useState<string>("Not Started");
   const [loanSavedAt, setLoanSavedAt] = useState<string | Date | null>(null);
   const [isLoanClosed, setIsLoanClosed] = useState(false);
@@ -942,15 +945,29 @@ export default function FinancialDataInput({
     const rev = selectedProperty.revSnap;
     const raw = selectedProperty.rawProperty;
 
-    setSoldDate(toDisplayDmyDate(raw?.soldDate || ""));
+    const savedExp = rev?.detailsJson || {};
+    const savedFreq: RentFrequency =
+      savedExp?.rentFrequency === "fortnightly" ||
+      savedExp?.rentFrequency === "monthly"
+        ? savedExp.rentFrequency
+        : "weekly";
+    setRentFrequency(savedFreq);
+
+    setSoldDate(normalizeToDmy(raw?.soldDate || ""));
     const eofyValNum = parseNum(eofy ? eofy.valuation : raw?.purchasePrice, 0);
     setEofyValuation(eofyValNum > 0 ? fmtMoney(eofyValNum) : "");
 
     const eofyRentNum = parseNum(eofy ? eofy.weeklyRent : raw?.weeklyRent, 0);
-    setEofyRent(eofyRentNum > 0 ? fmtMoney(eofyRentNum) : "");
+    setEofyRent(
+      eofyRentNum > 0 ? fmtMoney(rentFromWeekly(eofyRentNum, savedFreq)) : ""
+    );
 
     const eofyMktRentNum = parseNum(eofy?.marketWeeklyRent, 0);
-    setEofyMarketRent(eofyMktRentNum > 0 ? fmtMoney(eofyMktRentNum) : "");
+    setEofyMarketRent(
+      eofyMktRentNum > 0
+        ? fmtMoney(rentFromWeekly(eofyMktRentNum, savedFreq))
+        : ""
+    );
 
     const revValNum = parseNum(
       rev ? rev.valuation : raw?.currentValuation ?? raw?.purchasePrice,
@@ -959,24 +976,38 @@ export default function FinancialDataInput({
     setReviewValuation(revValNum > 0 ? fmtMoney(revValNum) : "");
 
     const revRentNum = parseNum(rev ? rev.weeklyRent : raw?.weeklyRent, 0);
-    setReviewRent(revRentNum > 0 ? fmtMoney(revRentNum) : "");
+    setReviewRent(
+      revRentNum > 0 ? fmtMoney(rentFromWeekly(revRentNum, savedFreq)) : ""
+    );
 
     const revMktRentNum = parseNum(rev?.marketWeeklyRent, 0);
-    setReviewMarketRent(revMktRentNum > 0 ? fmtMoney(revMktRentNum) : "");
+    setReviewMarketRent(
+      revMktRentNum > 0
+        ? fmtMoney(rentFromWeekly(revMktRentNum, savedFreq))
+        : ""
+    );
 
     const grossRentNum = parseNum(
-      rev ? rev.annualGrossRent : raw?.weeklyRent ? raw.weeklyRent * 52 : 0,
+      rev ? rev.annualGrossRent : raw?.weeklyRent ? raw?.weeklyRent * 52 : 0,
       0
     );
+    const hasBeenSaved =
+      Boolean(savedExp?.savedAt) ||
+      rev?.status === "In Progress" ||
+      rev?.status === "IN_PROGRESS" ||
+      rev?.status === "Completed" ||
+      rev?.status === "COMPLETED";
+
     setGrossRent(grossRentNum > 0 ? fmtMoney(grossRentNum) : "");
     setWeeksRented(
-      rev?.vacancyWeeks !== undefined && rev?.vacancyWeeks !== null
+      hasBeenSaved &&
+        rev?.vacancyWeeks !== undefined &&
+        rev?.vacancyWeeks !== null
         ? String(52 - Number(rev.vacancyWeeks))
         : ""
     );
 
     // Load Expense Classification field values from DB or detailsJson
-    const savedExp = rev?.detailsJson || {};
     const isUserCompleted = Boolean(savedExp?.userCompleted);
     const propStatus = isUserCompleted
       ? "Completed"
@@ -987,6 +1018,7 @@ export default function FinancialDataInput({
     setPropertySavedAt(savedExp?.savedAt || rev?.updatedAt || raw?.updatedAt || null);
 
     const findSavedValue = (defItem: PropertyExpenseItem) => {
+      if (!hasBeenSaved) return "";
       // 1. Check savedExp.expenseItems array
       if (Array.isArray(savedExp.expenseItems)) {
         const found = savedExp.expenseItems.find(
@@ -1035,7 +1067,7 @@ export default function FinancialDataInput({
     const rev = selectedLoan.revSnap;
     const raw = selectedLoan.rawLoan;
     setIsLoanClosed(Boolean(selectedLoan.isClosed));
-    setLoanClosedDate(selectedLoan.closedDate || "");
+    setLoanClosedDate(normalizeToDmy(selectedLoan.closedDate || ""));
     setLoanStatus(selectedLoan.status || rev?.status || "Not Started");
     setLoanSavedAt(rev?.updatedAt || raw?.updatedAt || null);
 
@@ -1070,7 +1102,7 @@ export default function FinancialDataInput({
           cashSavings: parseNum(cash, 0),
         }),
         ...salaryRows.map((row) => {
-          const rawRate = parseNum(row.taxRate, 37);
+          const rawRate = parseNum(row.taxRate, 0);
           const rateDecimal = rawRate > 1 ? rawRate / 100 : rawRate;
           return updateEntityApi(householdId, row.id, {
             annualSalary: parseNum(row.salary, 0),
@@ -1119,10 +1151,25 @@ export default function FinancialDataInput({
 
       const newPropertyStatus = markCompleted ? "Completed" : "In Progress";
       const now = new Date();
+      const eofyWeeklyRent = rentToWeekly(parseNum(eofyRent, 0), rentFrequency);
+      const eofyWeeklyMarketRent = rentToWeekly(
+        parseNum(eofyMarketRent, 0),
+        rentFrequency
+      );
+      const reviewWeeklyRent = rentToWeekly(
+        parseNum(reviewRent, 0),
+        rentFrequency
+      );
+      const reviewWeeklyMarketRent = rentToWeekly(
+        parseNum(reviewMarketRent, 0),
+        rentFrequency
+      );
+
       const savedDetails = {
         ...(selectedProperty.revSnap?.detailsJson || {}),
         expenseItems,
         totalExpensesSum,
+        rentFrequency,
         userCompleted: markCompleted,
         savedAt: now.toISOString(),
       };
@@ -1132,9 +1179,9 @@ export default function FinancialDataInput({
           propertyId: selectedProperty.id,
           snapshotPoint: "EOFY",
           valuation: parseNum(eofyValuation, 0),
-          weeklyRent: parseNum(eofyRent, 0),
-          marketWeeklyRent: parseNum(eofyMarketRent, 0),
-          annualGrossRent: parseNum(eofyRent, 0) * 52,
+          weeklyRent: eofyWeeklyRent,
+          marketWeeklyRent: eofyWeeklyMarketRent,
+          annualGrossRent: Math.round(eofyWeeklyRent * 52),
           status: newPropertyStatus,
           detailsJson: savedDetails,
         },
@@ -1142,9 +1189,9 @@ export default function FinancialDataInput({
           propertyId: selectedProperty.id,
           snapshotPoint: "REVIEW_DATE",
           valuation: parseNum(reviewValuation, 0),
-          weeklyRent: parseNum(reviewRent, 0),
-          marketWeeklyRent: parseNum(reviewMarketRent, 0),
-          annualGrossRent: parseNum(grossRent, parseNum(reviewRent, 0) * 52),
+          weeklyRent: reviewWeeklyRent,
+          marketWeeklyRent: reviewWeeklyMarketRent,
+          annualGrossRent: parseNum(grossRent, Math.round(reviewWeeklyRent * 52)),
           councilRates: councilRatesNum,
           waterRates: waterChargesNum,
           insurance: insuranceNum,
@@ -1324,30 +1371,78 @@ export default function FinancialDataInput({
   };
 
   // Helper Input matching Figma Property Data input boxes (h-[48px] bg-[#F7F8FA] border-[#D8E0E8])
+  const isOwnerOccupied = useMemo(() => {
+    if (!selectedProperty) return false;
+    const rawType = String(selectedProperty.rawProperty?.type || "").toUpperCase();
+    const purposeStr = String(selectedProperty.purpose || "").toLowerCase();
+    return (
+      rawType === "OWNER_OCCUPIED" ||
+      purposeStr.includes("owner") ||
+      purposeStr.includes("ppor") ||
+      purposeStr === "oo"
+    );
+  }, [selectedProperty]);
+
+  const handleRentFrequencyChange = (nextFreq: RentFrequency) => {
+    if (nextFreq === rentFrequency) return;
+    const convertStr = (val: string) => {
+      const n = parseNum(val, 0);
+      if (n <= 0) return val;
+      const weekly = rentToWeekly(n, rentFrequency);
+      return fmtMoney(rentFromWeekly(weekly, nextFreq));
+    };
+    setEofyRent((prev) => convertStr(prev));
+    setEofyMarketRent((prev) => convertStr(prev));
+    setReviewRent((prev) => convertStr(prev));
+    setReviewMarketRent((prev) => convertStr(prev));
+    setRentFrequency(nextFreq);
+  };
+
   const renderPropertyField = (
     label: string,
     value: string,
     onChange: (val: string) => void,
     required: boolean = false,
-    placeholder: string = "$ Enter amount"
+    placeholder: string = "$ Enter amount",
+    disabled: boolean = false,
+    disabledTitle?: string
   ) => (
     <div>
-      <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2 font-['Poppins',sans-serif]">
-        {label} {required && <span className="text-[#9AA5B1] ml-0.5">*</span>}
+      <label className="flex items-center gap-1.5 text-[13.5px] font-normal text-[#1A1C1E] mb-2 font-['Poppins',sans-serif]">
+        <span>
+          {label} {required && <span className="text-[#9AA5B1] ml-0.5">*</span>}
+        </span>
+        {disabled && (
+          <Lock
+            className="w-3.5 h-3.5 text-[#94A3B8] shrink-0"
+            aria-label={disabledTitle || "Locked"}
+          />
+        )}
       </label>
       <input
         type="text"
         value={value}
+        disabled={disabled}
+        readOnly={disabled}
+        title={disabled ? disabledTitle || "Locked for Owner Occupied property" : undefined}
         onFocus={(e) => {
+          if (disabled) return;
           if (value === "$0" || value === "0") {
             onChange("");
           } else {
             e.target.select();
           }
         }}
-        onChange={(e) => onChange(cleanMoneyInput(e.target.value))}
-        placeholder={placeholder}
-        className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
+        onChange={(e) => {
+          if (disabled) return;
+          onChange(cleanMoneyInput(e.target.value));
+        }}
+        placeholder={disabled ? "N/A (Owner Occ)" : placeholder}
+        className={`w-full h-[48px] px-3.5 rounded-[8px] text-[13.5px] transition-colors font-['Poppins',sans-serif] ${
+          disabled
+            ? "bg-[#EEF1F5] border border-[#E2E8F0] text-[#94A3B8] placeholder-[#94A3B8] cursor-not-allowed"
+            : "bg-[#F7F8FA] border border-[#D8E0E8] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
+        }`}
       />
     </div>
   );
@@ -1971,45 +2066,12 @@ export default function FinancialDataInput({
                       <span className="text-[13.5px] font-medium text-[#1A1C1E] whitespace-nowrap">
                         Sold Date
                       </span>
-                      <div className="relative flex items-center">
-                        <input
-                          ref={soldDateInputRef}
-                          type="date"
-                          value={toHtmlDateValue(soldDate)}
-                          onChange={(e) =>
-                            setSoldDate(toDisplayDmyDate(e.target.value))
-                          }
-                          className="sr-only"
-                          tabIndex={-1}
-                        />
-                        <input
-                          type="text"
-                          value={soldDate}
-                          onChange={(e) => setSoldDate(e.target.value)}
-                          placeholder="dd-mm-yyyy"
-                          className="h-[44px] w-[170px] px-3.5 pr-10 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            try {
-                              soldDateInputRef.current?.showPicker();
-                            } catch {
-                              soldDateInputRef.current?.focus();
-                            }
-                          }}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
-                          title="Choose date"
-                        >
-                          <img
-                            src="/images/household/calendar-input-navy.png"
-                            alt=""
-                            width={18}
-                            height={18}
-                            className="w-[18px] h-[18px] object-contain shrink-0"
-                          />
-                        </button>
-                      </div>
+                      <DateInput
+                        value={soldDate}
+                        onChange={setSoldDate}
+                        placeholder="DD/MM/YYYY"
+                        className="h-[44px] w-[170px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
+                      />
                     </div>
                   </div>
                 </div>
@@ -2019,10 +2081,46 @@ export default function FinancialDataInput({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Left Card: Valuation & Rents */}
                 <div className="bg-white rounded-[16px] p-6 sm:p-7 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                  <div className="pb-4 border-b border-[#F2F3F5]">
-                    <h3 className="text-[18px] font-bold text-[#071E36]">
-                      Valuation &amp; Rents
-                    </h3>
+                  <div className="pb-4 border-b border-[#F2F3F5] flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-[18px] font-bold text-[#071E36]">
+                        Valuation &amp; Rents
+                      </h3>
+                      {isOwnerOccupied && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]">
+                          <Lock className="w-3 h-3" />
+                          Rent Locked (Owner Occ)
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11.5px] text-[#64748B] font-medium">
+                        Rent Freq:
+                      </span>
+                      <div className="relative">
+                        <select
+                          value={rentFrequency}
+                          disabled={isOwnerOccupied}
+                          onChange={(e) =>
+                            handleRentFrequencyChange(
+                              e.target.value as RentFrequency
+                            )
+                          }
+                          aria-label="Rent Frequency"
+                          className={`h-[30px] pl-2.5 pr-7 rounded-[6px] border text-[12px] font-medium appearance-none transition-colors font-['Poppins',sans-serif] ${
+                            isOwnerOccupied
+                              ? "bg-[#EEF1F5] border-[#E2E8F0] text-[#94A3B8] cursor-not-allowed"
+                              : "bg-[#F8FAFC] border-[#D8E0E8] text-[#0E2841] hover:border-[#0E2841] cursor-pointer focus:outline-none"
+                          }`}
+                        >
+                          <option value="weekly">Per Week</option>
+                          <option value="fortnightly">Per Fortnight</option>
+                          <option value="monthly">Per Month</option>
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-[#64748B] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </div>
                   </div>
 
                   <div className="mt-4">
@@ -2034,24 +2132,28 @@ export default function FinancialDataInput({
                       eofyValuation,
                       setEofyValuation,
                       false,
-                      "$840000"
+                      "$ Enter amount"
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-5 mt-5">
                     {renderPropertyField(
-                      "Rent (pw) ($)",
+                      `Rent (${RENT_FREQ_SHORT[rentFrequency]}) ($)`,
                       eofyRent,
                       setEofyRent,
                       false,
-                      "$780"
+                      "$ Enter amount",
+                      isOwnerOccupied,
+                      "Rent editing is locked for Owner Occupied properties"
                     )}
                     {renderPropertyField(
-                      "Market Rent (pw) ($)",
+                      `Market Rent (${RENT_FREQ_SHORT[rentFrequency]}) ($)`,
                       eofyMarketRent,
                       setEofyMarketRent,
-                      true,
-                      "$840"
+                      !isOwnerOccupied,
+                      "$ Enter amount",
+                      isOwnerOccupied,
+                      "Rent editing is locked for Owner Occupied properties"
                     )}
                   </div>
                 </div>
@@ -2073,24 +2175,28 @@ export default function FinancialDataInput({
                       reviewValuation,
                       setReviewValuation,
                       false,
-                      "$840000"
+                      "$ Enter amount"
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-5 mt-5">
                     {renderPropertyField(
-                      "Rent (pw) ($)",
+                      `Rent (${RENT_FREQ_SHORT[rentFrequency]}) ($)`,
                       reviewRent,
                       setReviewRent,
                       false,
-                      "$780"
+                      "$ Enter amount",
+                      isOwnerOccupied,
+                      "Rent editing is locked for Owner Occupied properties"
                     )}
                     {renderPropertyField(
-                      "Market Rent (pw) ($)",
+                      `Market Rent (${RENT_FREQ_SHORT[rentFrequency]}) ($)`,
                       reviewMarketRent,
                       setReviewMarketRent,
-                      true,
-                      "$840"
+                      !isOwnerOccupied,
+                      "$ Enter amount",
+                      isOwnerOccupied,
+                      "Rent editing is locked for Owner Occupied properties"
                     )}
                   </div>
                 </div>
@@ -2118,14 +2224,14 @@ export default function FinancialDataInput({
                     grossRent,
                     setGrossRent,
                     false,
-                    "$40,560"
+                    "$ Enter amount"
                   )}
                   {renderPropertyField(
                     "weeks rented",
                     weeksRented,
                     setWeeksRented,
                     false,
-                    "$40,560"
+                    "Enter weeks"
                   )}
                 </div>
               </div>
@@ -2205,7 +2311,7 @@ export default function FinancialDataInput({
                               onBlur={(e) =>
                                 handleExpenseAmountBlur(item.id, e.target.value)
                               }
-                              placeholder={item.placeholder || "$3245"}
+                              placeholder={item.placeholder || "$ Enter amount"}
                               className="w-full h-[44px] px-3.5 bg-[#F7F8FA] border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
                             />
                           </td>
@@ -2451,43 +2557,12 @@ export default function FinancialDataInput({
                         Loan closed:
                       </span>
                     </div>
-                    <div className="relative flex items-center">
-                      <input
-                        ref={loanClosedDateInputRef}
-                        type="date"
-                        value={toHtmlDateValue(loanClosedDate)}
-                        onChange={(e) => setLoanClosedDate(e.target.value)}
-                        className="sr-only"
-                        tabIndex={-1}
-                      />
-                      <input
-                        type="text"
-                        value={loanClosedDate}
-                        onChange={(e) => setLoanClosedDate(e.target.value)}
-                        placeholder="dd-mm-yyyy"
-                        className="h-[40px] w-[148px] px-3 pr-9 bg-white border border-[#E5E7EB] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#4B5563] focus:outline-none focus:border-[#0E2841]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          try {
-                            loanClosedDateInputRef.current?.showPicker();
-                          } catch {
-                            loanClosedDateInputRef.current?.focus();
-                          }
-                        }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
-                        title="Choose date"
-                      >
-                        <img
-                          src="/images/household/calendar-input.png"
-                          alt=""
-                          width={18}
-                          height={18}
-                          className="w-[18px] h-[18px] object-contain shrink-0"
-                        />
-                      </button>
-                    </div>
+                    <DateInput
+                      value={loanClosedDate}
+                      onChange={setLoanClosedDate}
+                      placeholder="DD/MM/YYYY"
+                      className="h-[40px] w-[148px] px-3 bg-white border border-[#E5E7EB] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#4B5563] focus:outline-none focus:border-[#0E2841]"
+                    />
                   </div>
                 </div>
 
@@ -3484,10 +3559,10 @@ export default function FinancialDataInput({
               purposeDisplay: newP.purpose,
               type: newP.purpose,
               purchaseDateStr: newP.purchaseDate,
-              purchasePrice: parseNum(newP.purchasePrice, 800000),
-              acquisitionCosts: parseNum(newP.purchaseCosts, 45936),
-              currentValuation: parseNum(newP.purchasePrice, 800000),
-              weeklyRent: parseNum(newP.rentWeekly, 850),
+              purchasePrice: parseNum(newP.purchasePrice, 0),
+              acquisitionCosts: parseNum(newP.purchaseCosts, 0),
+              currentValuation: parseNum(newP.purchasePrice, 0),
+              weeklyRent: parseNum(newP.rentWeekly, 0),
               landSize: newP.landSize,
               beds: newP.beds,
               baths: newP.baths,
@@ -3526,9 +3601,9 @@ export default function FinancialDataInput({
               security1: newL.security1,
               security2: newL.security2,
               security3: newL.security3,
-              loanBalance: parseNum(newL.balance, 650000),
-              offsetBalance: parseNum(newL.offsetBalance, 24000),
-              interestRate: parseNum(newL.rate, 5.94),
+              loanBalance: parseNum(newL.balance, 0),
+              offsetBalance: parseNum(newL.offsetBalance, 0),
+              interestRate: parseNum(newL.rate, 0),
             });
             await onDataChanged?.();
           }

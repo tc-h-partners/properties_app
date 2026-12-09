@@ -257,7 +257,7 @@ export class ReviewsService {
           loanBalance: item.loanBalance,
           offsetBalance: item.offsetBalance || 0,
           interestRate: normalizedRate,
-          marketRate: normalizedMarketRate ?? 0.0605,
+          marketRate: normalizedMarketRate ?? 0,
           annualRepayments: item.annualRepayments || 0,
           interestPaid: item.interestPaid || 0,
           loanLimit: item.loanLimit || 0,

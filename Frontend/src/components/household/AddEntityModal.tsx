@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { X, ChevronDown } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { ChevronDown } from "lucide-react";
+import DateInput, { normalizeToDmy } from "@/components/ui/DateInput";
+import {
+  DEFAULT_DROPDOWN_SETTINGS,
+  DropdownOptionsSettings,
+  fetchSystemSettingsApi,
+  getCachedDropdownSettings,
+  setCachedDropdownSettings,
+} from "@/lib/api";
 
 export interface EntityFormData {
   name: string;
@@ -10,7 +18,7 @@ export interface EntityFormData {
   email: string;
   phone: string;
   regDate: string;
-  category?: "Entity" | "Investment";
+  category?: "Individual" | "Entity";
 }
 
 export interface EntityModalInitialData {
@@ -24,7 +32,7 @@ export interface EntityModalInitialData {
   mobile?: string;
   regDate?: string;
   rawDate?: string;
-  category?: "Entity" | "Investment";
+  category?: "Individual" | "Entity";
 }
 
 interface AddEntityModalProps {
@@ -38,43 +46,6 @@ interface AddEntityModalProps {
   ) => Promise<void> | void;
 }
 
-function toIsoDate(dateStr?: string | null): string {
-  if (!dateStr || dateStr === "---" || dateStr === "-") return "";
-  const trimmed = String(dateStr).trim().replace(/^["']|["']$/g, "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-
-  const dmyMatch = trimmed.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:\s.*)?$/);
-  if (dmyMatch) {
-    const day = dmyMatch[1].padStart(2, "0");
-    const month = dmyMatch[2].padStart(2, "0");
-    let year = dmyMatch[3];
-    if (year.length === 2) {
-      const yrNum = parseInt(year, 10);
-      year = yrNum > 30 ? `19${year}` : `20${year}`;
-    }
-    return `${year}-${month}-${day}`;
-  }
-
-  const parsed = new Date(trimmed);
-  if (!isNaN(parsed.getTime())) {
-    try {
-      return parsed.toISOString().split("T")[0];
-    } catch {
-      return "";
-    }
-  }
-  return "";
-}
-
-function formatToDisplayDate(isoDate: string): string {
-  if (!isoDate) return "";
-  const parts = isoDate.split("-");
-  if (parts.length === 3 && parts[0].length === 4) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-  return isoDate;
-}
-
 export default function AddEntityModal({
   isOpen,
   onClose,
@@ -83,21 +54,99 @@ export default function AddEntityModal({
   onUpdateEntity,
 }: AddEntityModalProps) {
   const isEdit = Boolean(initialData?.id);
-  const [category, setCategory] = useState<"Entity" | "Investment">("Entity");
+  const [dropdownSettings, setDropdownSettings] =
+    useState<DropdownOptionsSettings>(getCachedDropdownSettings());
+  const [category, setCategory] = useState<"Individual" | "Entity">(
+    "Individual"
+  );
   const [name, setName] = useState("");
-  const [type, setType] = useState("Discretionary Trust");
+  const [type, setType] = useState(
+    DEFAULT_DROPDOWN_SETTINGS.entityTypes?.[0] || "Company"
+  );
   const [abn, setAbn] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [regDate, setRegDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const dateInputRef = useRef<HTMLInputElement>(null);
+
+  const entityTypeOptions = useMemo(() => {
+    const configured =
+      dropdownSettings.entityTypes && dropdownSettings.entityTypes.length > 0
+        ? dropdownSettings.entityTypes
+        : DEFAULT_DROPDOWN_SETTINGS.entityTypes || [
+            "Company",
+            "Partnership",
+            "Trust",
+            "Individual",
+            "SMSF",
+          ];
+    const list = [...configured];
+    // Preserve existing entity's type if it is not in the current settings list
+    if (type && !list.includes(type) && type !== "Individual") {
+      list.push(type);
+    }
+    return list;
+  }, [dropdownSettings.entityTypes, type]);
+
+  // Listen for live dropdown settings updates from Global Settings
+  useEffect(() => {
+    const handleDropdownsChanged = (e: Event) => {
+      const detail = (e as CustomEvent<DropdownOptionsSettings>).detail;
+      if (detail) {
+        setDropdownSettings(detail);
+      } else {
+        setDropdownSettings(getCachedDropdownSettings());
+      }
+    };
+    window.addEventListener("picfo-dropdowns-changed", handleDropdownsChanged);
+    return () =>
+      window.removeEventListener(
+        "picfo-dropdowns-changed",
+        handleDropdownsChanged
+      );
+  }, []);
 
   useEffect(() => {
-    if (isOpen && initialData) {
+    if (!isOpen) return;
+
+    const freshSettings = getCachedDropdownSettings();
+    setDropdownSettings(freshSettings);
+
+    const availableTypes =
+      freshSettings.entityTypes && freshSettings.entityTypes.length > 0
+        ? freshSettings.entityTypes
+        : DEFAULT_DROPDOWN_SETTINGS.entityTypes || ["Company"];
+    const defaultEntityType =
+      availableTypes.find((t) => t.toLowerCase() !== "individual") ||
+      availableTypes[0] ||
+      "Company";
+
+    // Also fetch latest Global Settings from backend in case cache is stale
+    let isMounted = true;
+    fetchSystemSettingsApi()
+      .then((data) => {
+        if (!isMounted || !data?.dropdowns) return;
+        setCachedDropdownSettings(data.dropdowns);
+        setDropdownSettings(data.dropdowns);
+      })
+      .catch(() => {
+        // Ignore network errors and keep cached/default dropdown options
+      });
+
+    if (initialData) {
+      const initialType = initialData.rawType || initialData.type || "";
+      const initialCategory: "Individual" | "Entity" =
+        initialData.category ||
+        (initialType.trim().toLowerCase() === "individual"
+          ? "Individual"
+          : "Entity");
       setName(initialData.name || "");
-      setCategory(initialData.category || "Entity");
-      setType(initialData.rawType || initialData.type || "Discretionary Trust");
+      setCategory(initialCategory);
+      setType(
+        initialCategory === "Individual"
+          ? defaultEntityType
+          : initialType || defaultEntityType
+      );
       setAbn(initialData.abn && initialData.abn !== "-" ? initialData.abn : "");
       setEmail(
         initialData.email && initialData.email !== "-" ? initialData.email : ""
@@ -110,29 +159,32 @@ export default function AddEntityModal({
           : ""
       );
       const rawD = initialData.rawDate || initialData.regDate || "";
-      setRegDate(toIsoDate(rawD));
-    } else if (isOpen) {
+      setRegDate(normalizeToDmy(rawD));
+    } else {
       setName("");
-      setCategory("Entity");
-      setType("Discretionary Trust");
+      setCategory("Individual");
+      setType(defaultEntityType);
       setAbn("");
       setEmail("");
       setPhone("");
       setRegDate("");
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
+  const isIndividual = category === "Individual";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      !name.trim() ||
-      !email.trim() ||
-      !phone.trim() ||
-      !regDate.trim() ||
-      submitting
-    ) {
+    if (!name.trim() || !regDate.trim() || submitting) {
+      return;
+    }
+    if (isIndividual && (!email.trim() || !phone.trim())) {
       return;
     }
 
@@ -140,11 +192,11 @@ export default function AddEntityModal({
     try {
       const payload: EntityFormData = {
         name: name.trim(),
-        type,
-        abn: abn.trim() || "-",
-        email: email.trim(),
-        phone: phone.trim(),
-        regDate: formatToDisplayDate(regDate.trim()) || regDate.trim(),
+        type: isIndividual ? "Individual" : type,
+        abn: isIndividual ? "-" : abn.trim() || "-",
+        email: isIndividual ? email.trim() : "",
+        phone: isIndividual ? phone.trim() : "",
+        regDate: normalizeToDmy(regDate.trim()) || regDate.trim(),
         category,
       };
 
@@ -161,8 +213,8 @@ export default function AddEntityModal({
   };
 
   const titleText = isEdit
-    ? category === "Investment"
-      ? "Edit Investment"
+    ? isIndividual
+      ? "Edit Individual"
       : "Edit Entity"
     : "Add New Entity";
 
@@ -178,7 +230,7 @@ export default function AddEntityModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-none">
-      <div className="relative w-full max-w-[588px] sm:w-[588px] sm:h-[713px] max-h-[95vh] bg-white rounded-[16px] shadow-2xl border border-[#E9E9E9] overflow-y-auto p-6 sm:p-9 animate-in fade-in zoom-in-95 duration-150 flex flex-col justify-between">
+      <div className="relative w-full max-w-[588px] sm:w-[588px] max-h-[95vh] bg-white rounded-[16px] shadow-2xl border border-[#E9E9E9] overflow-y-auto p-6 sm:p-9 animate-in fade-in zoom-in-95 duration-150 flex flex-col justify-between">
         {/* Close Button */}
         <button
           type="button"
@@ -205,46 +257,45 @@ export default function AddEntityModal({
           </p>
         </div>
 
-        {/* Category Switcher: Entity | Investment */}
+        {/* Category Switcher: Individual (default) | Entity */}
         <div className="bg-[#F4F4F6] p-1 rounded-[10px] flex items-center mb-4">
+          <button
+            type="button"
+            onClick={() => setCategory("Individual")}
+            className={`flex-1 py-2 text-[14px] font-['Poppins',sans-serif] rounded-[8px] transition-all cursor-pointer ${
+              isIndividual
+                ? "bg-white font-semibold text-[#0E2841] shadow-xs"
+                : "font-medium text-[#6B7280] hover:text-[#0E2841]"
+            }`}
+          >
+            Individual
+          </button>
           <button
             type="button"
             onClick={() => setCategory("Entity")}
             className={`flex-1 py-2 text-[14px] font-['Poppins',sans-serif] rounded-[8px] transition-all cursor-pointer ${
-              category === "Entity"
+              !isIndividual
                 ? "bg-white font-semibold text-[#0E2841] shadow-xs"
                 : "font-medium text-[#6B7280] hover:text-[#0E2841]"
             }`}
           >
             Entity
           </button>
-          <button
-            type="button"
-            onClick={() => setCategory("Investment")}
-            className={`flex-1 py-2 text-[14px] font-['Poppins',sans-serif] rounded-[8px] transition-all cursor-pointer ${
-              category === "Investment"
-                ? "bg-white font-semibold text-[#0E2841] shadow-xs"
-                : "font-medium text-[#6B7280] hover:text-[#0E2841]"
-            }`}
-          >
-            Investment
-          </button>
         </div>
 
         {/* Section Title */}
         <div className="mb-2">
           <h3 className="text-[16px] font-semibold text-[#07315B] font-['Poppins',sans-serif]">
-            {category === "Investment" ? "Investment Details" : "Entity Details"}
+            {isIndividual ? "Individual Details" : "Entity Details"}
           </h3>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between">
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between gap-6">
           <div className="space-y-3.5">
             <div>
               <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                {category === "Investment" ? "Investment Name" : "Name"}
-                <span className="text-red-500">*</span>
+                Name <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -256,111 +307,89 @@ export default function AddEntityModal({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                  Entity Type <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <select
-                    required
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                    className="w-full h-[46px] px-3.5 pr-8 rounded-[10px] text-[14px] focus:outline-none appearance-none cursor-pointer"
-                  >
-                    <option value="Discretionary Trust">Discretionary Trust</option>
-                    <option value="Individual">Individual</option>
-                    <option value="Unit Trust">Unit Trust</option>
-                    <option value="Company">Company / Corporate</option>
-                    <option value="SMSF">Self-Managed Super (SMSF)</option>
-                  </select>
+            {!isIndividual && (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
+                    Entity Type <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <select
+                      required
+                      value={type}
+                      onChange={(e) => setType(e.target.value)}
+                      className="w-full h-[46px] px-3.5 pr-9 rounded-[10px] text-[14px] focus:outline-none appearance-none cursor-pointer"
+                    >
+                      {entityTypeOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
+                    ABN / ACN <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={abn}
+                    onChange={(e) => setAbn(e.target.value)}
+                    placeholder="e.g. 64 901 823 441"
+                    className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                  />
                 </div>
               </div>
+            )}
 
-              <div>
-                <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                  ABN / ACN <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={abn}
-                  onChange={(e) => setAbn(e.target.value)}
-                  placeholder="e.g. 64 901 823 441"
-                  className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
-                />
-              </div>
-            </div>
+            {isIndividual && (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
+                    Email Address <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter email address"
+                    className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                  />
+                </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                  Email Address <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter email address"
-                  className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
-                />
+                <div>
+                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
+                    Phone Number <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="5985554445"
+                    className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                  />
+                </div>
               </div>
-
-              <div>
-                <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                  Phone Number <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="5985554445"
-                  className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
-                />
-              </div>
-            </div>
+            )}
 
             <div>
               <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                DOB or Registration Date <span className="text-red-500">*</span>
+                {isIndividual ? "DOB" : "Registration Date"}{" "}
+                <span className="text-red-500">*</span>
               </label>
-              <div className="relative">
-                <input
-                  ref={dateInputRef}
-                  type="date"
-                  required
-                  max={new Date().toISOString().split("T")[0]}
-                  value={regDate}
-                  onChange={(e) => setRegDate(e.target.value)}
-                  onClick={() => {
-                    try {
-                      dateInputRef.current?.showPicker();
-                    } catch {}
-                  }}
-                  className="w-full h-[46px] px-3.5 pr-10 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-                />
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onClick={() => {
-                    try {
-                      dateInputRef.current?.showPicker();
-                    } catch {
-                      dateInputRef.current?.focus();
-                    }
-                  }}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
-                >
-                  <img
-                    src="/images/household/calendar-input.png"
-                    alt=""
-                    width={18}
-                    height={18}
-                    className="w-[18px] h-[18px] object-contain shrink-0"
-                  />
-                </button>
-              </div>
+              <DateInput
+                required
+                maxToday
+                value={regDate}
+                onChange={setRegDate}
+                placeholder="DD/MM/YYYY"
+                className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+              />
             </div>
           </div>
 

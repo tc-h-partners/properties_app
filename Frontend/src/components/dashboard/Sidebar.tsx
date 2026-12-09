@@ -85,17 +85,16 @@ export default function Sidebar({
       }`}
     >
       {/* Top Section: Logo & Navigation */}
-      <div className="flex flex-col gap-[33px]">
+      <div className="flex flex-col gap-[42px]">
         {/* Top Logo */}
-        <div className="flex items-center justify-start pl-1">
+        <div className="flex items-center justify-start">
           <Link href="/dashboard" className="block">
-            <Image
-              src="/images/logo-cfo.png"
+            <img
+              src="/images/logo-cfo.svg"
               alt="Property Investor CFO"
-              width={160}
+              width={176}
               height={37}
-              priority
-              className="object-contain"
+              className="w-[176px] h-[37px] opacity-100 object-contain"
             />
           </Link>
         </div>
@@ -195,14 +194,13 @@ export default function Sidebar({
       </div>
 
       {/* Bottom Section: tc&h Partners Logo */}
-      <div className="pt-6 flex flex-col items-start px-2">
-        <Image
-          src="/images/logo-tch-partners.png"
+      <div className="pt-6 flex flex-col items-start">
+        <img
+          src="/images/logo-tch-partners.svg"
           alt="tc&h Partners"
-          width={125}
-          height={55}
-          priority
-          className="object-contain"
+          width={185}
+          height={83}
+          className="w-[185px] h-[83px] opacity-100 object-contain"
         />
       </div>
     </aside>

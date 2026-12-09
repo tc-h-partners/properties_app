@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, ExternalLink } from "lucide-react";
-import { DeleteIcon } from "@/components/ui/ActionIcons";
+import { Plus, X } from "lucide-react";
+import { EditIcon } from "@/components/ui/ActionIcons";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
 import AddHouseholdModal from "@/components/household/AddHouseholdModal";
@@ -12,7 +12,7 @@ import ScreenLoader from "@/components/ui/ScreenLoader";
 import {
   fetchHouseholds,
   createHouseholdApi,
-  deleteHouseholdApi,
+  updateHouseholdApi,
   setActiveHouseholdInfo,
 } from "@/lib/api";
 
@@ -27,6 +27,31 @@ interface HouseholdRow {
     | "Locked (Pending Review)"
     | "Available (Unacknowledged)";
   workflowStatus: "COMPLETED" | "IN PROGRESS";
+  reviewsByYear?: Record<
+    number,
+    {
+      reviewStatus: "COMPLETED" | "NOT STARTED" | "IN PROGRESS";
+      reviewDate: string;
+      workflowStatus: "COMPLETED" | "IN PROGRESS";
+    }
+  >;
+}
+
+type HouseholdTab = "All" | "In Progress" | "Not Started" | "Completed";
+
+function parseFyYear(fyStr: string | null | undefined): number | null {
+  if (!fyStr || fyStr === "All FYs") return null;
+  const digits = String(fyStr).replace(/[^0-9]/g, "");
+  const num = Number(digits);
+  return digits.length >= 4 && !isNaN(num) ? num : null;
+}
+
+function mapRawStatus(
+  rawTchStatus?: string
+): HouseholdRow["reviewStatus"] {
+  if (rawTchStatus === "COMPLETED") return "COMPLETED";
+  if (rawTchStatus === "IN_PROGRESS") return "IN PROGRESS";
+  return "NOT STARTED";
 }
 
 const DEFAULT_HOUSEHOLDS: HouseholdRow[] = [
@@ -96,8 +121,8 @@ const DEFAULT_HOUSEHOLDS: HouseholdRow[] = [
 ];
 
 function mapDbHouseholdToRow(h: any): HouseholdRow {
-  const latestReview =
-    Array.isArray(h.reviews) && h.reviews.length > 0 ? h.reviews[0] : null;
+  const reviewsList = Array.isArray(h.reviews) ? h.reviews : [];
+  const latestReview = reviewsList.length > 0 ? reviewsList[0] : null;
   const fy = latestReview?.financialYear
     ? `FY${latestReview.financialYear}`
     : h.initialReviewYear
@@ -105,12 +130,7 @@ function mapDbHouseholdToRow(h: any): HouseholdRow {
     : "FY2026";
 
   const rawTchStatus = latestReview?.tchReviewStatus || "NOT_STARTED";
-  const reviewStatus: HouseholdRow["reviewStatus"] =
-    rawTchStatus === "COMPLETED"
-      ? "COMPLETED"
-      : rawTchStatus === "IN_PROGRESS"
-      ? "IN PROGRESS"
-      : "NOT STARTED";
+  const reviewStatus = mapRawStatus(rawTchStatus);
 
   const workflowStatus: HouseholdRow["workflowStatus"] =
     rawTchStatus === "COMPLETED" ? "COMPLETED" : "IN PROGRESS";
@@ -127,6 +147,23 @@ function mapDbHouseholdToRow(h: any): HouseholdRow {
       ? "Acknowledged"
       : "Locked (Pending Review)");
 
+  const reviewsByYear: NonNullable<HouseholdRow["reviewsByYear"]> = {};
+  for (const r of reviewsList) {
+    if (typeof r?.financialYear === "number") {
+      const rStatus = mapRawStatus(r.tchReviewStatus);
+      const rDate =
+        r.reviewDateStr ||
+        (r.reviewDate
+          ? new Date(r.reviewDate).toISOString().split("T")[0]
+          : "2026-10-06");
+      reviewsByYear[r.financialYear] = {
+        reviewStatus: rStatus,
+        reviewDate: rDate,
+        workflowStatus: rStatus === "COMPLETED" ? "COMPLETED" : "IN PROGRESS",
+      };
+    }
+  }
+
   return {
     id: h.id,
     name: (h.householdName || "UNNAMED HOUSEHOLD").toUpperCase(),
@@ -135,6 +172,7 @@ function mapDbHouseholdToRow(h: any): HouseholdRow {
     reviewDate,
     executiveReport,
     workflowStatus,
+    reviewsByYear,
   };
 }
 
@@ -145,25 +183,17 @@ export default function HouseholdPage() {
   const [households, setHouseholds] = useState<HouseholdRow[]>(DEFAULT_HOUSEHOLDS);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTab, setSelectedTab] = useState<
-    "All" | "In Progress" | "Completed"
-  >("All");
+  const [selectedTab, setSelectedTab] = useState<HouseholdTab>("All");
+  const [selectedFy, setSelectedFy] = useState<string | null>(null);
 
   const [sortField, setSortField] = useState<keyof HouseholdRow | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
-  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close kebab menu on outside click
-  useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setActiveMenuId(null);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  const [editingHousehold, setEditingHousehold] = useState<HouseholdRow | null>(
+    null
+  );
+  const [editNameValue, setEditNameValue] = useState("");
+  const [isSavingName, setIsSavingName] = useState(false);
+  const [editNameError, setEditNameError] = useState<string | null>(null);
 
   const loadHouseholdsFromDb = useCallback(async () => {
     setLoading(true);
@@ -189,23 +219,68 @@ export default function HouseholdPage() {
       const q = params.get("search");
       if (q) setSearchQuery(q);
       const tab = params.get("tab");
-      if (tab === "Completed" || tab === "In Progress") {
+      if (
+        tab === "Completed" ||
+        tab === "In Progress" ||
+        tab === "Not Started" ||
+        tab === "All"
+      ) {
         setSelectedTab(tab);
+      }
+      const fy = params.get("fy");
+      if (fy && parseFyYear(fy) !== null) {
+        setSelectedFy(fy);
       }
     }
     loadHouseholdsFromDb();
   }, [loadHouseholdsFromDb]);
 
+  const displayedHouseholds = useMemo(() => {
+    const targetYear = parseFyYear(selectedFy);
+    if (targetYear === null) return households;
+
+    return households.map((h) => {
+      if (h.reviewsByYear) {
+        const fyReview = h.reviewsByYear[targetYear];
+        if (fyReview) {
+          return {
+            ...h,
+            reviewYear: `FY${targetYear}`,
+            reviewStatus: fyReview.reviewStatus,
+            reviewDate: fyReview.reviewDate,
+            workflowStatus: fyReview.workflowStatus,
+          };
+        }
+        return {
+          ...h,
+          reviewYear: `FY${targetYear}`,
+          reviewStatus: "NOT STARTED" as const,
+          workflowStatus: "IN PROGRESS" as const,
+        };
+      }
+      // Fallback for static/mock rows without reviewsByYear
+      const rowYear = parseFyYear(h.reviewYear);
+      if (rowYear === targetYear) return h;
+      return {
+        ...h,
+        reviewYear: `FY${targetYear}`,
+        reviewStatus: "NOT STARTED" as const,
+        workflowStatus: "IN PROGRESS" as const,
+      };
+    });
+  }, [households, selectedFy]);
+
   const filteredHouseholds = useMemo(() => {
-    const list = households.filter((h) => {
+    const list = displayedHouseholds.filter((h) => {
       const matchesSearch =
         h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         h.reviewYear.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesTab =
         selectedTab === "All" ||
-        (selectedTab === "In Progress" && h.workflowStatus === "IN PROGRESS") ||
-        (selectedTab === "Completed" && h.workflowStatus === "COMPLETED");
+        (selectedTab === "In Progress" && h.reviewStatus === "IN PROGRESS") ||
+        (selectedTab === "Not Started" && h.reviewStatus === "NOT STARTED") ||
+        (selectedTab === "Completed" && h.reviewStatus === "COMPLETED");
 
       return matchesSearch && matchesTab;
     });
@@ -219,7 +294,7 @@ export default function HouseholdPage() {
         ? valA.localeCompare(valB)
         : valB.localeCompare(valA);
     });
-  }, [households, searchQuery, selectedTab, sortField, sortDirection]);
+  }, [displayedHouseholds, searchQuery, selectedTab, sortField, sortDirection]);
 
   const handleSort = (field: keyof HouseholdRow) => {
     if (sortField === field) {
@@ -253,15 +328,47 @@ export default function HouseholdPage() {
     }
   };
 
-  const handleDeleteHousehold = async (id: string) => {
-    setActiveMenuId(null);
+  const handleOpenEditName = (row: HouseholdRow) => {
+    setEditingHousehold(row);
+    setEditNameValue(row.name);
+    setEditNameError(null);
+  };
+
+  const handleCloseEditName = () => {
+    if (isSavingName) return;
+    setEditingHousehold(null);
+    setEditNameValue("");
+    setEditNameError(null);
+  };
+
+  const handleSaveHouseholdName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingHousehold) return;
+    const trimmed = editNameValue.trim();
+    if (!trimmed) {
+      setEditNameError("Household name cannot be empty.");
+      return;
+    }
+
+    setIsSavingName(true);
+    setEditNameError(null);
     try {
-      await deleteHouseholdApi(id);
-      setHouseholds((prev) => prev.filter((h) => h.id !== id));
+      await updateHouseholdApi(editingHousehold.id, {
+        householdName: trimmed,
+      });
+      const updatedDisplayName = trimmed.toUpperCase();
+      setHouseholds((prev) =>
+        prev.map((h) =>
+          h.id === editingHousehold.id ? { ...h, name: updatedDisplayName } : h
+        )
+      );
+      setEditingHousehold(null);
+      setEditNameValue("");
     } catch (err) {
-      console.error("Failed to delete household:", err);
-      // Still remove locally if mock id
-      setHouseholds((prev) => prev.filter((h) => h.id !== id));
+      console.error("Failed to update household name:", err);
+      setEditNameError("Failed to update household name. Please try again.");
+    } finally {
+      setIsSavingName(false);
     }
   };
 
@@ -327,38 +434,37 @@ export default function HouseholdPage() {
               </div>
             </div>
 
-            {/* Right: Filter Pills matching Figma */}
-            <div className="bg-[#F2F1F2] rounded-[8px] p-[3px] flex items-center gap-1 self-start md:self-auto shrink-0">
-              <button
-                onClick={() => setSelectedTab("All")}
-                className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                  selectedTab === "All"
-                    ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
-                    : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
-                }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setSelectedTab("In Progress")}
-                className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                  selectedTab === "In Progress"
-                    ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
-                    : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
-                }`}
-              >
-                In Progress
-              </button>
-              <button
-                onClick={() => setSelectedTab("Completed")}
-                className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                  selectedTab === "Completed"
-                    ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
-                    : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
-                }`}
-              >
-                Completed
-              </button>
+            {/* Right: Active FY Filter Chip + Filter Pills */}
+            <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto shrink-0">
+              {selectedFy && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedFy(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#EBF4FF] text-[#0E2841] border border-[#BFDBFE] text-[12.5px] font-['Poppins',sans-serif] font-medium hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+                  title="Clear Financial Year filter"
+                >
+                  <span>{selectedFy}</span>
+                  <X className="w-3.5 h-3.5 text-[#0E2841]/70" />
+                </button>
+              )}
+
+              <div className="bg-[#F2F1F2] rounded-[8px] p-[3px] flex items-center gap-1 shrink-0">
+                {(
+                  ["All", "Completed", "In Progress", "Not Started"] as const
+                ).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setSelectedTab(tab)}
+                    className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
+                      selectedTab === tab
+                        ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
+                        : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -569,7 +675,7 @@ export default function HouseholdPage() {
                         </span>
                       </td>
 
-                      {/* Actions: Eye Pill and 3-dots Kebab Button */}
+                      {/* Actions: View and Edit Household Name */}
                       <td className="py-4 px-3 text-right">
                         <div className="relative inline-flex items-center justify-end gap-[5px]">
                           {/* View Button */}
@@ -588,55 +694,16 @@ export default function HouseholdPage() {
                             />
                           </Link>
 
-                          {/* Kebab More Menu Button */}
-                          <div className="relative">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setActiveMenuId((prev) =>
-                                  prev === row.id ? null : row.id
-                                )
-                              }
-                              className="w-[24px] h-[24px] rotate-0 opacity-100 gap-[10px] rounded-[8px] p-[10px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors cursor-pointer"
-                              title="More Options"
-                            >
-                              <img
-                                src="/images/household/more-vertical-icon.svg"
-                                alt="More Options"
-                                width={12}
-                                height={12}
-                                className="w-[12px] h-[12px] max-w-none shrink-0 object-contain"
-                              />
-                            </button>
-
-                            {/* Dropdown Menu */}
-                            {activeMenuId === row.id && (
-                              <div
-                                ref={menuRef}
-                                className="absolute right-0 top-full mt-1.5 w-[160px] bg-white rounded-[10px] border border-[#E2E8F0] shadow-lg py-1.5 z-50 select-none text-left"
-                              >
-                                <Link
-                                  href={`/household/${row.id}`}
-                                  onClick={() => {
-                                    setActiveHouseholdInfo(row.id, row.name);
-                                    setActiveMenuId(null);
-                                  }}
-                                  className="flex items-center gap-2 px-3.5 py-2 text-[13px] text-[#1E1E1E] hover:bg-[#F8FAFC] transition-colors"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5 text-[#6B7280]" />
-                                  <span>Open Details</span>
-                                </Link>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteHousehold(row.id)}
-                                  className="w-full flex items-center gap-2 px-3.5 py-2 text-[13px] text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left"
-                                >
-                                  <DeleteIcon className="w-3.5 h-3.5 text-red-500" />
-                                  <span>Delete</span>
-                                </button>
-                              </div>
-                            )}
-                          </div>
+                          {/* Edit Household Name Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditName(row)}
+                            className="w-[24px] h-[24px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] text-[#0E2841] flex items-center justify-center transition-colors cursor-pointer"
+                            title="Edit Household Name"
+                            aria-label="Edit Household Name"
+                          >
+                            <EditIcon size={12} />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -656,6 +723,78 @@ export default function HouseholdPage() {
         onClose={() => setIsModalOpen(false)}
         onAddHousehold={handleAddHousehold}
       />
+
+      {/* Edit Household Name Modal */}
+      {editingHousehold && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={handleCloseEditName}
+        >
+          <div
+            className="w-full max-w-[440px] bg-white rounded-[14px] shadow-[0px_20px_50px_rgba(14,40,65,0.2)] border border-[#E2E8F0] p-6 select-text"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px]">
+                Edit Household Name
+              </h2>
+              <button
+                type="button"
+                onClick={handleCloseEditName}
+                disabled={isSavingName}
+                className="w-8 h-8 rounded-full hover:bg-[#F1F5F9] flex items-center justify-center text-[#64748B] transition-colors cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveHouseholdName} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="edit-household-name"
+                  className="block font-['Poppins',sans-serif] text-[13px] font-medium text-[#334155] mb-1.5"
+                >
+                  Household Name
+                </label>
+                <input
+                  id="edit-household-name"
+                  type="text"
+                  value={editNameValue}
+                  onChange={(e) => setEditNameValue(e.target.value)}
+                  placeholder="Enter household name"
+                  autoFocus
+                  disabled={isSavingName}
+                  className="w-full h-[42px] px-3.5 rounded-[8px] border border-[#CBD5E1] font-['Poppins',sans-serif] text-[14px] text-[#0E2841] focus:outline-none focus:border-[#0E2841] focus:ring-2 focus:ring-[#0E2841]/10"
+                />
+                {editNameError && (
+                  <p className="mt-1.5 text-[12px] text-red-600 font-['Poppins',sans-serif]">
+                    {editNameError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={handleCloseEditName}
+                  disabled={isSavingName}
+                  className="h-[38px] px-4 rounded-[8px] border border-[#CBD5E1] text-[#475569] hover:bg-[#F8FAFC] font-['Poppins',sans-serif] text-[13px] font-medium transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingName || !editNameValue.trim()}
+                  className="h-[38px] px-4 rounded-[8px] bg-[#0E2841] hover:bg-[#183654] disabled:opacity-50 text-white font-['Poppins',sans-serif] text-[13px] font-medium transition-colors cursor-pointer"
+                >
+                  {isSavingName ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
