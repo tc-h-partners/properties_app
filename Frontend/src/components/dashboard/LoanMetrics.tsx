@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import { LoanCategory } from "./LoanListModal";
 
@@ -31,8 +31,6 @@ export default function LoanMetrics({
   metrics,
   onSelectCategory,
 }: LoanMetricsProps) {
-  const [selectedCategory, setSelectedCategory] = useState<LoanCategory>("total");
-
   const totalLoan = metrics?.totalLoan ?? 0;
   const tchLoans = metrics?.tchLoans ?? 0;
   const tchPct = metrics?.tchPortfolioPct ?? 0;
@@ -47,17 +45,14 @@ export default function LoanMetrics({
   const settlementDateNearest = metrics?.settlementDateNearest || "----";
 
   const handleSelect = (category: LoanCategory) => {
-    setSelectedCategory(category);
     onSelectCategory?.(category);
   };
 
-  const getCardClasses = (category: LoanCategory) => {
-    const isActive = selectedCategory === category;
+  const getCardClasses = () => {
     return [
-      "relative rounded-[12px] px-4 py-4 flex items-center gap-[15px] transition-all duration-150 cursor-pointer group active:scale-[0.99]",
-      isActive
-        ? "bg-[#EBF4FF] border border-[#5B9BD5] shadow-[0px_2px_10px_rgba(59,130,246,0.08)]"
-        : "bg-[#F7F9FB] border border-transparent hover:bg-[#EBF4FF]/60 hover:border-[#93C5FD]",
+      "relative rounded-[12px] px-4 py-4 flex items-center gap-[15px] transition-all duration-200 cursor-pointer group active:scale-[0.99]",
+      "bg-[#F7F9FB] border border-transparent",
+      "hover:bg-gradient-to-r hover:from-[#E7F1FE] hover:to-[#CCE2FD] hover:border-[#9AC2EE] hover:shadow-[0px_4px_14px_rgba(59,130,246,0.10)]",
     ].join(" ");
   };
 
@@ -86,7 +81,7 @@ export default function LoanMetrics({
               handleSelect("total");
             }
           }}
-          className={getCardClasses("total")}
+          className={getCardClasses()}
           title="Click to view all loan facilities"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
@@ -123,7 +118,7 @@ export default function LoanMetrics({
               handleSelect("tch");
             }
           }}
-          className={getCardClasses("tch")}
+          className={getCardClasses()}
           title="Click to view TC&H loan facilities"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
@@ -163,7 +158,7 @@ export default function LoanMetrics({
               handleSelect("non-tch");
             }
           }}
-          className={getCardClasses("non-tch")}
+          className={getCardClasses()}
           title="Click to view external non-TC&H household loans"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
@@ -200,7 +195,7 @@ export default function LoanMetrics({
               handleSelect("settlement");
             }
           }}
-          className={getCardClasses("settlement")}
+          className={getCardClasses()}
           title="Click to view loans by settlement & maturity dates"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
@@ -242,7 +237,7 @@ export default function LoanMetrics({
               handleSelect("fixed-expiry");
             }
           }}
-          className={getCardClasses("fixed-expiry")}
+          className={getCardClasses()}
           title="Click to view loans with fixed rate expiring in 6 months"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
@@ -279,7 +274,7 @@ export default function LoanMetrics({
               handleSelect("io-expiry");
             }
           }}
-          className={getCardClasses("io-expiry")}
+          className={getCardClasses()}
           title="Click to view loans with interest-only expiring in 6 months"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">

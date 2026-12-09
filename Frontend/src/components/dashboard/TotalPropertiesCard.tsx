@@ -16,7 +16,7 @@ export default function TotalPropertiesCard({
   return (
     <Link
       href="/household"
-      className="bg-[#F7F9FB] border border-[rgba(14,40,65,0.05)] h-[94px] overflow-clip relative rounded-[14px] flex items-center px-[22px] transition-all hover:border-[rgba(14,40,65,0.14)] hover:shadow-[0px_4px_14px_rgba(14,40,65,0.05)] cursor-pointer group w-full"
+      className="bg-[#F7F9FB] border border-[rgba(14,40,65,0.05)] h-[94px] overflow-clip relative rounded-[14px] flex items-center px-[22px] transition-all duration-200 hover:bg-gradient-to-r hover:from-[#E7F1FE] hover:to-[#CCE2FD] hover:border-[#9AC2EE] hover:shadow-[0px_4px_14px_rgba(59,130,246,0.10)] cursor-pointer group w-full"
     >
       {/* Left Content */}
       <div className="flex gap-[16px] items-center z-10 min-w-0">
