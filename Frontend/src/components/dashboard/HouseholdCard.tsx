@@ -12,10 +12,10 @@ export default function HouseholdCard({ totalHouseholds = 0 }: HouseholdCardProp
   return (
     <Link
       href="/household"
-      className="bg-[#F7F9FB] border border-[rgba(14,40,65,0.05)] h-[94px] overflow-clip relative rounded-[14px] flex items-center px-[22px] transition-all hover:border-[rgba(14,40,65,0.14)] hover:shadow-[0px_4px_14px_rgba(14,40,65,0.05)] cursor-pointer group w-full sm:w-[340px] shrink-0"
+      className="bg-[#F7F9FB] border border-[rgba(14,40,65,0.05)] h-[94px] overflow-clip relative rounded-[14px] flex items-center px-[22px] transition-all hover:border-[rgba(14,40,65,0.14)] hover:shadow-[0px_4px_14px_rgba(14,40,65,0.05)] cursor-pointer group w-full"
     >
       {/* Left Content */}
-      <div className="flex gap-[16px] items-center z-10">
+      <div className="flex gap-[16px] items-center z-10 min-w-0">
         {/* Circle Icon Badge */}
         <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] flex items-center justify-center rounded-full size-[46px] shrink-0">
           <div className="size-[21px] relative shrink-0">
@@ -30,24 +30,24 @@ export default function HouseholdCard({ totalHouseholds = 0 }: HouseholdCardProp
         </div>
 
         {/* Text Details */}
-        <div className="flex flex-col items-start justify-center gap-1">
-          <p className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px] leading-tight">
+        <div className="flex flex-col items-start justify-center gap-1 min-w-0">
+          <p className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[15.5px] leading-tight truncate">
             Household
           </p>
-          <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] leading-none">
+          <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[20px] leading-none">
             {totalHouseholds}
           </p>
         </div>
       </div>
 
       {/* Right: Watermark Icon */}
-      <div className="absolute right-[14px] bottom-[-6px] w-[76px] h-[76px] pointer-events-none select-none opacity-30">
+      <div className="absolute right-[12px] bottom-[-4px] w-[66px] h-[63px] pointer-events-none select-none opacity-45">
         <Image
-          src="/images/dashboard/family-watermark.svg"
+          src="/images/dashboard/household-watermark.svg"
           alt=""
-          width={76}
-          height={76}
-          className="w-[76px] h-[76px] object-contain"
+          width={66}
+          height={63}
+          className="w-[66px] h-[63px] object-contain"
         />
       </div>
     </Link>

@@ -46,7 +46,7 @@ export default function SearchCard({
   return (
     <form
       onSubmit={handleSearch}
-      className="bg-white border border-[#EAEFF4] shadow-[0px_4px_16px_rgba(14,40,65,0.06),0px_1px_3px_rgba(14,40,65,0.03)] hover:border-[#D5DCE4] hover:shadow-[0px_6px_20px_rgba(14,40,65,0.08)] focus-within:border-[#0E2841] focus-within:shadow-[0px_6px_20px_rgba(14,40,65,0.1)] transition-all flex items-center px-[16px] gap-[12px] cursor-text w-full sm:w-[310px] h-[46px] rounded-[12px]"
+      className="bg-white border border-[#EAEFF4] shadow-[0px_4px_16px_rgba(14,40,65,0.06),0px_1px_3px_rgba(14,40,65,0.03)] hover:border-[#D5DCE4] hover:shadow-[0px_6px_20px_rgba(14,40,65,0.08)] focus-within:border-[#0E2841] focus-within:shadow-[0px_6px_20px_rgba(14,40,65,0.1)] transition-all flex items-center px-[16px] gap-[12px] cursor-text w-full h-[46px] rounded-[12px]"
     >
       <img
         src="/images/ui/search-icon.png"

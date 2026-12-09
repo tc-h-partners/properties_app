@@ -141,10 +141,22 @@ export default function DashboardPage() {
                 </h1>
               </div>
 
-              {/* Top Row: Household Card + Standalone Search */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-6 mb-7">
-                <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 0} />
-                <SearchCard placeholder="Search household, property, loan..." />
+              {/* Top Row: Household Card + Total Properties Card + Search */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-7">
+                <div className="lg:col-span-7 xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 0} />
+                  <TotalPropertiesCard
+                    totalProperties={totalPropertiesCount}
+                    totalValuation={totalValuationStr}
+                  />
+                </div>
+                <div className="lg:col-span-5 xl:col-span-4 flex items-center">
+                  <SearchCard
+                    placeholder="Search household, property, loan..."
+                    value={propertySearchQuery}
+                    onChange={setPropertySearchQuery}
+                  />
+                </div>
               </div>
 
               {/* Main Grid: Loan Metrics (Left) & Review Status (Right) */}
@@ -167,20 +179,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Row 3: Total Properties Card + Standalone Search */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-6 mb-7">
-                <TotalPropertiesCard
-                  totalProperties={totalPropertiesCount}
-                  totalValuation={totalValuationStr}
-                />
-                <SearchCard
-                  placeholder="Search household, property, loan..."
-                  value={propertySearchQuery}
-                  onChange={setPropertySearchQuery}
-                />
-              </div>
-
-              {/* Row 4: Total Properties Table */}
+              {/* Row 3: Total Properties Table */}
               <TotalPropertiesTable
                 totalCount={totalPropertiesCount}
                 properties={properties}

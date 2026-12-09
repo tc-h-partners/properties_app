@@ -5151,10 +5151,10 @@ interface ReviewPropertyCard {
                         <div className="flex flex-col gap-[6px]">
                           <div className="flex items-center gap-[7px]">
                             <img
-                              src="/images/review/f4098.svg"
+                              src="/images/household/bedrooms-icon.svg"
                               alt=""
-                              width={19.68}
-                              height={19.68}
+                              width={20}
+                              height={20}
                               className="shrink-0"
                             />
                             <span className="font-medium text-[#1a1c1e] text-[13px]">
@@ -5168,10 +5168,10 @@ interface ReviewPropertyCard {
                         <div className="flex flex-col gap-[6px]">
                           <div className="flex items-center gap-[7px]">
                             <img
-                              src="/images/review/70fd5.svg"
+                              src="/images/household/bathrooms-icon.svg"
                               alt=""
-                              width={19.68}
-                              height={19.68}
+                              width={20}
+                              height={20}
                               className="shrink-0"
                             />
                             <span className="font-medium text-[#1a1c1e] text-[13px]">
@@ -5184,12 +5184,12 @@ interface ReviewPropertyCard {
                         </div>
                         <div className="flex flex-col gap-[6px]">
                           <div className="flex items-center gap-[7px]">
-                            <span className="w-[19.68px] h-[19.68px] inline-flex items-center justify-center shrink-0">
+                            <span className="w-[20px] h-[20px] inline-flex items-center justify-center shrink-0">
                               <img
-                                src="/images/review/08785.svg"
+                                src="/images/household/total-area-icon.svg"
                                 alt=""
-                                width={16.4}
-                                height={16.4}
+                                width={17}
+                                height={17}
                                 className="shrink-0"
                               />
                             </span>
@@ -5203,13 +5203,15 @@ interface ReviewPropertyCard {
                         </div>
                         <div className="flex flex-col gap-[6px]">
                           <div className="flex items-center gap-[7px]">
-                            <img
-                              src="/images/review/a544d.svg"
-                              alt=""
-                              width={19.68}
-                              height={19.68}
-                              className="shrink-0"
-                            />
+                            <span className="w-[20px] h-[20px] inline-flex items-center justify-center shrink-0">
+                              <img
+                                src="/images/household/garages-icon.svg"
+                                alt=""
+                                width={18}
+                                height={18}
+                                className="shrink-0"
+                              />
+                            </span>
                             <span className="font-medium text-[#1a1c1e] text-[13px]">
                               {currentProperty.garages}
                             </span>

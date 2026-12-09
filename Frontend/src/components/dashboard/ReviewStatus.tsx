@@ -173,16 +173,13 @@ export default function ReviewStatus({
         </div>
       </div>
 
-      {/* Top Divider */}
-      <div className="h-[1px] w-full bg-[#EEF2F6] my-4" />
-
       {/* 4 Status Cards */}
-      <div className="space-y-3">
+      <div className="space-y-3 mt-5">
         {statusItems.map((item) => (
           <Link
             key={item.title}
             href={item.href}
-            className="bg-[#F7F9FB] hover:bg-[#EFF5FA] border border-transparent hover:border-[#CBD5E1] rounded-[12px] px-4 py-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+            className="bg-[#F7F9FB] hover:bg-[#EFF5FA] border border-[#E6EDF4] hover:border-[#CBD5E1] rounded-[12px] px-4 py-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer group"
           >
             <div className="flex items-center gap-[15px] min-w-0 flex-1">
               <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
