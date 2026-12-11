@@ -194,13 +194,13 @@ export default function Sidebar({
       </div>
 
       {/* Bottom Section: tc&h Partners Logo */}
-      <div className="pt-6 flex flex-col items-start">
+      <div className="pt-6 -mx-[10px] flex flex-col items-start">
         <img
           src="/images/logo-tch-partners.svg"
           alt="tc&h Partners"
-          width={185}
-          height={83}
-          className="w-[185px] h-[83px] opacity-100 object-contain"
+          width={205}
+          height={70}
+          className="w-[205.3333282470703px] h-[70px] rotate-0 opacity-100 object-contain"
         />
       </div>
     </aside>
