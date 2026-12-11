@@ -695,6 +695,15 @@ export class ClientsService {
           },
         });
       }
+      if (
+        latestReview.tchReviewStatus !== WorkflowStatus.COMPLETED &&
+        latestReview.finDataStatus === WorkflowStatus.COMPLETED
+      ) {
+        await this.prisma.annualReview.update({
+          where: { id: latestReview.id },
+          data: { finDataStatus: WorkflowStatus.IN_PROGRESS },
+        });
+      }
     }
 
     return this.prisma.property.findUnique({
@@ -876,6 +885,15 @@ export class ClientsService {
             offsetBalance: offset,
             interestRate: rateDecimal,
           },
+        });
+      }
+      if (
+        latestReview.tchReviewStatus !== WorkflowStatus.COMPLETED &&
+        latestReview.finDataStatus === WorkflowStatus.COMPLETED
+      ) {
+        await this.prisma.annualReview.update({
+          where: { id: latestReview.id },
+          data: { finDataStatus: WorkflowStatus.IN_PROGRESS },
         });
       }
     }

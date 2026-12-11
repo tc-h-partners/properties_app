@@ -215,6 +215,8 @@ export class ReviewsService {
       results.push(record);
     }
 
+    await this.recalculateFinDataStatus(reviewId, review.householdId);
+
     return results;
   }
 
@@ -277,7 +279,63 @@ export class ReviewsService {
       results.push(record);
     }
 
+    await this.recalculateFinDataStatus(reviewId, review.householdId);
+
     return results;
+  }
+
+  private async recalculateFinDataStatus(reviewId: string, householdId: string) {
+    const properties = await this.prisma.property.findMany({
+      where: { householdId, isActive: true },
+      include: {
+        loans: { where: { isActive: true } },
+      },
+    });
+    const loans = properties.flatMap((p) => p.loans);
+
+    const [propertySnapshots, loanSnapshots] = await Promise.all([
+      this.prisma.propertyFinancialSnapshot.findMany({
+        where: { annualReviewId: reviewId, snapshotPoint: SnapshotPoint.REVIEW_DATE },
+      }),
+      this.prisma.loanFinancialSnapshot.findMany({
+        where: { annualReviewId: reviewId, snapshotPoint: SnapshotPoint.REVIEW_DATE },
+      }),
+    ]);
+
+    const hasItems = properties.length > 0 || loans.length > 0;
+    const allPropsCompleted = properties.every((prop) => {
+      const snap = propertySnapshots.find((s) => s.propertyId === prop.id);
+      if (!snap) return false;
+      const details = (snap.detailsJson as Record<string, any> | null) || {};
+      const statusNorm = String(snap.status || '').toLowerCase();
+      return Boolean(details.userCompleted || statusNorm === 'completed');
+    });
+
+    const allMarketUpdated = properties.every((prop) => {
+      const snap = propertySnapshots.find((s) => s.propertyId === prop.id);
+      if (!snap) return false;
+      const details = (snap.detailsJson as Record<string, any> | null) || {};
+      return Boolean(details.marketDataUpdated);
+    });
+
+    const allLoansCompleted = loans.every((loan) => {
+      const snap = loanSnapshots.find((s) => s.loanId === loan.id);
+      if (!snap) return false;
+      const statusNorm = String(snap.status || '').toLowerCase();
+      return statusNorm === 'completed';
+    });
+
+    const nextStatus =
+      hasItems && allPropsCompleted && allMarketUpdated && allLoansCompleted
+        ? WorkflowStatus.COMPLETED
+        : WorkflowStatus.IN_PROGRESS;
+
+    await this.prisma.annualReview.update({
+      where: { id: reviewId },
+      data: { finDataStatus: nextStatus },
+    });
+
+    return nextStatus;
   }
 
   async updateFinDataStatus(

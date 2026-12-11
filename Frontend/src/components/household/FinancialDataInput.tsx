@@ -89,6 +89,24 @@ function cleanMoneyInput(val: string): string {
   return cleaned;
 }
 
+function cleanPercentInput(val: string): string {
+  if (!val) return "";
+  let cleaned = val.replace(/[^0-9.]/g, "");
+  const parts = cleaned.split(".");
+  if (parts.length > 2) {
+    cleaned = `${parts[0]}.${parts.slice(1).join("")}`;
+  }
+  cleaned = cleaned.replace(/^0+([1-9])/, "$1");
+  return cleaned;
+}
+
+function formatPercentInput(val: string): string {
+  const cleaned = cleanPercentInput(val);
+  if (!cleaned) return "";
+  const trimmed = cleaned.endsWith(".") ? cleaned.slice(0, -1) : cleaned;
+  return trimmed ? `${trimmed}%` : "";
+}
+
 function formatSavedDateTime(d?: any): string {
   if (!d) return "";
   const date = new Date(d);
@@ -682,7 +700,9 @@ export default function FinancialDataInput({
           ? "----"
           : fmtMoney(revSnap?.marketWeeklyRent || wkRent),
         status: (
-          revSnap?.detailsJson?.userCompleted
+          revSnap?.detailsJson?.userCompleted ||
+          revSnap?.status === "Completed" ||
+          revSnap?.status === "COMPLETED"
             ? "Completed"
             : revSnap?.status === "In Progress" || revSnap?.status === "IN_PROGRESS"
             ? "In Progress"
@@ -762,6 +782,8 @@ export default function FinancialDataInput({
           offsetEofy: eofyOffset > 0 ? fmtMoney(eofyOffset) : "",
           offsetReview: revOffset > 0 ? fmtMoney(revOffset) : "",
           status: (
+            revSnap?.status === "Completed" ||
+            revSnap?.status === "COMPLETED" ||
             revSnap?.detailsJson?.userCompleted
               ? "Completed"
               : revSnap?.status === "In Progress" || revSnap?.status === "IN_PROGRESS"
@@ -1008,7 +1030,11 @@ export default function FinancialDataInput({
     );
 
     // Load Expense Classification field values from DB or detailsJson
-    const isUserCompleted = Boolean(savedExp?.userCompleted);
+    const isUserCompleted = Boolean(
+      savedExp?.userCompleted ||
+        rev?.status === "Completed" ||
+        rev?.status === "COMPLETED"
+    );
     const propStatus = isUserCompleted
       ? "Completed"
       : rev?.status === "In Progress" || rev?.status === "IN_PROGRESS"
@@ -1120,9 +1146,65 @@ export default function FinancialDataInput({
     }
   };
 
+  const computeAllUnderlyingCompleted = (overrides?: {
+    propertyId?: string;
+    propertyStatus?: string;
+    loanId?: string;
+    loanStatus?: string;
+    marketUpdatedPropertyId?: string;
+  }) => {
+    const hasItems = properties.length > 0 || loans.length > 0;
+    if (!hasItems) return false;
+
+    const allPropsCompleted = properties.every((p) => {
+      if (
+        overrides?.propertyId &&
+        p.id === overrides.propertyId &&
+        overrides.propertyStatus !== undefined
+      ) {
+        return overrides.propertyStatus === "Completed";
+      }
+      return p.status === "Completed";
+    });
+
+    const allMarketUpdated = properties.every((p) => {
+      if (
+        overrides?.marketUpdatedPropertyId &&
+        p.id === overrides.marketUpdatedPropertyId
+      ) {
+        return true;
+      }
+      return Boolean(
+        updatedMarketPropertyIds[p.id] ||
+          p.revSnap?.detailsJson?.marketDataUpdated
+      );
+    });
+
+    const allLoansCompleted = loans.every((l) => {
+      if (
+        overrides?.loanId &&
+        l.id === overrides.loanId &&
+        overrides.loanStatus !== undefined
+      ) {
+        return overrides.loanStatus === "Completed";
+      }
+      return l.status === "Completed";
+    });
+
+    return allPropsCompleted && allMarketUpdated && allLoansCompleted;
+  };
+
+  const effectiveFinDataStatus = useMemo(() => {
+    if (activeReview?.tchReviewStatus === "COMPLETED") return "Completed";
+    if (properties.length > 0 || loans.length > 0) {
+      return computeAllUnderlyingCompleted() ? "Completed" : "In Progress";
+    }
+    return status;
+  }, [activeReview?.tchReviewStatus, properties, loans, updatedMarketPropertyIds, status]);
+
   const handleSavePropertySnapshots = async (markCompleted = false) => {
     if (!selectedProperty?.id || !effectiveReviewId) {
-      if (markCompleted) onBackToWorkspace();
+      if (markCompleted) setPropertyViewMode("list");
       return;
     }
     setSavingMsg("Saving property data to database...");
@@ -1209,14 +1291,19 @@ export default function FinancialDataInput({
       setSelectedPropertyStatus(newPropertyStatus);
       setPropertySavedAt(now);
 
-      if (markCompleted) {
-        await updateFinDataStatusApi(effectiveReviewId, "COMPLETED");
-      }
+      const allCompleted = computeAllUnderlyingCompleted({
+        propertyId: selectedProperty.id,
+        propertyStatus: newPropertyStatus,
+      });
+      await updateFinDataStatusApi(
+        effectiveReviewId,
+        allCompleted ? "COMPLETED" : "IN_PROGRESS"
+      );
       await onDataChanged?.();
       setSavingMsg("Saved to database!");
       setTimeout(() => setSavingMsg(""), 2000);
       if (markCompleted) {
-        onBackToWorkspace();
+        setPropertyViewMode("list");
       }
     } catch (err) {
       console.error("Failed to save property snapshots:", err);
@@ -1226,7 +1313,7 @@ export default function FinancialDataInput({
 
   const handleSaveLoanSnapshots = async (markCompleted = false) => {
     if (!selectedLoan?.id || !effectiveReviewId) {
-      if (markCompleted) onBackToWorkspace();
+      if (markCompleted) setLoanViewMode("list");
       return;
     }
     setSavingMsg("Saving loan data to database...");
@@ -1272,14 +1359,19 @@ export default function FinancialDataInput({
       setLoanStatus(newStatus);
       setLoanSavedAt(now);
 
-      if (markCompleted) {
-        await updateFinDataStatusApi(effectiveReviewId, "COMPLETED");
-      }
+      const allCompleted = computeAllUnderlyingCompleted({
+        loanId: selectedLoan.id,
+        loanStatus: newStatus,
+      });
+      await updateFinDataStatusApi(
+        effectiveReviewId,
+        allCompleted ? "COMPLETED" : "IN_PROGRESS"
+      );
       await onDataChanged?.();
       setSavingMsg("Saved to database!");
       setTimeout(() => setSavingMsg(""), 2000);
       if (markCompleted) {
-        onBackToWorkspace();
+        setLoanViewMode("list");
       }
     } catch (err) {
       console.error("Failed to save loan snapshots:", err);
@@ -1360,6 +1452,13 @@ export default function FinancialDataInput({
           },
         },
       ]);
+      const allCompleted = computeAllUnderlyingCompleted({
+        marketUpdatedPropertyId: prop.id,
+      });
+      await updateFinDataStatusApi(
+        effectiveReviewId,
+        allCompleted ? "COMPLETED" : "IN_PROGRESS"
+      );
       await onDataChanged?.();
       setSavingMsg("Saved to database!");
       setTimeout(() => setSavingMsg(""), 2000);
@@ -1491,7 +1590,7 @@ export default function FinancialDataInput({
                 className="flex items-center gap-1.5 text-[13px] text-[#8C9BA8] hover:text-[#071E36] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
-                <span>ack to Household Hub - Review Workspace</span>
+                <span>Back to Household Hub - Review Workspace</span>
               </button>
             )}
           </>
@@ -1575,12 +1674,12 @@ export default function FinancialDataInput({
           ) : (
             <span
               className={
-                status === "Completed"
-                  ? "text-[#071E36] font-bold"
+                effectiveFinDataStatus === "Completed"
+                  ? "text-[#18794E] font-bold"
                   : "text-[#C66900] font-bold"
               }
             >
-              {status}
+              {effectiveFinDataStatus}
             </span>
           )}
         </h1>
@@ -2761,31 +2860,91 @@ export default function FinancialDataInput({
                           Interest rate
                         </td>
                         <td className="py-3 px-2">
-                          <input
-                            type="text"
-                            value={interestRateEofy}
-                            placeholder="e.g. 5.84%"
-                            onChange={(e) => setInterestRateEofy(e.target.value)}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
-                          />
+                          <div className="relative inline-flex items-center w-[130px] group">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              value={interestRateEofy}
+                              placeholder="0.00%"
+                              onFocus={(e) => {
+                                const raw = cleanPercentInput(interestRateEofy);
+                                if (raw === "0" || raw === "0.00") {
+                                  setInterestRateEofy("");
+                                } else {
+                                  setInterestRateEofy(raw);
+                                  requestAnimationFrame(() => e.target.select());
+                                }
+                              }}
+                              onChange={(e) =>
+                                setInterestRateEofy(cleanPercentInput(e.target.value))
+                              }
+                              onBlur={() =>
+                                setInterestRateEofy((prev) => formatPercentInput(prev))
+                              }
+                              className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-full px-0 focus:bg-[#F7F8FA] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            />
+                            <span className="pointer-events-none absolute right-2 text-[13px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
+                              %
+                            </span>
+                          </div>
                         </td>
                         <td className="py-3 px-2">
-                          <input
-                            type="text"
-                            value={interestRateReview}
-                            placeholder="e.g. 5.84%"
-                            onChange={(e) => setInterestRateReview(e.target.value)}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
-                          />
+                          <div className="relative inline-flex items-center w-[130px] group">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              value={interestRateReview}
+                              placeholder="0.00%"
+                              onFocus={(e) => {
+                                const raw = cleanPercentInput(interestRateReview);
+                                if (raw === "0" || raw === "0.00") {
+                                  setInterestRateReview("");
+                                } else {
+                                  setInterestRateReview(raw);
+                                  requestAnimationFrame(() => e.target.select());
+                                }
+                              }}
+                              onChange={(e) =>
+                                setInterestRateReview(cleanPercentInput(e.target.value))
+                              }
+                              onBlur={() =>
+                                setInterestRateReview((prev) => formatPercentInput(prev))
+                              }
+                              className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-full px-0 focus:bg-[#F7F8FA] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            />
+                            <span className="pointer-events-none absolute right-2 text-[13px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
+                              %
+                            </span>
+                          </div>
                         </td>
                         <td className="py-3 px-2">
-                          <input
-                            type="text"
-                            value={interestRateMarket}
-                            placeholder="e.g. 5.79%"
-                            onChange={(e) => setInterestRateMarket(e.target.value)}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[130px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
-                          />
+                          <div className="relative inline-flex items-center w-[130px] group">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              value={interestRateMarket}
+                              placeholder="0.00%"
+                              onFocus={(e) => {
+                                const raw = cleanPercentInput(interestRateMarket);
+                                if (raw === "0" || raw === "0.00") {
+                                  setInterestRateMarket("");
+                                } else {
+                                  setInterestRateMarket(raw);
+                                  requestAnimationFrame(() => e.target.select());
+                                }
+                              }}
+                              onChange={(e) =>
+                                setInterestRateMarket(cleanPercentInput(e.target.value))
+                              }
+                              onBlur={() =>
+                                setInterestRateMarket((prev) => formatPercentInput(prev))
+                              }
+                              className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-full px-0 focus:bg-[#F7F8FA] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            />
+                            <span className="pointer-events-none absolute right-2 text-[13px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
+                              %
+                            </span>
+                          </div>
                         </td>
                       </tr>
 

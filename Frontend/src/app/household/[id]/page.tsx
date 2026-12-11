@@ -470,11 +470,48 @@ export default function HouseholdSingleViewPage() {
           };
           const dateStr = toYmd(r.reviewDateStr || r.reviewDate || r.createdAt);
 
+          const activeProps = Array.isArray(h.properties) ? h.properties : [];
+          const activeLoans = activeProps.flatMap((p: any) =>
+            Array.isArray(p.loans) ? p.loans : []
+          );
+          const reviewPropSnaps = Array.isArray(r.propertySnapshots)
+            ? r.propertySnapshots
+            : [];
+          const reviewLoanSnaps = Array.isArray(r.loanSnapshots)
+            ? r.loanSnapshots
+            : [];
+          const hasUnderlyingItems = activeProps.length > 0 || activeLoans.length > 0;
+          const allPropsCompleted = activeProps.every((p: any) => {
+            const revSnap = reviewPropSnaps.find(
+              (s: any) => s.propertyId === p.id && s.snapshotPoint === "REVIEW_DATE"
+            );
+            const statusNorm = String(revSnap?.status || "").toLowerCase();
+            return Boolean(revSnap?.detailsJson?.userCompleted || statusNorm === "completed");
+          });
+          const allMarketUpdated = activeProps.every((p: any) => {
+            const revSnap = reviewPropSnaps.find(
+              (s: any) => s.propertyId === p.id && s.snapshotPoint === "REVIEW_DATE"
+            );
+            return Boolean(revSnap?.detailsJson?.marketDataUpdated);
+          });
+          const allLoansCompleted = activeLoans.every((l: any) => {
+            const revSnap = reviewLoanSnaps.find(
+              (s: any) => s.loanId === l.id && s.snapshotPoint === "REVIEW_DATE"
+            );
+            const statusNorm = String(revSnap?.status || "").toLowerCase();
+            return Boolean(statusNorm === "completed" || revSnap?.detailsJson?.userCompleted);
+          });
+          const isFinDataComplete =
+            r.tchReviewStatus === "COMPLETED" ||
+            (hasUnderlyingItems &&
+              allPropsCompleted &&
+              allMarketUpdated &&
+              allLoansCompleted);
+
           dbReviews.push({
             id: r.id,
             fy: fyStr,
-            finDataInput:
-              r.finDataStatus === "COMPLETED" ? "Completed" : "In Progress",
+            finDataInput: isFinDataComplete ? "Completed" : "In Progress",
             reviewStatus:
               r.tchReviewStatus === "COMPLETED" ? "Completed" : "In Progress",
             reviewDate: dateStr,
@@ -969,7 +1006,10 @@ export default function HouseholdSingleViewPage() {
               dbHousehold={dbHousehold}
               onDataChanged={loadHouseholdFromDb}
               year={selectedFinDataReview.fy}
-              status={selectedFinDataReview.finDataInput}
+              status={
+                reviews.find((rev) => rev.id === selectedFinDataReview.id)
+                  ?.finDataInput || selectedFinDataReview.finDataInput
+              }
               householdName={householdName}
               onBackToWorkspace={() => {
                 setSelectedFinDataReview(null);
@@ -1289,7 +1329,7 @@ export default function HouseholdSingleViewPage() {
                       <table className="w-full text-left border-collapse min-w-[1100px]">
                         <thead>
                           <tr className="border-b border-[#F0F1F3]">
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 min-w-[210px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => togglePropertySort("address")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1450,8 +1490,10 @@ export default function HouseholdSingleViewPage() {
                                 key={p.id}
                                 className="hover:bg-[#FBFBFC] transition-colors"
                               >
-                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium max-w-[210px] leading-snug">
-                                  {p.address}
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium min-w-[210px] max-w-[250px] leading-snug">
+                                  <div className="line-clamp-2" title={p.address}>
+                                    {p.address}
+                                  </div>
                                 </td>
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.type}
@@ -1647,7 +1689,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 min-w-[210px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
                               <div
                                 onClick={() => toggleLoanSort("security1")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1727,8 +1769,10 @@ export default function HouseholdSingleViewPage() {
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.maturity}
                                 </td>
-                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
-                                  {l.security1}
+                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium min-w-[210px] max-w-[250px] leading-snug">
+                                  <div className="line-clamp-2" title={l.security1}>
+                                    {l.security1}
+                                  </div>
                                 </td>
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.security2}
