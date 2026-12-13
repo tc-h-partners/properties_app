@@ -119,7 +119,7 @@ interface ReviewWorkspaceRow {
 interface ReportRow {
   id: string;
   fy: string;
-  reportStatus: "Available" | "Not Available" | string;
+  reportStatus: "Completed" | "In Progress" | "Not started" | string;
   share: string;
   shareDate: string;
   complianceAcknowledged: string;
@@ -299,6 +299,8 @@ export default function HouseholdSingleViewPage() {
   const [selectedReviewStatusRow, setSelectedReviewStatusRow] =
     useState<ReviewWorkspaceRow | null>(null);
   const [isReportReadOnly, setIsReportReadOnly] = useState<boolean>(false);
+  const [copiedReportId, setCopiedReportId] = useState<string | null>(null);
+  const [hasAutoLaunched, setHasAutoLaunched] = useState<boolean>(false);
 
   // DB State
   const [loading, setLoading] = useState(true);
@@ -517,13 +519,23 @@ export default function HouseholdSingleViewPage() {
             reviewDate: dateStr,
           });
 
-          const isReviewComplete = r.tchReviewStatus === "COMPLETED";
+          const reportStatusLabel =
+            r.tchReviewStatus === "COMPLETED"
+              ? "Completed"
+              : r.tchReviewStatus === "NOT_STARTED"
+                ? "Not started"
+                : "In Progress";
+          const formattedShareDate = (() => {
+            const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) return `${Number(m[3])}/${Number(m[2])}/${m[1]}`;
+            return dateStr || "-";
+          })();
           dbReports.push({
             id: r.id,
             fy: fyStr,
-            reportStatus: isReviewComplete ? "Available" : "Not Available",
+            reportStatus: reportStatusLabel,
             share: r.shareChannel || "Launch",
-            shareDate: dateStr,
+            shareDate: formattedShareDate,
             complianceAcknowledged: r.complianceAcknowledged || "-",
           });
 
@@ -571,6 +583,39 @@ export default function HouseholdSingleViewPage() {
     setLoading(true);
     loadHouseholdFromDb();
   }, [loadHouseholdFromDb]);
+
+  // Auto-open shared report with Compliance Popup Gate when opened via copied share link (?launchReview=<id>)
+  useEffect(() => {
+    if (hasAutoLaunched || loading || reports.length === 0 || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const tabParam = sp.get("tab");
+    const launchReviewId = sp.get("launchReview");
+    if (tabParam === "report") {
+      setActiveTab("report");
+    }
+    if (launchReviewId) {
+      const targetRep = reports.find((r) => r.id === launchReviewId);
+      if (targetRep) {
+        const matchingReview = reviews.find(
+          (rev) => rev.id === targetRep.id || rev.fy === targetRep.fy
+        );
+        setActiveTab("report");
+        setIsReportReadOnly(true);
+        setSelectedReviewStatusRow({
+          id: targetRep.id,
+          fy: targetRep.fy,
+          finDataInput:
+            matchingReview?.finDataInput ||
+            (targetRep.reportStatus === "Available" ? "Completed" : "In Progress"),
+          reviewStatus:
+            matchingReview?.reviewStatus ||
+            (targetRep.reportStatus === "Available" ? "Completed" : "In Progress"),
+          reviewDate: matchingReview?.reviewDate || targetRep.shareDate,
+        });
+      }
+      setHasAutoLaunched(true);
+    }
+  }, [hasAutoLaunched, loading, reports, reviews]);
 
   // Sorting States for each table
   const [entitySort, setEntitySort] = useState<{
@@ -1027,6 +1072,16 @@ export default function HouseholdSingleViewPage() {
               reviewYear={selectedReviewStatusRow.fy}
               reviewStatus={selectedReviewStatusRow.reviewStatus}
               readOnly={isReportReadOnly}
+              showComplianceGate={isReportReadOnly}
+              onComplianceAcknowledged={() => {
+                setReports((prev) =>
+                  prev.map((r) =>
+                    r.id === selectedReviewStatusRow.id
+                      ? { ...r, complianceAcknowledged: "Acknowledged" }
+                      : r
+                  )
+                );
+              }}
               initialTab="executive-summary"
               onBack={() => {
                 setSelectedReviewStatusRow(null);
@@ -1051,7 +1106,7 @@ export default function HouseholdSingleViewPage() {
               </div>
 
               {/* Tab Navigation Pill Container */}
-              <div className="bg-[#F2F1F3] p-[4px] rounded-[10px] inline-flex items-center gap-[4px] mb-8 max-w-full overflow-x-auto">
+              <div className="views-tab-bar px-[8px] py-[6.5px] inline-flex items-center gap-[6px] mb-8 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {[
                   {
                     id: "client-entity" as HouseholdTab,
@@ -1079,10 +1134,11 @@ export default function HouseholdSingleViewPage() {
                         setActiveTab(tab.id);
                         setSelectedFinDataReview(null);
                       }}
-                      className={`px-[18px] py-[8px] rounded-[7px] text-[13.5px] font-medium transition-all whitespace-nowrap cursor-pointer ${isActive
-                        ? "bg-white text-[#071E36] shadow-[0px_2px_6px_rgba(0,0,0,0.06)] font-semibold"
-                        : "text-[#9AA5B1] hover:text-[#071E36]"
-                        }`}
+                      className={`h-[40px] px-[20px] rounded-[8px] transition-all whitespace-nowrap cursor-pointer flex items-center justify-center ${
+                        isActive
+                          ? "views-tab-item-active shadow-xs"
+                          : "views-tab-item hover:text-[#0E2841]"
+                      }`}
                     >
                       {tab.label}
                     </button>
@@ -2102,10 +2158,12 @@ export default function HouseholdSingleViewPage() {
                             </td>
                             <td className="py-4 px-3 text-[14px]">
                               <span
-                                className={`font-semibold ${
-                                  rep.reportStatus === "Available"
+                                className={`font-semibold underline underline-offset-2 ${
+                                  rep.reportStatus === "Completed"
                                     ? "text-[#0B7B3E]"
-                                    : "text-[#DC2626]"
+                                    : rep.reportStatus === "In Progress"
+                                      ? "text-[#D99B26]"
+                                      : "text-[#DC2626]"
                                 }`}
                               >
                                 {rep.reportStatus}
@@ -2124,19 +2182,19 @@ export default function HouseholdSingleViewPage() {
                                     fy: rep.fy,
                                     finDataInput:
                                       matchingReview?.finDataInput ||
-                                      (rep.reportStatus === "Available"
+                                      (rep.reportStatus === "Completed"
                                         ? "Completed"
                                         : "In Progress"),
                                     reviewStatus:
                                       matchingReview?.reviewStatus ||
-                                      (rep.reportStatus === "Available"
+                                      (rep.reportStatus === "Completed"
                                         ? "Completed"
                                         : "In Progress"),
                                     reviewDate:
                                       matchingReview?.reviewDate || rep.shareDate,
                                   });
                                 }}
-                                className="text-[#1A56DB] underline cursor-pointer font-medium hover:text-[#163859] transition-colors"
+                                className="text-[#07315b] underline underline-offset-2 cursor-pointer font-semibold hover:text-[#1A56DB] transition-colors"
                               >
                                 {rep.share || "Launch"}
                               </button>

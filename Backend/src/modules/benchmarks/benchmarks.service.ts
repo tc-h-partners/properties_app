@@ -127,6 +127,7 @@ const DEFAULT_SYSTEM_SETTINGS = {
       'IMPORTANT NOTICE — GENERAL FINANCIAL ADVICE ONLY: The analysis, models, insights, stress tests, and projections set forth in this Property Investor CFO Strategic Review have been prepared for general illustrative and strategic advisory purposes only. This report does not constitute personal financial product advice, taxation advice, or credit assistance within the meaning of the Corporations Act 2001 (Cth) or National Consumer Credit Protection Act 2009 (Cth). Past performance of property markets, rental growth trajectories, and macroeconomic interest rate cycles is not a reliable indicator of future returns. Valuations, cash-flow yields, and loan balances reflect client-supplied records and market estimates as at the specified review date. Readers must not act upon any forecast without first seeking independent professional taxation, legal, and financial planning advice tailored to their specific circumstances.',
     footerNote:
       'Retains 14+ months resilience against high-rate macro environments.',
+    superForecastsEnabled: true,
   },
 };
 

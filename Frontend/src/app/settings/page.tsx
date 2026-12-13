@@ -884,20 +884,13 @@ export default function SettingsPage() {
   const activeHistoryBenchmark =
     benchmarks.find((b) => b.id === activeHistoryBenchmarkId) || null;
 
-  // Core metrics + any custom PICFO metrics
-  const standardPicfoMetrics = [
-    "Total Property Return",
-    "Gross Rental Yield",
-    "Net Rental Yield",
-    "Property Capital Growth (CAGR)",
-    "Leveraged Cash ROE",
-    "Property Value",
-    "Total Loans",
-    "Total Equity",
-    "LVR (Loan-to-Value Ratio)",
-  ];
+  // Pull metric options directly from PICFO Metrics in System Settings
   const allMetricOptions = Array.from(
-    new Set([...standardPicfoMetrics, ...picfoMetrics.map((m) => m.metric)])
+    new Set(
+      picfoMetrics
+        .map((m) => String(m.metric || "").trim())
+        .filter(Boolean)
+    )
   );
 
   return (
@@ -972,7 +965,7 @@ export default function SettingsPage() {
                       tabsScrollRef.current.scrollLeft += e.deltaY;
                     }
                   }}
-                  className="bg-[#f2f1f2] inline-flex max-w-full flex-nowrap overflow-x-auto items-center gap-[4px] h-[53px] px-[8px] py-[6.5px] rounded-[8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="views-tab-bar inline-flex max-w-full flex-nowrap overflow-x-auto items-center gap-[6px] h-[53px] px-[8px] py-[6.5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
                   {(
                     [
@@ -1001,10 +994,11 @@ export default function SettingsPage() {
                             block: "nearest",
                           });
                         }}
-                        className={`h-[40px] py-[10px] text-[13.5px] leading-[1.4] tracking-[-0.24px] font-['Poppins',sans-serif] whitespace-nowrap shrink-0 flex items-center justify-center transition-colors cursor-pointer ${isActive
-                            ? "bg-white px-[18px] rounded-[6px] font-bold text-[#0e2841] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-                            : "px-[14px] rounded-[6px] font-medium text-[#a0a0a0] hover:text-[#0e2841]"
-                          }`}
+                        className={`h-[40px] px-[18px] rounded-[8px] whitespace-nowrap shrink-0 flex items-center justify-center transition-colors cursor-pointer ${
+                          isActive
+                            ? "views-tab-item-active shadow-xs"
+                            : "views-tab-item hover:text-[#0e2841]"
+                        }`}
                       >
                         {tab.label}
                       </button>
@@ -2066,7 +2060,85 @@ export default function SettingsPage() {
               {/* TAB 5: COMPLIANCE & MARKET CONTENT                                        */}
               {/* ========================================================================= */}
               {activeTab === "compliance" && (
-                <div className="mt-[26px] bg-white rounded-[12px] px-[28px] py-[28px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] w-full space-y-[20px]">
+                <div className="mt-[26px] w-full space-y-[20px]">
+                  {/* Super Forecasts Standalone Banner Card */}
+                  <div className="bg-[#F0F6FC] rounded-[12px] px-[22px] py-[18px] border border-[#DCE8F5] flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-[46px] h-[46px] rounded-[12px] bg-white shadow-[0_2px_8px_rgba(7,49,91,0.06)] border border-[#E6EFF8] flex items-center justify-center shrink-0">
+                        <img
+                          src="/images/settings/icon-super-forecasts.svg"
+                          alt="Super Forecasts"
+                          className="w-[22px] h-[25px] object-contain"
+                        />
+                      </div>
+                      <div className="min-w-0 space-y-2">
+                        <h3 className="sf-banner-title text-[#07315b]">
+                          Super Forecasts
+                        </h3>
+                        <p className="sf-banner-subtitle text-[#334155]">
+                          Control whether Super Forecasts are included in financial projections and reports.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3.5 shrink-0">
+                      <span className="font-['Poppins',sans-serif] font-bold text-[#07315b] text-[13.5px]">
+                        Enable Super Forecasts
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={complianceSettings.superForecastsEnabled !== false}
+                        onClick={async () => {
+                          const nextEnabled =
+                            complianceSettings.superForecastsEnabled === false;
+                          const updatedCompliance: ComplianceSettings = {
+                            ...complianceSettings,
+                            superForecastsEnabled: nextEnabled,
+                          };
+                          await persistSettings(
+                            benchmarks,
+                            picfoMetrics,
+                            advisors,
+                            dropdownSettings,
+                            assumptionsInput,
+                            updatedCompliance
+                          );
+                          setComplianceSaveMsg(
+                            `Super Forecasts turned ${nextEnabled ? "On" : "Off"}!`
+                          );
+                          setTimeout(() => setComplianceSaveMsg(""), 3000);
+                        }}
+                        className={`relative inline-flex items-center w-[59px] h-[31px] rounded-full transition-colors cursor-pointer shrink-0 p-[3px] ${
+                          complianceSettings.superForecastsEnabled !== false
+                            ? "bg-[#22A55F]"
+                            : "bg-[#CBD5E1]"
+                        }`}
+                      >
+                        <span
+                          className={`w-[25px] h-[25px] rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                            complianceSettings.superForecastsEnabled !== false
+                              ? "translate-x-[28px]"
+                              : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                      <span
+                        className={`inline-flex items-center justify-center w-[49px] h-[31px] rounded-[8px] font-['Poppins',sans-serif] font-bold text-[13px] select-none transition-colors ${
+                          complianceSettings.superForecastsEnabled !== false
+                            ? "bg-[#CBEDDF] text-[#007740]"
+                            : "bg-[#E2E8F0] text-[#475569]"
+                        }`}
+                      >
+                        {complianceSettings.superForecastsEnabled !== false
+                          ? "On"
+                          : "Off"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Master Compliance Framework & Versioning Card */}
+                  <div className="bg-white rounded-[12px] px-[28px] py-[28px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F4F5F7] w-full space-y-[20px]">
                   {/* Top Header Row */}
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
@@ -2163,9 +2235,13 @@ export default function SettingsPage() {
                             ? "Save & Done Editing"
                             : "Edit Compliance Content"
                         }
-                        className={EDIT_ICON_BTN_CLASS}
+                        className="w-[24px] h-[24px] rounded-[6px] bg-white hover:bg-[#F8FAFC] flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(11,37,71,0.08)]"
                       >
-                        <EditIcon />
+                        <img
+                          src="/images/settings/icon-edit-compliance.svg"
+                          alt="Edit Compliance Content"
+                          className="w-[19px] h-[19px] object-contain"
+                        />
                       </button>
                     </div>
 
@@ -2215,6 +2291,7 @@ export default function SettingsPage() {
                         {complianceFooterNote}
                       </p>
                     )}
+                  </div>
                   </div>
                 </div>
               )}

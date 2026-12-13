@@ -87,4 +87,44 @@ export class FutureOutlookLeversDto {
   @IsNumber()
   @IsOptional()
   downsizeHomePriceToday?: number;
+
+  @ApiPropertyOptional({ example: 0.03, description: 'Annual owner-occupied home capital growth rate (e.g. 0.03 for 3%)' })
+  @IsNumber()
+  @IsOptional()
+  homeGrowthRate?: number;
+
+  @ApiPropertyOptional({ example: 0.06, description: 'Assumed future interest rate for owner-occupied home loan (e.g. 0.06 for 6.0%)' })
+  @IsNumber()
+  @IsOptional()
+  homeInterestRate?: number;
+
+  @ApiPropertyOptional({ example: 0.065, description: 'Assumed future interest rate for investment property loans (e.g. 0.065 for 6.5%)' })
+  @IsNumber()
+  @IsOptional()
+  invInterestRate?: number;
+
+  @ApiPropertyOptional({ example: 800, description: 'Additional monthly principal repayment on investment property loans ($)' })
+  @IsNumber()
+  @IsOptional()
+  invExtraMonthlyRepayment?: number;
+
+  @ApiPropertyOptional({ example: 0, description: 'Additional investment property purchase amount at year 5 ($)' })
+  @IsNumber()
+  @IsOptional()
+  invAddlInvestment?: number;
+
+  @ApiPropertyOptional({ example: 0.075, description: 'Assumed future interest rate for superannuation/SMSF property loan (e.g. 0.075 for 7.5%)' })
+  @IsNumber()
+  @IsOptional()
+  superInterestRate?: number;
+
+  @ApiPropertyOptional({ example: 1250, description: 'Monthly superannuation contribution ($)' })
+  @IsNumber()
+  @IsOptional()
+  superExtraMonthlyContrib?: number;
+
+  @ApiPropertyOptional({ example: 0.5, description: 'CGT discount rate applied to total capital gain (e.g. 0.50 for 50%)' })
+  @IsNumber()
+  @IsOptional()
+  cgtDiscountRate?: number;
 }

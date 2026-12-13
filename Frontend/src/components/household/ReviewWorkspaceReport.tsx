@@ -36,6 +36,9 @@ import {
   FutureOutlookGlobalAssumptions,
   DEFAULT_FUTURE_OUTLOOK_ASSUMPTIONS,
   getCachedFutureOutlookAssumptions,
+  ComplianceSettings,
+  getCachedComplianceSettings,
+  setCachedComplianceSettings,
 } from "@/lib/api";
 
 export interface ReviewInsightItem {
@@ -92,6 +95,8 @@ interface ReviewWorkspaceReportProps {
   reviewYear?: string;
   reviewStatus?: "Completed" | "In Progress";
   readOnly?: boolean;
+  showComplianceGate?: boolean;
+  onComplianceAcknowledged?: () => void;
   onBack: () => void;
   initialTab?:
     | "executive-summary"
@@ -294,29 +299,215 @@ function buildWaveChartSeries(
       formatTick: (v: number) =>
         v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
     },
+    "Gross Yield": {
+      annualValues: [
+        3.9, 4.0, 4.15, 4.05, 4.2, 4.35, 4.1, 4.25, 4.4, 4.3, 4.18, 4.28, 4.45,
+        4.38, 4.52, 4.61,
+      ],
+      quarterlyValues: [4.45, 4.5, 4.54, 4.58, 4.61],
+      yMin: 0,
+      yMax: 10,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Net Rental Yield": {
+      annualValues: [
+        2.6, 2.75, 2.8, 2.7, 2.9, 3.05, 2.85, 2.95, 3.1, 2.98, 2.82, 2.94, 3.32,
+        3.05, 3.18, 3.42,
+      ],
+      quarterlyValues: [3.18, 3.24, 3.3, 3.36, 3.42],
+      yMin: 0,
+      yMax: 10,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Weekly Rent": {
+      annualValues: [
+        480, 500, 520, 540, 560, 580, 600, 620, 640, 650, 670, 690, 720, 740,
+        760, 780,
+      ],
+      quarterlyValues: [740, 750, 760, 770, 780],
+      yMin: 0,
+      yMax: 1000,
+      formatValue: (v: number) => `$${Math.round(v)}/wk`,
+      formatTick: (v: number) => `$${Math.round(v)}`,
+    },
+    "Vacancy Rate": {
+      annualValues: [
+        3.2, 3.0, 2.8, 2.9, 2.6, 2.4, 2.5, 2.2, 2.1, 2.3, 2.4, 2.1, 1.9, 2.0,
+        1.7, 1.8,
+      ],
+      quarterlyValues: [2.0, 1.9, 1.85, 1.75, 1.8],
+      yMin: 0,
+      yMax: 5,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Property Management": {
+      annualValues: [
+        2100, 2220, 2340, 2410, 2500, 2580, 2650, 2720, 2790, 2840, 2890, 2960,
+        3040, 3110, 3180, 3245,
+      ],
+      quarterlyValues: [3120, 3155, 3185, 3215, 3245],
+      yMin: 0,
+      yMax: 5000,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+    "Utilities (Water)": {
+      annualValues: [
+        840, 880, 910, 950, 980, 1020, 1060, 1090, 1120, 1160, 1180, 1210, 1240,
+        1275, 1295, 1320,
+      ],
+      quarterlyValues: [1260, 1275, 1290, 1305, 1320],
+      yMin: 0,
+      yMax: 2000,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+    "Govt Charges": {
+      annualValues: [
+        1520, 1600, 1680, 1740, 1810, 1890, 1960, 2020, 2090, 2150, 2210, 2260,
+        2310, 2360, 2405, 2450,
+      ],
+      quarterlyValues: [2360, 2385, 2405, 2430, 2450],
+      yMin: 0,
+      yMax: 3500,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+    "Repairs & Maint": {
+      annualValues: [
+        950, 1180, 1420, 1050, 1380, 1620, 1120, 1490, 1780, 1260, 1410, 1920,
+        1340, 1580, 1490, 1650,
+      ],
+      quarterlyValues: [1480, 1520, 1610, 1590, 1650],
+      yMin: 0,
+      yMax: 2500,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+    "Insurance": {
+      annualValues: [
+        980, 1040, 1110, 1180, 1240, 1310, 1370, 1430, 1490, 1540, 1610, 1670,
+        1720, 1770, 1810, 1850,
+      ],
+      quarterlyValues: [1760, 1785, 1805, 1830, 1850],
+      yMin: 0,
+      yMax: 2500,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+    "Other / Strata": {
+      annualValues: [
+        2650, 2780, 2900, 3020, 3150, 3280, 3400, 3520, 3640, 3760, 3850, 3920,
+        4010, 4080, 4140, 4200,
+      ],
+      quarterlyValues: [4060, 4095, 4130, 4165, 4200],
+      yMin: 0,
+      yMax: 5000,
+      formatValue: fmtCash,
+      formatTick: (v: number) =>
+        v === 0 ? "$0" : `$${(v / 1000).toFixed(1)}k`,
+    },
+    "Cash Cover": {
+      annualValues: [
+        48, 56, 64, 72, 80, 86, 94, 102, 110, 118, 124, 130, 136, 142, 146, 150,
+      ],
+      quarterlyValues: [138, 141, 144, 147, 150],
+      yMin: 0,
+      yMax: 200,
+      formatValue: (v: number) => `${Math.round(v)}wks`,
+      formatTick: (v: number) => `${Math.round(v)}w`,
+    },
+    "CAGR": {
+      annualValues: [
+        5.2, 5.8, 6.4, 5.1, 6.9, 7.4, 6.2, 5.8, 6.6, 7.1, 5.4, 6.8, 8.2, 6.9,
+        7.3, 7.1,
+      ],
+      quarterlyValues: [6.8, 6.95, 7.1, 7.2, 7.1],
+      yMin: 0,
+      yMax: 10,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "ROE": {
+      annualValues: [
+        6.4, 7.1, 7.8, 6.9, 8.4, 9.2, 8.1, 8.9, 9.5, 10.1, 8.8, 9.6, 11.4, 10.2,
+        10.9, 11.3,
+      ],
+      quarterlyValues: [10.4, 10.7, 10.9, 11.1, 11.3],
+      yMin: 0,
+      yMax: 15,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
+    "Current Rate": {
+      annualValues: [
+        5.2, 4.9, 4.6, 4.4, 4.2, 3.9, 3.6, 3.2, 2.9, 2.6, 2.4, 3.1, 4.8, 5.9,
+        6.35, 6.24,
+      ],
+      quarterlyValues: [6.35, 6.32, 6.29, 6.26, 6.24],
+      yMin: 0,
+      yMax: 10,
+      formatValue: fmtPct,
+      formatTick: fmtPctTick,
+    },
   };
 
+  const mLow = metric.toLowerCase();
   let profileKey = "Total Property Return";
   if (PROFILES[metric]) {
     profileKey = metric;
-  } else if (
-    metric.toLowerCase().includes("loan") ||
-    metric.toLowerCase().includes("debt")
-  ) {
+  } else if (mLow.includes("property management")) {
+    profileKey = "Property Management";
+  } else if (mLow.includes("utilities") || mLow.includes("water")) {
+    profileKey = "Utilities (Water)";
+  } else if (mLow.includes("govt") || mLow.includes("government")) {
+    profileKey = "Govt Charges";
+  } else if (mLow.includes("repair") || mLow.includes("maint")) {
+    profileKey = "Repairs & Maint";
+  } else if (mLow.includes("insurance")) {
+    profileKey = "Insurance";
+  } else if (mLow.includes("strata") || mLow.includes("other")) {
+    profileKey = "Other / Strata";
+  } else if (mLow.includes("gross")) {
+    profileKey = "Gross Yield";
+  } else if (mLow.includes("yield")) {
+    profileKey = "Net Rental Yield";
+  } else if (mLow.includes("weekly rent")) {
+    profileKey = "Weekly Rent";
+  } else if (mLow.includes("vacancy")) {
+    profileKey = "Vacancy Rate";
+  } else if (mLow.includes("cover") || mLow.includes("buffer")) {
+    profileKey = "Cash Cover";
+  } else if (mLow.includes("cagr") || mLow.includes("growth")) {
+    profileKey = "CAGR";
+  } else if (mLow.includes("roe") || mLow.includes("return on equity")) {
+    profileKey = "ROE";
+  } else if (mLow.includes("rate")) {
+    profileKey = "Current Rate";
+  } else if (mLow.includes("loan") || mLow.includes("debt") || mLow.includes("repayment")) {
     profileKey = "Total Loans";
   } else if (
-    metric.toLowerCase().includes("equity") &&
-    !metric.toLowerCase().includes("roe") &&
-    !metric.toLowerCase().includes("return")
+    mLow.includes("equity") &&
+    !mLow.includes("roe") &&
+    !mLow.includes("return")
   ) {
     profileKey = "Total Equity";
-  } else if (metric.toLowerCase().includes("value")) {
+  } else if (mLow.includes("value")) {
     profileKey = "Property Value";
-  } else if (metric.toLowerCase().includes("lvr")) {
+  } else if (mLow.includes("lvr")) {
     profileKey = "LVR (Loan-to-Value Ratio)";
   } else if (
-    metric.toLowerCase().includes("cash flow") ||
-    metric.toLowerCase().includes("rent")
+    mLow.includes("cash flow") ||
+    mLow.includes("investment capacity") ||
+    mLow.includes("rent")
   ) {
     profileKey = "Cash Flow";
   } else if (
@@ -880,6 +1071,8 @@ export default function ReviewWorkspaceReport({
   reviewYear = "2026",
   reviewStatus = "In Progress",
   readOnly = false,
+  showComplianceGate = false,
+  onComplianceAcknowledged,
   onBack,
   initialTab = "executive-summary",
 }: ReviewWorkspaceReportProps) {
@@ -938,6 +1131,10 @@ interface ReviewPropertyCard {
   yieldPct?: number;
   propertyCategory?: string;
   loans?: any[];
+  isSmsf?: boolean;
+  weightedInterestRate?: number;
+  remainingTermYears?: number;
+  isPI?: boolean;
 }
 
   // Dynamically map properties from dbHousehold
@@ -993,6 +1190,9 @@ interface ReviewPropertyCard {
         pSnap?.valuation ?? p.currentValuation ?? p.purchasePrice ?? 0
       );
       let loansTotal = 0;
+      let rateWeightedSum = 0;
+      let termWeightedSum = 0;
+      let piLoansTotal = 0;
       for (const l of p.loans || []) {
         const lSnap =
           loanSnaps.find(
@@ -1000,8 +1200,39 @@ interface ReviewPropertyCard {
           ) ||
           loanSnaps.find((s: any) => s.loanId === l.id) ||
           (l.snapshots || [])[0];
-        loansTotal += Number(lSnap?.loanBalance ?? 0);
+        const bal = Number(lSnap?.loanBalance ?? 0);
+        const offset = Number(lSnap?.offsetBalance ?? 0);
+        const netBal = Math.max(0, bal - offset);
+        const rawRate = Number(lSnap?.interestRate ?? 0);
+        const ratePct = rawRate > 0 ? (rawRate <= 1 ? rawRate * 100 : rawRate) : 6.5;
+        let remTerm = 29;
+        if (l.maturityDate && l.maturityDate !== "----") {
+          const dmy = String(l.maturityDate).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+          const parsed = dmy
+            ? new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]))
+            : new Date(l.maturityDate);
+          if (!Number.isNaN(parsed.getTime())) {
+            const diffY = (parsed.getTime() - Date.now()) / (365.25 * 24 * 3600 * 1000);
+            if (diffY >= 1 && diffY <= 40) remTerm = Math.round(diffY);
+          }
+        }
+        const repStr = `${l.repaymentType || ""} ${l.loanType || ""}`.toUpperCase();
+        const isLoanPI = repStr.includes("P&I") || repStr.includes("PRINCIPAL");
+
+        loansTotal += netBal;
+        rateWeightedSum += netBal * ratePct;
+        termWeightedSum += netBal * remTerm;
+        if (isLoanPI) piLoansTotal += netBal;
       }
+
+      const weightedInterestRate = loansTotal > 0 ? rateWeightedSum / loansTotal : 6.5;
+      const remainingTermYears = loansTotal > 0 ? Math.round(termWeightedSum / loansTotal) : 29;
+      const isPI = loansTotal > 0 && piLoansTotal > loansTotal / 2;
+      const isSmsf =
+        p.entity?.type === "SMSF" ||
+        `${p.entity?.name || ""} ${p.owner1 || ""} ${p.purposeDisplay || ""}`
+          .toUpperCase()
+          .includes("SMSF");
 
       const equity = Math.max(0, val - loansTotal);
       const lvrNum = val > 0 ? (loansTotal / val) * 100 : 0;
@@ -1077,6 +1308,10 @@ interface ReviewPropertyCard {
         propertyCategory: p.propertyCategory || "House",
         loans: p.loans || [],
         isOwnerOccupied: isOO,
+        isSmsf,
+        weightedInterestRate,
+        remainingTermYears,
+        isPI,
       };
     });
   }, [dbHousehold, activeReview]);
@@ -1226,29 +1461,86 @@ interface ReviewPropertyCard {
     }
   };
 
-  // Live System Settings Benchmarks for Chart Associations & Global Assumptions
+  // Live System Settings Benchmarks, PICFO Metrics & Global Assumptions
   const [systemBenchmarks, setSystemBenchmarks] = useState<any[]>([]);
+  const [systemPicfoMetrics, setSystemPicfoMetrics] = useState<any[]>([]);
   const [globalAssumptions, setGlobalAssumptions] =
     useState<FutureOutlookGlobalAssumptions>(
       getCachedFutureOutlookAssumptions()
     );
+  const [complianceSettings, setComplianceSettings] =
+    useState<ComplianceSettings>(() => getCachedComplianceSettings());
+  const superForecastsEnabled =
+    complianceSettings.superForecastsEnabled !== false;
+
+  // Compliance Pop-up Gate state (shown when launching a shared/read-only report until acknowledged)
+  const isAlreadyAcknowledged =
+    String(activeReview?.complianceAcknowledged || "").toLowerCase() ===
+    "acknowledged";
+  const [complianceDismissed, setComplianceDismissed] = useState<boolean>(false);
+  const [complianceChecked, setComplianceChecked] = useState<boolean>(false);
+  const [isSavingCompliance, setIsSavingCompliance] = useState<boolean>(false);
+
+  const showComplianceModal =
+    (showComplianceGate || readOnly) &&
+    !isAlreadyAcknowledged &&
+    !complianceDismissed;
+
+  const handleAcknowledgeCompliance = async () => {
+    if (!complianceChecked) return;
+    setIsSavingCompliance(true);
+    try {
+      if (effectiveReviewId) {
+        await updateReviewApi(effectiveReviewId, {
+          complianceAcknowledged: "Acknowledged",
+        });
+      }
+      setComplianceDismissed(true);
+      onComplianceAcknowledged?.();
+      await onDataChanged?.();
+    } catch (err) {
+      console.error("Failed to save compliance acknowledgement:", err);
+      setComplianceDismissed(true);
+      onComplianceAcknowledged?.();
+    } finally {
+      setIsSavingCompliance(false);
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
-    fetchSystemSettingsApi()
-      .then((res) => {
-        if (isMounted && res?.benchmarks && Array.isArray(res.benchmarks)) {
-          setSystemBenchmarks(res.benchmarks);
-        }
-        if (isMounted && res?.futureOutlookAssumptions) {
-          setGlobalAssumptions(res.futureOutlookAssumptions);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not load system settings benchmarks for charts:", err);
-      });
+    const loadSystemSettings = () => {
+      fetchSystemSettingsApi()
+        .then((res) => {
+          if (isMounted && res?.benchmarks && Array.isArray(res.benchmarks)) {
+            setSystemBenchmarks(res.benchmarks);
+          }
+          if (isMounted && res?.picfoMetrics && Array.isArray(res.picfoMetrics)) {
+            setSystemPicfoMetrics(res.picfoMetrics);
+          }
+          if (isMounted && res?.futureOutlookAssumptions) {
+            setGlobalAssumptions(res.futureOutlookAssumptions);
+          }
+          if (isMounted && res?.compliance) {
+            setComplianceSettings(res.compliance);
+            setCachedComplianceSettings(res.compliance);
+          }
+        })
+        .catch((err) => {
+          console.warn("Could not load system settings for charts:", err);
+        });
+    };
+    const handleComplianceChanged = (e: Event) => {
+      const detail = (e as CustomEvent<ComplianceSettings>).detail;
+      if (detail) setComplianceSettings(detail);
+    };
+    window.addEventListener("picfo-compliance-changed", handleComplianceChanged);
+    loadSystemSettings();
+    window.addEventListener("focus", loadSystemSettings);
     return () => {
       isMounted = false;
+      window.removeEventListener("focus", loadSystemSettings);
+      window.removeEventListener("picfo-compliance-changed", handleComplianceChanged);
     };
   }, []);
 
@@ -1289,14 +1581,17 @@ interface ReviewPropertyCard {
   const [forecastHorizon, setForecastHorizon] = useState<number>(20);
   const [homeGrowthRate, setHomeGrowthRate] = useState<number>(3.0);
   const [homeExtraRepayment, setHomeExtraRepayment] = useState<number>(800);
-  const [homeDownsizerPrice, setHomeDownsizerPrice] = useState<number>(250);
+  const [homeInterestRate, setHomeInterestRate] = useState<number>(5.24);
+  const [homeDownsizerPrice, setHomeDownsizerPrice] = useState<number>(250000);
 
   const [invGrowthRate, setInvGrowthRate] = useState<number>(6.0);
   const [invNetYield, setInvNetYield] = useState<number>(3.5);
-  const [invExtraRepayment, setInvExtraRepayment] = useState<number>(1250);
+  const [invInterestRate, setInvInterestRate] = useState<number>(5.24);
+  const [invExtraRepayment, setInvExtraRepayment] = useState<number>(800);
   const [invAddlInvestment, setInvAddlInvestment] = useState<number>(0);
 
   const [superReturnRate, setSuperReturnRate] = useState<number>(6.0);
+  const [superInterestRate, setSuperInterestRate] = useState<number>(5.24);
   const [superExtraContrib, setSuperExtraContrib] = useState<number>(1250);
   const [incomeGoal, setIncomeGoal] = useState<number>(60000);
   const [chartHoverYear, setChartHoverYear] = useState<number | null>(null);
@@ -1306,12 +1601,15 @@ interface ReviewPropertyCard {
     forecastHorizon: 20,
     homeGrowthRate: 3.2,
     homeExtraRepayment: 1000,
-    homeDownsizerPrice: 250,
+    homeInterestRate: 5.0,
+    homeDownsizerPrice: 250000,
     invGrowthRate: 6.4,
     invNetYield: 3.8,
-    invExtraRepayment: 1500,
+    invInterestRate: 5.0,
+    invExtraRepayment: 1000,
     invAddlInvestment: 0,
     superReturnRate: 6.2,
+    superInterestRate: 5.0,
     superExtraContrib: 1500,
     incomeGoal: 60000,
   });
@@ -1322,12 +1620,15 @@ interface ReviewPropertyCard {
           forecastHorizon,
           homeGrowthRate,
           homeExtraRepayment,
+          homeInterestRate,
           homeDownsizerPrice,
           invGrowthRate,
           invNetYield,
+          invInterestRate,
           invExtraRepayment,
           invAddlInvestment,
           superReturnRate,
+          superInterestRate,
           superExtraContrib,
           incomeGoal,
         }
@@ -1337,12 +1638,15 @@ interface ReviewPropertyCard {
     forecastHorizon,
     homeGrowthRate,
     homeExtraRepayment,
+    homeInterestRate,
     homeDownsizerPrice,
     invGrowthRate,
     invNetYield,
+    invInterestRate,
     invExtraRepayment,
     invAddlInvestment,
     superReturnRate,
+    superInterestRate,
     superExtraContrib,
     incomeGoal,
     scenarioBLevers,
@@ -1353,12 +1657,15 @@ interface ReviewPropertyCard {
       if (field === "forecastHorizon") setForecastHorizon(val);
       else if (field === "homeGrowthRate") setHomeGrowthRate(val);
       else if (field === "homeExtraRepayment") setHomeExtraRepayment(val);
+      else if (field === "homeInterestRate") setHomeInterestRate(val);
       else if (field === "homeDownsizerPrice") setHomeDownsizerPrice(val);
       else if (field === "invGrowthRate") setInvGrowthRate(val);
       else if (field === "invNetYield") setInvNetYield(val);
+      else if (field === "invInterestRate") setInvInterestRate(val);
       else if (field === "invExtraRepayment") setInvExtraRepayment(val);
       else if (field === "invAddlInvestment") setInvAddlInvestment(val);
       else if (field === "superReturnRate") setSuperReturnRate(val);
+      else if (field === "superInterestRate") setSuperInterestRate(val);
       else if (field === "superExtraContrib") setSuperExtraContrib(val);
       else if (field === "incomeGoal") setIncomeGoal(val);
     } else {
@@ -1371,12 +1678,15 @@ interface ReviewPropertyCard {
       forecastHorizon,
       homeGrowthRate,
       homeExtraRepayment,
+      homeInterestRate,
       homeDownsizerPrice,
       invGrowthRate,
       invNetYield,
+      invInterestRate,
       invExtraRepayment,
       invAddlInvestment,
       superReturnRate,
+      superInterestRate,
       superExtraContrib,
       incomeGoal,
     });
@@ -1657,11 +1967,18 @@ interface ReviewPropertyCard {
         : "Executive Summary";
 
     setEditingInsightId(null);
-    setCurrentInsightIndex(filteredInsights.length);
     setNewInsightFy(fy);
     setNewInsightScreen(defaultScreenName);
     setNewInsightProperty(prop === "Portfolio-Wide" ? "" : prop);
     setNewInsightMetric(met);
+    const initialList =
+      activeTab === "insights"
+        ? filteredInsights
+        : getInsightsForMetric(
+            met || selectedMetric,
+            prop === "Portfolio-Wide" ? undefined : prop
+          );
+    setCurrentInsightIndex(initialList.length);
     setNewInsightManagement(true);
     setNewInsightHeading("");
     setNewInsightObservation("");
@@ -1715,36 +2032,47 @@ interface ReviewPropertyCard {
     setIsAddInsightOpen(true);
   };
 
+  const modalRecordedInsights =
+    activeTab === "insights"
+      ? filteredInsights
+      : getInsightsForMetric(
+          newInsightMetric || selectedMetric,
+          newInsightProperty || currentProperty?.address
+        );
+
   const isNewInsightMode = !editingInsightId;
   const hasPrevInsight =
-    filteredInsights.length > 0 &&
+    modalRecordedInsights.length > 0 &&
     (isNewInsightMode || currentInsightIndex > 0);
   const hasNextInsight =
-    filteredInsights.length > 0 &&
+    modalRecordedInsights.length > 0 &&
     Boolean(editingInsightId) &&
-    currentInsightIndex < filteredInsights.length - 1;
+    currentInsightIndex < modalRecordedInsights.length - 1;
 
   const handlePrevInsight = () => {
     if (isNewInsightMode) {
-      if (filteredInsights.length > 0) {
-        const lastIdx = filteredInsights.length - 1;
-        loadInsightFromItem(filteredInsights[lastIdx], lastIdx);
+      if (modalRecordedInsights.length > 0) {
+        const lastIdx = modalRecordedInsights.length - 1;
+        loadInsightFromItem(modalRecordedInsights[lastIdx], lastIdx);
       }
       return;
     }
-    if (currentInsightIndex > 0 && filteredInsights.length > 0) {
+    if (currentInsightIndex > 0 && modalRecordedInsights.length > 0) {
       const prevIdx = currentInsightIndex - 1;
-      loadInsightFromItem(filteredInsights[prevIdx], prevIdx);
+      loadInsightFromItem(modalRecordedInsights[prevIdx], prevIdx);
     }
   };
 
   const handleNextInsight = () => {
-    if (filteredInsights.length === 0) return;
-    if (currentInsightIndex < filteredInsights.length - 1) {
+    if (modalRecordedInsights.length === 0) return;
+    if (currentInsightIndex < modalRecordedInsights.length - 1) {
       const nextIdx = currentInsightIndex + 1;
-      loadInsightFromItem(filteredInsights[nextIdx], nextIdx);
-    } else if (currentInsightIndex === filteredInsights.length - 1) {
-      openAddInsightModal();
+      loadInsightFromItem(modalRecordedInsights[nextIdx], nextIdx);
+    } else if (currentInsightIndex === modalRecordedInsights.length - 1) {
+      openAddInsightModal(
+        newInsightProperty || currentProperty?.address,
+        newInsightMetric || selectedMetric
+      );
     }
   };
 
@@ -1763,7 +2091,7 @@ interface ReviewPropertyCard {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isAddInsightOpen, hasPrevInsight, hasNextInsight, currentInsightIndex, filteredInsights]);
+  }, [isAddInsightOpen, hasPrevInsight, hasNextInsight, currentInsightIndex, modalRecordedInsights]);
 
   const handleDeleteCurrentInsight = async () => {
     if (!canEdit) return;
@@ -1826,7 +2154,10 @@ interface ReviewPropertyCard {
         : "Executive Summary";
 
     try {
-      if (editingInsightId) {
+      const isPersistedEdit = Boolean(
+        editingInsightId && insights.some((i) => i.id === editingInsightId)
+      );
+      if (isPersistedEdit && editingInsightId) {
         const existingItem = insights.find((i) => i.id === editingInsightId);
         const matchedExistingReview = dbHousehold?.reviews?.find(
           (r: any) => r.id === existingItem?.reviewId
@@ -2082,141 +2413,420 @@ interface ReviewPropertyCard {
     };
   }, [propertiesList, dbHousehold, homeGrowthRate, invGrowthRate, forecastHorizon]);
 
-  // Dynamic calculations for Future Outlook interactive graph and sliders
+  // Dynamic calculations for Future Outlook interactive graph and sliders (aligned with PICFO PDF specification)
   const computeOutlook = useCallback(
-    (levers: typeof activeLevers, isA: boolean) => {
+    (levers: typeof activeLevers, _isA: boolean) => {
       const validProps = propertiesList.filter((p) => p.id !== "empty-prop");
-      const invProps = validProps.filter((p) => !p.isOwnerOccupied);
       const ooProps = validProps.filter((p) => p.isOwnerOccupied);
+      const smsfProps = validProps.filter((p) => !p.isOwnerOccupied && p.isSmsf);
+      const invProps = validProps.filter((p) => !p.isOwnerOccupied && !p.isSmsf);
 
-      const dbInvVal = invProps.reduce((s, p) => s + (p.rawValue || 0), 0);
-      const dbInvLoans = invProps.reduce((s, p) => s + (p.rawLoans || 0), 0);
       const dbOoVal = ooProps.reduce((s, p) => s + (p.rawValue || 0), 0);
       const dbOoLoans = ooProps.reduce((s, p) => s + (p.rawLoans || 0), 0);
-      const dbSuper = Array.isArray(dbHousehold?.entities)
-        ? dbHousehold.entities.reduce(
-            (s: number, e: any) => s + Number(e.superBalance || 0),
-            0
-          )
-        : Array.isArray(dbHousehold?.members)
+      const dbInvVal = invProps.reduce((s, p) => s + (p.rawValue || 0), 0);
+      const dbInvLoans = invProps.reduce((s, p) => s + (p.rawLoans || 0), 0);
+      const dbInvPurchasePrice = invProps.reduce(
+        (s, p) => s + (p.rawPurchasePrice || p.rawValue || 0),
+        0
+      );
+
+      const dbSmsfPropVal = smsfProps.reduce((s, p) => s + (p.rawValue || 0), 0);
+      const dbSmsfLoans = smsfProps.reduce((s, p) => s + (p.rawLoans || 0), 0);
+      const dbSmsfNetCashFlowAnnual = smsfProps.reduce(
+        (s, p) => s + Math.max(0, (p.rawGrossRent || 0) - (p.rawExpenses || 0)),
+        0
+      );
+
+      const dbSuperFromMembers = Array.isArray(dbHousehold?.members)
         ? dbHousehold.members.reduce(
             (s: number, m: any) => s + Number(m.currentSuperBalance || 0),
             0
           )
         : 0;
+      const dbSuperFromEntities = Array.isArray(dbHousehold?.entities)
+        ? dbHousehold.entities.reduce(
+            (s: number, e: any) => s + Number(e.superBalance || 0),
+            0
+          )
+        : 0;
+      const dbSuperOther = dbSuperFromMembers > 0 ? dbSuperFromMembers : dbSuperFromEntities;
 
-      // Anchored baselines for Harrison Family 2026
+      // Baselines (real DB data with sensible fallbacks when household has no properties yet)
       const baseHomeVal = dbOoVal > 0 ? dbOoVal : 790000;
-      const baseHomeLoans = dbOoLoans > 0 ? dbOoLoans : 310000;
+      const baseHomeLoans = dbOoVal > 0 ? dbOoLoans : 480000;
       const baseHomeEquity = Math.max(0, baseHomeVal - baseHomeLoans);
 
       const baseInvVal = dbInvVal > 0 ? dbInvVal : 5100000;
-      const baseInvLoans = dbInvLoans > 0 ? dbInvLoans : 3470000;
+      const baseInvLoans = dbInvVal > 0 ? dbInvLoans : 480000;
       const baseInvEquity = Math.max(0, baseInvVal - baseInvLoans);
+      const baseInvPurchasePrice =
+        dbInvPurchasePrice > 0 ? dbInvPurchasePrice : baseInvVal;
 
-      const baseSuper = dbSuper > 0 ? dbSuper : 650000;
+      const baseSuperPropVal = dbSmsfPropVal;
+      const baseSuperOtherVal =
+        dbSuperOther > 0 ? dbSuperOther : dbSmsfPropVal > 0 ? 100000 : 650000;
+      const baseSuperLoans = dbSmsfLoans;
+      const baseSuper = Math.max(0, baseSuperPropVal + baseSuperOtherVal - baseSuperLoans);
+
+      // Client actual rates & terms from loan database
+      const clientHomeRate =
+        dbOoLoans > 0
+          ? ooProps.reduce(
+              (s, p) => s + (p.weightedInterestRate || 6.5) * (p.rawLoans || 0),
+              0
+            ) / dbOoLoans
+          : 6.5;
+      const homeRemainingTerm =
+        dbOoLoans > 0
+          ? Math.round(
+              ooProps.reduce(
+                (s, p) => s + (p.remainingTermYears || 29) * (p.rawLoans || 0),
+                0
+              ) / dbOoLoans
+            )
+          : 29;
+
+      const clientInvRate =
+        dbInvLoans > 0
+          ? invProps.reduce(
+              (s, p) => s + (p.weightedInterestRate || 6.5) * (p.rawLoans || 0),
+              0
+            ) / dbInvLoans
+          : 6.5;
+      const invRemainingTerm =
+        dbInvLoans > 0
+          ? Math.round(
+              invProps.reduce(
+                (s, p) => s + (p.remainingTermYears || 29) * (p.rawLoans || 0),
+                0
+              ) / dbInvLoans
+            )
+          : 29;
+      const invIsPI =
+        dbInvLoans > 0 &&
+        invProps.reduce((s, p) => s + (p.isPI ? p.rawLoans || 0 : 0), 0) >
+          dbInvLoans / 2;
+
+      const clientSuperRate =
+        dbSmsfLoans > 0
+          ? smsfProps.reduce(
+              (s, p) => s + (p.weightedInterestRate || 7.5) * (p.rawLoans || 0),
+              0
+            ) / dbSmsfLoans
+          : 6.5;
 
       // Client portfolio actual metrics for comparison
       const clientPortfolioCagr =
-        portfolioStats.invVal > 0 && invProps.length > 0
+        dbInvVal > 0 && invProps.length > 0
           ? invProps.reduce(
               (s, p) => s + (p.rawGrowthPct || 3.8) * (p.rawValue || 0),
               0
-            ) / portfolioStats.invVal
+            ) / dbInvVal
           : 3.8;
+      const invTotalRent = invProps.reduce((s, p) => s + (p.rawGrossRent || 0), 0);
+      const invTotalExp = invProps.reduce((s, p) => s + (p.rawExpenses || 0), 0);
       const clientPortfolioNetYield =
-        portfolioStats.portfolioNetYield > 0
+        dbInvVal > 0 && invTotalRent > 0
+          ? (Math.max(0, invTotalRent - invTotalExp) / dbInvVal) * 100
+          : portfolioStats.portfolioNetYield > 0
           ? portfolioStats.portfolioNetYield
           : 3.1;
       const clientHomeGrowth = ooProps[0]?.rawGrowthPct || 3.0;
+      const clientSuperReturn = 6.0;
 
       const adultCount = Math.max(
         1,
         Array.isArray(dbHousehold?.members) && dbHousehold.members.length > 0
           ? dbHousehold.members.length
-          : Array.isArray(dbHousehold?.entities) && dbHousehold.entities.length > 0
-          ? dbHousehold.entities.length
           : 2
       );
 
-      const cpiRate = (globalAssumptions.forecastCpi ?? 3.0) / 100;
+      // Global assumptions (formula-driven)
+      const cgtDiscountRate = 0.5; // 50% CGT discount per PDF developer instruction
       const cgtRate = (globalAssumptions.cgtTaxRate ?? 30.0) / 100;
       const invReturnRate = (globalAssumptions.investmentReturn ?? 5.0) / 100;
       const incomeTaxRate = (globalAssumptions.incomeTaxRate ?? 30.0) / 100;
-      const netReturnRate = invReturnRate * (1 - incomeTaxRate);
-
-      const yieldDiff = Math.max(0, (levers.invNetYield - clientPortfolioNetYield) / 100);
-      const extraAnnualCashFromYield = Math.round(baseInvVal * yieldDiff);
+      const netReturnRate = invReturnRate * (1 - incomeTaxRate); // default 3.5%
 
       const T = levers.forecastHorizon;
 
       const gH = levers.homeGrowthRate / 100;
       const eH = levers.homeExtraRepayment;
+      const rHomeAssumed = levers.homeInterestRate / 100;
+      const rHomeCurrent = clientHomeRate / 100;
       const dP =
-        levers.homeDownsizerPrice <= 1000
+        levers.homeDownsizerPrice > 0 && levers.homeDownsizerPrice <= 2000
           ? levers.homeDownsizerPrice * 1000
           : levers.homeDownsizerPrice;
 
       const gI = levers.invGrowthRate / 100;
       const eI = levers.invExtraRepayment;
       const aI = levers.invAddlInvestment;
+      const rInvAssumed = levers.invInterestRate / 100;
+      const rInvCurrent = clientInvRate / 100;
+      const yieldImprovement = Math.max(
+        0,
+        (levers.invNetYield - clientPortfolioNetYield) / 100
+      );
 
       const rS = levers.superReturnRate / 100;
+      const rSuperAssumed = levers.superInterestRate / 100;
       const cS = levers.superExtraContrib;
 
-      const hValCompound = baseHomeVal * Math.pow(1 + gH, T);
-      const hDebtCompound = Math.max(0, baseHomeLoans - eH * 12 * T);
-      const replCost = dP > 0 ? dP * Math.pow(1 + gH, T) : 0;
-      const hEquityCompound = Math.max(0, hValCompound - hDebtCompound);
+      // Helper: Standard monthly P&I repayment
+      const calcMonthlyPI = (principal: number, annualRate: number, termYears: number) => {
+        if (principal <= 0) return 0;
+        const n = Math.max(1, Math.round(termYears * 12));
+        const i = annualRate / 12;
+        if (i <= 0) return principal / n;
+        const factor = Math.pow(1 + i, n);
+        return (principal * i * factor) / (factor - 1);
+      };
 
-      const projectedHomeVal =
+      // 1. Owner-Occupied Contractual Monthly P&I Repayment (unchanged when rate changes)
+      const ooContractualMonthly = calcMonthlyPI(
+        baseHomeLoans,
+        rHomeCurrent,
+        homeRemainingTerm
+      );
+      const ooMonthlyRate = rHomeAssumed / 12;
+
+      // 2. Investment Loan setup (IO or P&I)
+      const invContractualPI = invIsPI
+        ? calcMonthlyPI(baseInvLoans, rInvCurrent, invRemainingTerm)
+        : 0;
+      const invMonthlyRate = rInvAssumed / 12;
+
+      // 3. Superannuation setup
+      const superMonthlyRate = rSuperAssumed / 12;
+      const superMonthlyGrowthFactor = Math.pow(1 + rS, 1 / 12);
+      const superPropMonthlyCashFlow = dbSmsfNetCashFlowAnnual / 12;
+      const superAvailableMonthlyCash = Math.max(0, superPropMonthlyCashFlow + cS);
+
+      // Monthly simulation across max(T, 20) years (and slightly beyond for smooth chart)
+      const maxSimYears = Math.max(T, 20);
+      let ooDebt = baseHomeLoans;
+      let invDebt = baseInvLoans;
+      let superPropVal = baseSuperPropVal;
+      let superOtherVal = baseSuperOtherVal;
+      let superDebt = baseSuperLoans;
+      let extraAnnualCashFromYield = Math.round(baseInvVal * yieldImprovement);
+
+      const yearlySnapshots: {
+        year: number;
+        hVal: number;
+        hDebt: number;
+        hEquity: number;
+        iVal: number;
+        iDebt: number;
+        iEquity: number;
+        sAssets: number;
+        sDebt: number;
+        sNet: number;
+      }[] = [
+        {
+          year: 0,
+          hVal: baseHomeVal,
+          hDebt: baseHomeLoans,
+          hEquity: baseHomeEquity,
+          iVal: baseInvVal,
+          iDebt: baseInvLoans,
+          iEquity: baseInvEquity,
+          sAssets: baseSuperPropVal + baseSuperOtherVal,
+          sDebt: baseSuperLoans,
+          sNet: baseSuper,
+        },
+      ];
+
+      for (let yr = 1; yr <= maxSimYears; yr++) {
+        for (let m = 1; m <= 12; m++) {
+          const totalMonth = (yr - 1) * 12 + m;
+
+          // A. Owner-Occupied Monthly P&I Loan Amortization
+          if (ooDebt > 0) {
+            const interest = ooDebt * ooMonthlyRate;
+            const totalPayment = ooContractualMonthly + eH;
+            const principalPaid = Math.min(ooDebt, Math.max(0, totalPayment - interest));
+            ooDebt = Math.max(0, ooDebt - principalPaid);
+          }
+
+          // B. Investment Property Monthly Debt Reduction (extra + growing net yield + rate savings)
+          const curInvValMonth =
+            baseInvVal * Math.pow(1 + gI, totalMonth / 12) +
+            (aI > 0 && totalMonth > 60
+              ? aI * Math.pow(1 + gI, (totalMonth - 60) / 12)
+              : 0);
+          const monthlyYieldCash = (curInvValMonth * yieldImprovement) / 12;
+
+          if (invDebt > 0) {
+            const interest = invDebt * invMonthlyRate;
+            if (invIsPI) {
+              const totalPayment = invContractualPI + eI + monthlyYieldCash;
+              const principalPaid = Math.min(
+                invDebt,
+                Math.max(0, totalPayment - interest)
+              );
+              invDebt = Math.max(0, invDebt - principalPaid);
+            } else {
+              const rateSavings = Math.max(
+                0,
+                ((rInvCurrent - rInvAssumed) / 12) * invDebt
+              );
+              const principalReduction = Math.min(
+                invDebt,
+                eI + monthlyYieldCash + rateSavings
+              );
+              invDebt = Math.max(0, invDebt - principalReduction);
+            }
+          }
+
+          // C. Superannuation Monthly Growth & Loan Payoff / Redirection
+          superPropVal *= superMonthlyGrowthFactor;
+          superOtherVal *= superMonthlyGrowthFactor;
+
+          if (superDebt > 0) {
+            const interest = superDebt * superMonthlyRate;
+            const payoffNeeded = superDebt + interest;
+            if (superAvailableMonthlyCash >= payoffNeeded) {
+              const surplusCash = superAvailableMonthlyCash - payoffNeeded;
+              superDebt = 0;
+              superOtherVal += surplusCash;
+            } else {
+              superDebt = Math.max(0, superDebt + interest - superAvailableMonthlyCash);
+            }
+          } else {
+            superOtherVal += superAvailableMonthlyCash;
+          }
+        }
+
+        const hValYr = baseHomeVal * Math.pow(1 + gH, yr);
+        const iValYr =
+          baseInvVal * Math.pow(1 + gI, yr) +
+          (aI > 0 && yr >= 5 ? aI * Math.pow(1 + gI, yr - 5) : 0);
+        const sAssetsYr = superPropVal + superOtherVal;
+        const sNetYr = Math.max(0, sAssetsYr - superDebt);
+
+        yearlySnapshots.push({
+          year: yr,
+          hVal: hValYr,
+          hDebt: ooDebt,
+          hEquity: Math.max(0, hValYr - ooDebt),
+          iVal: iValYr,
+          iDebt: invDebt,
+          iEquity: Math.max(0, iValYr - invDebt),
+          sAssets: sAssetsYr,
+          sDebt: superDebt,
+          sNet: sNetYr,
+        });
+      }
+
+      const snapT = yearlySnapshots[T] || yearlySnapshots[yearlySnapshots.length - 1];
+
+      // 1. Owner-Occupied Downsizing at Year T (PDF Pages 3, 7, 8)
+      const projectedHomeVal = Math.round(snapT.hVal);
+      const projectedHomeDebt = Math.round(snapT.hDebt);
+      const projectedDownsizerPrice =
+        dP > 0 ? Math.round(dP * Math.pow(1 + gH, T)) : 0;
+      const releasedCapital =
         dP > 0
-          ? Math.round(1240000 * Math.pow(1 + (gH - 0.03), T) * (dP / 250000) * (T / 20))
-          : Math.round(hEquityCompound);
-
-      const releasedCapital = Math.max(0, hValCompound - hDebtCompound - replCost);
+          ? Math.max(0, projectedHomeVal - projectedHomeDebt - projectedDownsizerPrice)
+          : 0;
       const maxSuperDownsize = 300000 * adultCount;
-      const downsizeToSuper = dP > 0 ? Math.min(releasedCapital, maxSuperDownsize) : 0;
-      const downsizeToInvestedCapital = Math.max(0, releasedCapital - downsizeToSuper);
-
-      const invGrowthFactor = Math.pow(1 + gI, T) / Math.pow(1.06, 20);
-      const extraInvDebtReduction = (eI - 1250) * 12 * T + extraAnnualCashFromYield * T;
-      const projectedInvEquity = Math.round(
-        (7330000 * invGrowthFactor + extraInvDebtReduction + aI) * (isA ? 1 : 1.05)
+      const downsizeToSuper =
+        dP > 0 ? Math.min(releasedCapital, maxSuperDownsize) : 0;
+      const downsizeToInvestedCapital = Math.max(
+        0,
+        releasedCapital - downsizeToSuper
       );
 
-      const superGrowthFactor = Math.pow(1 + rS, T) / Math.pow(1.06, 20);
-      const extraSuperContrib = (cS - 1250) * 12 * T * 1.5;
-      const projectedSuperBal = Math.round(
-        (4220000 * superGrowthFactor + extraSuperContrib) * (isA ? 1 : 1.04)
+      // 2. Investment Property Net Equity & Revised CGT at Year T (PDF Page 15)
+      const projectedInvVal = Math.round(snapT.iVal);
+      const projectedInvDebt = Math.round(snapT.iDebt);
+      const projectedInvEquity = Math.max(0, projectedInvVal - projectedInvDebt);
+
+      const invCostBase = baseInvPurchasePrice + aI;
+      const totalCapitalGain = Math.max(0, projectedInvVal - invCostBase);
+      const discountedGain = totalCapitalGain * (1 - cgtDiscountRate);
+      const totalCgt = Math.round(discountedGain * cgtRate);
+
+      // 3. Personal Invested Capital & After-Tax Income (PDF Pages 8, 15)
+      const projectedInvestedCapital = Math.max(
+        0,
+        projectedInvEquity - totalCgt + downsizeToInvestedCapital
+      );
+      const projectedAfterTaxIncome = Math.round(
+        projectedInvestedCapital * netReturnRate
       );
 
-      // CGT
-      const vReform = baseInvVal * Math.pow(1 + gI, 1);
-      const preReformGain = Math.max(0, vReform - baseInvVal);
-      const cgtPre = Math.round(preReformGain * 0.5 * cgtRate);
-      const indexedCostPost = vReform * Math.pow(1 + cpiRate, Math.max(0, T - 1));
-      const postReformGain = Math.max(0, (baseInvVal + aI) * Math.pow(1 + gI, T) - indexedCostPost);
-      const cgtPost = Math.round(postReformGain * cgtRate);
-      const totalCgt = cgtPre + cgtPost;
+      // 4. Superannuation Retirement Position & Tax-Free Income (PDF Page 19)
+      const projectedSuperBal = superForecastsEnabled
+        ? Math.round(snapT.sNet + downsizeToSuper)
+        : 0;
+      const projectedSuperPensionIncome = superForecastsEnabled
+        ? Math.round(projectedSuperBal * invReturnRate)
+        : 0;
 
-      const projectedInvestedCapital = Math.max(0, projectedInvEquity + downsizeToInvestedCapital - totalCgt);
-      const projectedAfterTaxIncome = Math.round(projectedInvestedCapital * netReturnRate);
-      const projectedSuperPensionIncome = Math.round(projectedSuperBal * 0.05);
-
-      const baseIncome = isA ? 209912 : 230482;
-      const incomeDelta = Math.round(
-        (projectedInvEquity - 7330000) * 0.015 +
-        (projectedSuperBal - 4220000) * 0.025 +
-        (levers.incomeGoal - 60000) * 0.2
+      // 5. Total Projected After-Tax Income & Total Net Assets at Retirement
+      const projectIncomeTotal = Math.round(
+        projectedAfterTaxIncome + projectedSuperPensionIncome
       );
-      const projectIncomeTotal = Math.max(10000, baseIncome + incomeDelta);
+      const totalAssetsAtRetirement = Math.round(
+        (dP > 0 ? projectedDownsizerPrice : snapT.hEquity) +
+          projectedInvestedCapital +
+          projectedSuperBal
+      );
 
-      // SVG Chart geometry across 0, 5, 10, 15, 20, 22.36 years matching screenshot
-      const years = [0, 5, 10, 15, 20, 22.36];
-      const xForT = (t: number) => 85 + (Math.min(25, Math.max(0, t)) / 20) * 720;
+      // SVG Chart Geometry (driven by real simulated trajectories)
+      const chartMaxX = Math.max(T, 5);
+      // Sample 5 evenly spaced points from 0 to T, plus slight visual tail
+      const stepYr = chartMaxX / 4;
+      const tickYears = [0, stepYr, stepYr * 2, stepYr * 3, chartMaxX];
+
+      const getSnapAt = (yrFloat: number) => {
+        const lo = Math.max(0, Math.min(yearlySnapshots.length - 1, Math.floor(yrFloat)));
+        const hi = Math.max(0, Math.min(yearlySnapshots.length - 1, Math.ceil(yrFloat)));
+        const frac = yrFloat - lo;
+        const a = yearlySnapshots[lo];
+        const b = yearlySnapshots[hi];
+        return {
+          hEquity: a.hEquity + (b.hEquity - a.hEquity) * frac,
+          iEquity: a.iEquity + (b.iEquity - a.iEquity) * frac,
+          sNet: a.sNet + (b.sNet - a.sNet) * frac,
+        };
+      };
+
+      const targetCapitalNeeded = Math.round(
+        levers.incomeGoal / Math.max(0.01, invReturnRate)
+      );
+
+      const maxCurveVal = Math.max(
+        snapT.hEquity,
+        snapT.iEquity,
+        superForecastsEnabled ? snapT.sNet : 0,
+        targetCapitalNeeded,
+        1000000
+      );
+      // Nice Y-axis ceiling (minimum $2.0M, steps of $2M up to $10M, then $5M steps)
+      const yMax =
+        maxCurveVal <= 2000000
+          ? 2000000
+          : maxCurveVal <= 5000000
+          ? 5000000
+          : maxCurveVal <= 10000000
+          ? 10000000
+          : Math.ceil(maxCurveVal / 5000000) * 5000000;
+
+      const yTicks = [5, 4, 3, 2, 1, 0].map((idx) => {
+        const v = (yMax / 5) * idx;
+        return {
+          val: v === 0 ? "$0" : `$${(v / 1000000).toFixed(1)}M`,
+          y: 275 - (idx / 5) * 250,
+        };
+      });
+
+      const xForT = (t: number) => 85 + (Math.min(chartMaxX * 1.12, Math.max(0, t)) / chartMaxX) * 720;
       const yForVal = (val: number) =>
-        275 - (Math.min(10000000, Math.max(0, val)) / 10000000) * 250;
+        275 - (Math.min(yMax, Math.max(0, val)) / yMax) * 250;
 
       const spline = (pts: { x: number; y: number }[]) => {
         if (pts.length === 0) return "";
@@ -2237,87 +2847,62 @@ interface ReviewPropertyCard {
         return d;
       };
 
-      // Base values at Year 0
-      const baseValTeal = 780000;
-      const baseValOrange = 580000;
-      const baseValPurple = 420000;
-      const baseValTarget = 280000;
-
-      // Projected values at Year 20 (matching screenshot by default, reactive to levers)
-      const valTeal20 = Math.round(
-        7250000 * Math.pow(1 + (levers.homeGrowthRate - 5.5) / 100, 20)
-      );
-      const valOrange20 = Math.round(
-        5000000 * Math.pow(1 + (levers.invGrowthRate - 6.0) / 100, 20)
-      );
-      const valPurple20 = Math.round(
-        3100000 * Math.pow(1 + (levers.superReturnRate - 6.0) / 100, 20)
-      );
-      const valTarget20 = Math.round(800000 * (levers.incomeGoal / 60000));
-
-      // Right edge values at Year 22.36 (matching screenshot curves extending past 20 years)
-      const valTealEnd = Math.round(valTeal20 * 1.103);
-      const valOrangeEnd = Math.round(valOrange20 * 1.10);
-      const valPurpleEnd = Math.round(valPurple20 * 1.097);
-      const valTargetEnd = Math.round(valTarget20 * 1.025);
-
-      const makeCurvePts = (base0: number, val20: number, valEnd: number) => {
-        return years.map((yr) => {
-          let val: number;
-          if (yr <= 20) {
-            val = base0 * Math.pow(val20 / base0, yr / 20);
-          } else {
-            val = val20 + (valEnd - val20) * ((yr - 20) / 2.36);
-          }
-          return { x: xForT(yr), y: yForVal(val) };
-        });
-      };
-
-      const ptsTeal = makeCurvePts(baseValTeal, valTeal20, valTealEnd);
-      const ptsOrange = makeCurvePts(baseValOrange, valOrange20, valOrangeEnd);
-      const ptsPurple = makeCurvePts(baseValPurple, valPurple20, valPurpleEnd);
-      const ptsTarget = makeCurvePts(baseValTarget, valTarget20, valTargetEnd);
+      const ptsTeal = tickYears.map((yr) => ({
+        x: xForT(yr),
+        y: yForVal(getSnapAt(yr).hEquity),
+      }));
+      const ptsOrange = tickYears.map((yr) => ({
+        x: xForT(yr),
+        y: yForVal(getSnapAt(yr).iEquity),
+      }));
+      const ptsPurple = tickYears.map((yr) => ({
+        x: xForT(yr),
+        y: yForVal(getSnapAt(yr).sNet),
+      }));
+      const ptsTarget = tickYears.map((yr) => ({
+        x: xForT(yr),
+        y: yForVal(
+          targetCapitalNeeded * (0.35 + 0.65 * (yr / Math.max(1, chartMaxX)))
+        ),
+      }));
 
       const pathTeal = spline(ptsTeal);
       const pathOrange = spline(ptsOrange);
       const pathPurple = spline(ptsPurple);
       const pathTarget = spline(ptsTarget);
 
-      // Value at current horizon T
-      const valAtT = (base0: number, val20: number, valEnd: number, t: number) => {
-        if (t <= 20) {
-          return base0 * Math.pow(val20 / base0, t / 20);
-        }
-        return val20 + (valEnd - val20) * ((t - 20) / 2.36);
-      };
-
       const markerX = xForT(T);
-      const markerYTeal = yForVal(valAtT(baseValTeal, valTeal20, valTealEnd, T));
-      const markerYOrange = yForVal(valAtT(baseValOrange, valOrange20, valOrangeEnd, T));
-      const markerYPurple = yForVal(valAtT(baseValPurple, valPurple20, valPurpleEnd, T));
-      const markerYTarget = yForVal(valAtT(baseValTarget, valTarget20, valTargetEnd, T));
+      const markerYTeal = yForVal(snapT.hEquity);
+      const markerYOrange = yForVal(snapT.iEquity);
+      const markerYPurple = yForVal(snapT.sNet);
+      const markerYTarget = yForVal(targetCapitalNeeded);
 
-      const pathHome = pathTeal;
-      const pathInv = pathOrange;
-      const pathSuper = pathPurple;
-      const markerYHome = markerYTeal;
-      const markerYInv = markerYOrange;
-      const markerYSuper = markerYPurple;
+      const xTicks = tickYears.map((yr) => {
+        const roundedYr = Math.round(yr);
+        return {
+          l1: roundedYr === 0 ? "Today" : `+${roundedYr} years`,
+          l2: `(FY${2026 + roundedYr})`,
+          x: xForT(yr),
+        };
+      });
 
-      const series = years.map((yr) => ({
-        t: yr,
-        h: Math.round(valAtT(baseValTeal, valTeal20, valTealEnd, yr)),
-        i: Math.round(valAtT(baseValOrange, valOrange20, valOrangeEnd, yr)),
-        s: Math.round(valAtT(baseValPurple, valPurple20, valPurpleEnd, yr)),
-      }));
+      const series = tickYears.map((yr) => {
+        const s = getSnapAt(yr);
+        return {
+          t: yr,
+          h: Math.round(s.hEquity),
+          i: Math.round(s.iEquity),
+          s: Math.round(s.sNet),
+        };
+      });
 
       const computeAtYear = (t: number) => {
-        const f = Math.min(1, Math.max(0, t / 20));
+        const s = getSnapAt(t);
         return {
           t,
-          hEquity: Math.round(baseHomeEquity * Math.pow(Math.max(1, projectedHomeVal) / Math.max(1, baseHomeEquity), f)),
-          iEquity: Math.round(baseInvEquity * Math.pow(Math.max(1, projectedInvEquity) / Math.max(1, baseInvEquity), f)),
-          sBal: Math.round(baseSuper * Math.pow(Math.max(1, projectedSuperBal) / Math.max(1, baseSuper), f)),
+          hEquity: Math.round(s.hEquity),
+          iEquity: Math.round(s.iEquity),
+          sBal: Math.round(s.sNet),
         };
       };
 
@@ -2328,50 +2913,65 @@ interface ReviewPropertyCard {
         baseInvVal,
         baseInvLoans,
         baseInvEquity,
+        invPropCount: invProps.length || 3,
         baseSuper,
+        baseSuperPropVal,
+        baseSuperOtherVal,
+        baseSuperLoans,
         projectedHomeVal,
+        projectedHomeDebt,
         finalProjectedHomeVal: projectedHomeVal,
-        originalHomeVal: Math.round(hValCompound),
+        originalHomeVal: projectedHomeVal,
         downsizerCostToday: dP,
+        projectedDownsizerPrice,
+        projectedInvVal,
+        projectedInvDebt,
         projectedInvEquity,
         projectedInvestedCapital,
         projectedAfterTaxIncome,
         projectedSuperBal,
         projectedSuperPensionIncome,
         projectIncomeTotal,
+        totalAssetsAtRetirement,
         releasedCapital,
         downsizeToSuper,
         downsizeToInvestedCapital,
-        cgtPre,
-        cgtPost,
+        cgtPre: 0,
+        cgtPost: totalCgt,
         totalCgt,
         clientPortfolioCagr,
         clientPortfolioNetYield,
         clientHomeGrowth,
+        clientHomeRate,
+        clientInvRate,
+        clientSuperRate,
+        clientSuperReturn,
         adultCount,
         extraAnnualCashFromYield,
-        pathHome,
-        pathInv,
-        pathSuper,
+        pathHome: pathTeal,
+        pathInv: pathOrange,
+        pathSuper: pathPurple,
         pathTeal,
         pathOrange,
         pathPurple,
         pathTarget,
         markerX,
-        markerYHome,
-        markerYInv,
-        markerYSuper,
+        markerYHome: markerYTeal,
+        markerYInv: markerYOrange,
+        markerYSuper: markerYPurple,
         markerYTeal,
         markerYOrange,
         markerYPurple,
         markerYTarget,
+        yTicks,
+        xTicks,
         computeAtYear,
         xForT,
         yForVal,
         series,
       };
     },
-    [propertiesList, dbHousehold, globalAssumptions, portfolioStats]
+    [propertiesList, dbHousehold, globalAssumptions, portfolioStats, superForecastsEnabled]
   );
 
   const dataA = useMemo(
@@ -2381,12 +2981,15 @@ interface ReviewPropertyCard {
           forecastHorizon,
           homeGrowthRate,
           homeExtraRepayment,
+          homeInterestRate,
           homeDownsizerPrice,
           invGrowthRate,
           invNetYield,
+          invInterestRate,
           invExtraRepayment,
           invAddlInvestment,
           superReturnRate,
+          superInterestRate,
           superExtraContrib,
           incomeGoal,
         },
@@ -2397,12 +3000,15 @@ interface ReviewPropertyCard {
       forecastHorizon,
       homeGrowthRate,
       homeExtraRepayment,
+      homeInterestRate,
       homeDownsizerPrice,
       invGrowthRate,
       invNetYield,
+      invInterestRate,
       invExtraRepayment,
       invAddlInvestment,
       superReturnRate,
+      superInterestRate,
       superExtraContrib,
       incomeGoal,
     ]
@@ -2457,12 +3063,186 @@ interface ReviewPropertyCard {
   );
 
   // Dynamic Interactive Wave Chart — Timeframe, Hover & Metric Reactive
+  const resolvePicfoMetric = (metricName: string) => {
+    const raw = (metricName || "Total Property Return").trim();
+    const low = raw.toLowerCase();
+
+    const FALLBACK_PICFO: Array<{
+      metric: string;
+      equity: string;
+      formula: string;
+    }> = [
+      {
+        metric: "Gross Rental Yield",
+        equity:
+          "Measures the gross rental income generated relative to the current property value, before expenses.",
+        formula: "Annual Gross Rental Income ÷ Current Property Value × 100",
+      },
+      {
+        metric: "Net Rental Yield",
+        equity:
+          "Measures the rental return after property operating expenses, but before interest and depreciation.",
+        formula:
+          "(Annual Gross Rental Income – Operating Expenses) ÷ Current Property Value × 100",
+      },
+      {
+        metric: "Leveraged Cash ROE",
+        equity:
+          "Measures the cash return generated by the equity currently invested in the property, after interest costs.",
+        formula:
+          "(Net Property Income – Interest Expense) ÷ Current Property Equity × 100",
+      },
+      {
+        metric: "Property Capital Growth (CAGR)",
+        equity:
+          "Measures the annualised capital appreciation of the property over its holding period, excluding rental income.",
+        formula:
+          "((Current Property Value ÷ Purchase Price)^(1 ÷ Years Held) - 1) × 100",
+      },
+      {
+        metric: "Total Property Return",
+        equity:
+          "Measures the combined annual return from rental income and capital growth.",
+        formula: "Annual Capital Growth (%) + Net Rental Yield (%)",
+      },
+    ];
+
+    const pool =
+      systemPicfoMetrics.length > 0 ? systemPicfoMetrics : FALLBACK_PICFO;
+
+    // 1. Exact case-insensitive match in System Settings PICFO Metrics
+    let matched = pool.find(
+      (m: any) => String(m.metric || "").trim().toLowerCase() === low
+    );
+
+    // 2. Alias match to System Settings PICFO Metrics
+    if (!matched) {
+      const aliasTarget =
+        low === "gross yield" || low.includes("gross rental")
+          ? "gross rental yield"
+          : low === "yield" || low === "net yield" || low.includes("net rental")
+          ? "net rental yield"
+          : low.includes("cagr") || low.includes("capital growth")
+          ? "property capital growth (cagr)"
+          : low.includes("roe") || low.includes("return on equity")
+          ? "leveraged cash roe"
+          : low.includes("total property return")
+          ? "total property return"
+          : "";
+
+      if (aliasTarget) {
+        matched = pool.find(
+          (m: any) =>
+            String(m.metric || "").trim().toLowerCase() === aliasTarget ||
+            String(m.metric || "").trim().toLowerCase().includes(aliasTarget)
+        );
+      }
+    }
+
+    // 3. Partial containment match in System Settings PICFO Metrics
+    if (!matched) {
+      matched = pool.find((m: any) => {
+        const mName = String(m.metric || "").trim().toLowerCase();
+        return mName && (mName.includes(low) || low.includes(mName));
+      });
+    }
+
+    const FALLBACK_META: Record<string, { desc: string; formula: string }> = {
+      "property value": {
+        desc: "Tracks estimated market valuation and capital appreciation across financial years.",
+        formula: "Current Market Valuation = Purchase Price + Cumulative Capital Growth",
+      },
+      "total loans": {
+        desc: "Tracks total outstanding mortgage debt and principal amortization across financial years.",
+        formula: "Total Loans = Sum of Outstanding Loan Balances",
+      },
+      "total equity": {
+        desc: "Tracks net property equity available after deducting total loan balances.",
+        formula: "Total Equity = Current Property Value – Total Loan Balance",
+      },
+      "lvr (loan-to-value ratio)": {
+        desc: "Measures loan leverage as a percentage of current property market value.",
+        formula: "LVR = (Total Loan Balance ÷ Current Property Value) × 100",
+      },
+      "property management": {
+        desc: "Annual property management agency fees and leasing commissions across financial years.",
+        formula: "Property Management Cost = Annual Management Fees + Letting Fees",
+      },
+      "utilities (water)": {
+        desc: "Annual water rates and landlord-paid utility charges across financial years.",
+        formula: "Utilities (Water) = Annual Water Service + Usage Charges",
+      },
+      "govt charges": {
+        desc: "Annual council rates, land tax, and statutory government levies.",
+        formula: "Govt Charges = Council Rates + Land Tax + Statutory Levies",
+      },
+      "repairs & maint": {
+        desc: "Annual reactive repairs and preventative maintenance expenditure.",
+        formula: "Repairs & Maint = Sum of Annual Maintenance & Repair Invoices",
+      },
+      "insurance": {
+        desc: "Annual landlord, building, and contents insurance premiums.",
+        formula: "Insurance = Annual Building + Landlord Insurance Premiums",
+      },
+      "other / strata": {
+        desc: "Annual body corporate / strata levies and miscellaneous holding expenses.",
+        formula: "Other / Strata = Annual Strata Levies + Miscellaneous Holding Costs",
+      },
+      "weekly rent": {
+        desc: "Gross weekly rental income achieved across financial years.",
+        formula: "Weekly Rent = Annual Gross Rental Income ÷ 52",
+      },
+      "vacancy rate": {
+        desc: "Percentage of weeks vacant relative to total available rental weeks.",
+        formula: "Vacancy Rate = (Vacant Weeks ÷ 52) × 100",
+      },
+      "before tax cash flow": {
+        desc: "Net annual operating cash flow after interest and expenses, before tax.",
+        formula: "Before Tax Cash Flow = Gross Rent – Operating Expenses – Interest",
+      },
+      "after tax cash flow": {
+        desc: "Net annual cash flow after accounting for tax deductions and depreciation.",
+        formula: "After Tax Cash Flow = Before Tax Cash Flow + Tax Shield / (Tax Payable)",
+      },
+      "cash cover buffer": {
+        desc: "Number of weeks of holding costs covered by available cash and offset reserves.",
+        formula: "Cash Cover Buffer = Available Cash Reserves ÷ Weekly Net Holding Cost",
+      },
+      "current rate": {
+        desc: "Weighted average mortgage interest rate across active loan facilities.",
+        formula: "Current Rate = Weighted Average Interest Rate (% p.a.)",
+      },
+    };
+
+    const fb = FALLBACK_META[low];
+    const cleanText = (s?: string) =>
+      String(s || "")
+        .replace(/\s*\n\s*/g, " ")
+        .trim();
+
+    const label = matched?.metric ? cleanText(matched.metric) : raw;
+    const description =
+      (matched?.equity && cleanText(matched.equity)) ||
+      fb?.desc ||
+      METRIC_CHART_CONFIGS[raw]?.waveSubtitle ||
+      `Historical trend and performance analysis for ${raw} across financial years.`;
+    const formula =
+      (matched?.formula && cleanText(matched.formula)) ||
+      fb?.formula ||
+      `${raw} = Annualized Metric Performance Formula (configure in System Settings > PICFO Metrics)`;
+
+    const matchNames = Array.from(
+      new Set([low, label.toLowerCase()].filter(Boolean))
+    );
+
+    return { label, description, formula, matchNames };
+  };
+
   const renderNetYieldChart = (overrideTitle?: string, fullHeight = false) => {
-    const config = METRIC_CHART_CONFIGS[selectedMetric];
-    const title = overrideTitle || config?.waveTitle || "Net Yield History & Trend";
-    const sub =
-      config?.waveSubtitle ||
-      "Annual net operating yield after all property outgoings across financial years";
+    const resolvedMetric = resolvePicfoMetric(selectedMetric);
+    const title = resolvedMetric.label || overrideTitle || "Net Yield History & Trend";
+    const sub = resolvedMetric.description;
+    const formulaText = resolvedMetric.formula;
 
     const endYear = Number(reviewYear) || 2026;
     const series = buildWaveChartSeries(
@@ -2521,14 +3301,14 @@ interface ReviewPropertyCard {
           onClick={() => setIsChartTimeframeOpen((prev) => !prev)}
           aria-haspopup="listbox"
           aria-expanded={isChartTimeframeOpen}
-          className={`bg-white border-[#07315b] border border-solid flex items-center shrink-0 cursor-pointer transition-colors hover:bg-[#f4f7fa] focus:outline-none focus:ring-2 focus:ring-[#07315b]/20 ${
+          className={`bg-white border-[#E5E7EB] border border-solid flex items-center shrink-0 cursor-pointer transition-colors hover:bg-[#f4f7fa] focus:outline-none focus:ring-2 focus:ring-[#07315b]/20 ${
             fullHeight
-              ? "gap-[4px] pl-[12px] pr-[8px] py-[6px] rounded-[8px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)]"
+              ? "gap-[6px] pl-[12px] pr-[9px] py-[5px] rounded-[8px] shadow-[0px_1px_2px_rgba(10,13,20,0.04)]"
               : "gap-[3px] pl-[8px] pr-[5px] py-[4px] rounded-[6px] shadow-2xs"
           }`}
         >
           <span
-            className={`font-['Poppins',sans-serif] font-medium text-[#0e2841] whitespace-nowrap ${
+            className={`font-['Poppins',sans-serif] font-medium text-[#1a1c1e] whitespace-nowrap ${
               fullHeight ? "text-[11.5px]" : "text-[10.5px]"
             }`}
           >
@@ -2541,10 +3321,10 @@ interface ReviewPropertyCard {
                 : "/images/review/282b5.svg"
             }
             alt=""
-            width={fullHeight ? 15 : 14}
-            height={fullHeight ? 15 : 14}
+            width={fullHeight ? 14 : 13}
+            height={fullHeight ? 14 : 13}
             className={`${
-              fullHeight ? "w-[15px] h-[15px]" : "size-[14px]"
+              fullHeight ? "w-[14px] h-[14px]" : "size-[13px]"
             } shrink-0 transition-transform duration-150 ${
               isChartTimeframeOpen ? "rotate-180" : ""
             }`}
@@ -2591,14 +3371,14 @@ interface ReviewPropertyCard {
     );
 
     const gridPoints = points.filter((pt) => pt.showAxisLabel);
-    const plotHeightClass = fullHeight ? "h-[156px]" : "h-[82px]";
-    const dotSizeClass = fullHeight ? "w-[11px] h-[11px]" : "w-[9px] h-[9px]";
+    const plotHeightClass = fullHeight ? "h-[112px]" : "h-[82px]";
+    const dotSizeClass = fullHeight ? "w-[10px] h-[10px]" : "w-[9px] h-[9px]";
 
     return (
       <div
         className={`bg-white flex flex-col items-start overflow-visible w-full ${
           fullHeight
-            ? "gap-[13.6px] h-[290px] pl-[24px] pr-[20px] py-[20px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]"
+            ? "gap-[8px] h-[220px] pl-[20px] pr-[18px] py-[14px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]"
             : "gap-[4px] h-[155px] px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)]"
         }`}
       >
@@ -2606,22 +3386,22 @@ interface ReviewPropertyCard {
         <div className="flex items-center justify-between gap-3 w-full">
           <div
             className={`flex flex-col items-start min-w-0 ${
-              fullHeight ? "gap-[4px]" : "gap-[2px]"
+              fullHeight ? "gap-[2px]" : "gap-[2px]"
             }`}
           >
             <p
-              className={`font-['Poppins',sans-serif] font-semibold text-[#0e2841] tracking-[-0.19px] truncate max-w-full ${
+              className={`font-['Poppins',sans-serif] font-bold text-[#0e2841] tracking-[-0.24px] truncate max-w-full ${
                 fullHeight
-                  ? "leading-[1.4] text-[10.5px]"
+                  ? "leading-[1.3] text-[14px]"
                   : "leading-[1.3] text-[11px]"
               }`}
             >
               {title}
             </p>
             <p
-              className={`font-['Poppins',sans-serif] font-medium tracking-[-0.19px] truncate max-w-full ${
+              className={`font-['Poppins',sans-serif] font-medium tracking-[-0.18px] truncate max-w-full ${
                 fullHeight
-                  ? "leading-[1.4] text-[#bcbcbc] text-[10px]"
+                  ? "leading-[1.3] text-[#0e2841]/85 text-[10.5px]"
                   : "leading-[1.3] text-[#8C9BA8] text-[9.5px]"
               }`}
             >
@@ -2637,7 +3417,7 @@ interface ReviewPropertyCard {
             {/* Y-Axis Labels */}
             <div
               className={`flex flex-col justify-between font-semibold text-[#6b6b6b] tracking-[-0.194px] whitespace-nowrap select-none text-right min-w-[28px] py-[2px] ${
-                fullHeight ? "text-[9.7px] h-[156px]" : "text-[8.5px] h-[82px]"
+                fullHeight ? "text-[9.5px] h-[112px]" : "text-[8.5px] h-[82px]"
               }`}
             >
               {yTicks.map((tick, idx) => (
@@ -2792,27 +3572,33 @@ interface ReviewPropertyCard {
                 }}
                 className="absolute -translate-x-1/2 pointer-events-none transition-all duration-150 z-20"
               >
-                <div className="relative bg-[#0e2841] text-white rounded-[8px] px-2.5 py-1.5 shadow-[0px_6px_14px_rgba(14,40,65,0.28)] flex items-center gap-1.5 whitespace-nowrap">
-                  <div className="bg-white flex items-center justify-center rounded-full shrink-0 w-[14px] h-[14px]">
+                <div className="relative bg-[#0E2841] rounded-[8px] px-3 py-1.5 shadow-[0px_6px_14px_rgba(14,40,65,0.28)] flex items-center gap-1.5 whitespace-nowrap">
+                  <div className="bg-white flex items-center justify-center rounded-full shrink-0 w-[16px] h-[16px]">
                     <img
-                      src="/images/review/0d7f6.svg"
+                      src="/images/cash-management/arrow-right.svg"
                       alt=""
-                      className={`size-[8px] transition-transform duration-150 ${
-                        activePoint.trend === "down" ? "rotate-40" : "-rotate-40"
+                      width={12}
+                      height={12}
+                      className={`w-[12px] h-[12px] shrink-0 transition-transform duration-150 ${
+                        activePoint.trend === "down" ? "rotate-90" : ""
                       }`}
                     />
                   </div>
-                  <div className="flex items-baseline gap-1.5 leading-none">
-                    <span className="font-['Poppins',sans-serif] font-semibold text-[11px] tracking-[-0.2px]">
-                      P: {activePoint.value}
-                    </span>
-                    <span className="font-['Poppins',sans-serif] font-normal text-[9px] text-white/75">
-                      {activePoint.shortLabel}
-                    </span>
-                  </div>
+                  <span
+                    style={{
+                      fontFamily: "Poppins, sans-serif",
+                      fontWeight: 700,
+                      fontSize: "10px",
+                      lineHeight: "140%",
+                      letterSpacing: "-0.02em",
+                      color: "#E0A140",
+                    }}
+                  >
+                    P: {activePoint.value}
+                  </span>
                   {/* Speech-bubble pointer triangle */}
                   <span
-                    className={`absolute left-1/2 -translate-x-1/2 w-2 h-2 bg-[#0e2841] rotate-45 ${
+                    className={`absolute left-1/2 -translate-x-1/2 w-2 h-2 bg-[#0E2841] rotate-45 ${
                       isTooltipFlippedBelow ? "-top-1" : "-bottom-1"
                     }`}
                   />
@@ -2821,9 +3607,28 @@ interface ReviewPropertyCard {
             </div>
           </div>
 
-          {/* X-Axis Tick Labels + Active Underline Indicator */}
+          {/* X-Axis Tick Labels + Active Underline Indicator + Formula Info Icon */}
           <div className="flex items-start gap-[10px] w-full mt-1">
-            <div className="min-w-[28px] shrink-0" />
+            <div className="min-w-[28px] shrink-0 flex items-center justify-end pr-0.5 pt-[1px]">
+              <div className="relative group/formula inline-flex items-center">
+                <button
+                  type="button"
+                  aria-label="View metric formula"
+                  className="w-[16px] h-[16px] rounded-full border border-[#94A3B8] text-[#64748B] hover:border-[#0E2841] hover:text-[#0E2841] hover:bg-[#F1F5F9] flex items-center justify-center text-[10px] font-bold leading-none transition-colors cursor-pointer"
+                >
+                  i
+                </button>
+                <div className="pointer-events-none opacity-0 group-hover/formula:opacity-100 group-focus-within/formula:opacity-100 transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-[260px] bg-[#0E2841] text-white rounded-[8px] px-3 py-2 shadow-[0px_8px_20px_rgba(14,40,65,0.3)] z-40">
+                  <p className="font-['Poppins',sans-serif] text-[10px] font-bold uppercase tracking-wide text-[#E0A140] mb-0.5">
+                    Formula · {title}
+                  </p>
+                  <p className="font-['Poppins',sans-serif] text-[11px] font-normal leading-[1.4] text-white/95 whitespace-normal">
+                    {formulaText}
+                  </p>
+                  <span className="absolute -bottom-1 left-[5px] w-2 h-2 bg-[#0E2841] rotate-45" />
+                </div>
+              </div>
+            </div>
             <div
               className={`relative flex-1 ${
                 fullHeight ? "h-[24px]" : "h-[18px]"
@@ -2880,131 +3685,300 @@ interface ReviewPropertyCard {
     iconSrc?: string
   ) => {
     const config = METRIC_CHART_CONFIGS[selectedMetric];
+    const resolvedMetric = resolvePicfoMetric(selectedMetric);
     const title = overrideTitle || config?.benchmarkTitle || "Benchmark comparison";
 
-    // Dynamic resolution from System Settings mapped benchmarks
+    // Dynamic resolution from System Settings mapped benchmarks for the selected PICFO metric
     const mappedBenchmarks = systemBenchmarks.filter(
       (b: any) =>
         Array.isArray(b.picfoMetrics) &&
-        b.picfoMetrics.some(
-          (m: string) =>
-            m.toLowerCase() === selectedMetric.toLowerCase() ||
-            (selectedMetric.includes("Return") && m.includes("Return")) ||
-            (selectedMetric.includes("Yield") && m.includes("Yield")) ||
-            (selectedMetric.includes("Value") && m.includes("Value"))
-        )
+        b.picfoMetrics.some((m: string) => {
+          const mLow = String(m || "").trim().toLowerCase();
+          return (
+            resolvedMetric.matchNames.includes(mLow) ||
+            resolvedMetric.matchNames.some(
+              (target) => mLow.includes(target) || target.includes(mLow)
+            )
+          );
+        })
     );
 
-    let bars = config?.bars || BENCHMARK_BARS;
-    if (mappedBenchmarks.length > 0 && !fullHeight) {
-      const subjectBar = {
-        id: "subject",
-        value: selectedMetric.includes("Yield") ? "3.57%" : selectedMetric.includes("Return") ? "6.8%" : "8.5%",
-        height: 120,
-        line1: "subject",
-        line2: "property",
-        spacer: false,
-        fadedValue: false,
-        diff: "Subject Property",
-      };
-      const dynamicBars = mappedBenchmarks.slice(0, 3).map((bm: any, idx: number) => {
-        const hv = bm.historicalValues || [];
+    const BAR_PALETTE = ["#0E2841", "#0E3559", "#084279", "#0F61AF"];
+
+    // Compute current subject value for the selected metric (prefer live property/card value)
+    const endYear = Number(reviewYear) || 2026;
+    const latestSeries = buildWaveChartSeries("5 Years", selectedMetric, endYear);
+    const latestPt = latestSeries.points[latestSeries.points.length - 1];
+    const selLow = selectedMetric.toLowerCase();
+    const liveSubjectVal =
+      activeTab === "property-analysis" && propertySubView === "overview"
+        ? selLow.includes("total property return")
+          ? currentProperty?.totalReturn
+          : selLow.includes("property value")
+          ? currentProperty?.propertyValue
+          : selLow.includes("total loans")
+          ? currentProperty?.totalLoans
+          : selLow.includes("total equity")
+          ? currentProperty?.totalEquity
+          : selLow.includes("lvr")
+          ? currentProperty?.lvr
+          : undefined
+        : undefined;
+    const subjectValStr = liveSubjectVal || latestPt?.value || "8.5%";
+    const subjectNum =
+      parseFloat(String(subjectValStr).replace(/[^0-9.-]/g, "")) || 8.5;
+
+    type ResolvedBar = {
+      id: string;
+      value: string;
+      numericValue: number;
+      height: number;
+      barColor: string;
+      line1: string;
+      line2: string;
+      spacer?: boolean;
+      fadedValue: boolean;
+      diff: string;
+    };
+
+    let resolvedBars: ResolvedBar[] = [];
+
+    if (mappedBenchmarks.length > 0) {
+      const subjectIsPct = subjectValStr.includes("%");
+      const dynamicEntries = mappedBenchmarks.map((bm: any, idx: number) => {
+        const hv = Array.isArray(bm.historicalValues) ? bm.historicalValues : [];
         const latestHv = hv[hv.length - 1];
-        const valStr = latestHv?.value || bm.latestFy || "5.0%";
-        const num = parseFloat(String(valStr).replace(/[^0-9.]/g, "")) || (5.5 - idx * 0.8);
-        const barHeight = Math.min(130, Math.max(28, Math.round(num * 14)));
-        const diffNum = (num - 3.57).toFixed(1);
-        const nameParts = String(bm.measure || "Benchmark").split(" ");
-        const line1 = nameParts.slice(0, Math.ceil(nameParts.length / 2)).join(" ");
-        const line2 = nameParts.slice(Math.ceil(nameParts.length / 2)).join(" ") || "";
+        const prevHv = hv.length >= 2 ? hv[hv.length - 2] : null;
+        const rawValStr = String(latestHv?.value || bm.latestFy || "5.0%").trim();
+        let num = Math.abs(
+          parseFloat(rawValStr.replace(/[^0-9.-]/g, "")) || 5.0 - idx * 0.6
+        );
+        let formattedVal =
+          rawValStr.includes("%") || rawValStr.includes("$")
+            ? rawValStr
+            : `${rawValStr}%`;
+
+        // If comparing a raw index level (e.g. ASX 200: 21,450 -> 22,521) against a % metric,
+        // compute its YoY % return so all bars share a meaningful % scale.
+        if (
+          subjectIsPct &&
+          !rawValStr.includes("%") &&
+          !rawValStr.includes("$") &&
+          num > 100
+        ) {
+          const prevNum = prevHv
+            ? parseFloat(String(prevHv.value || "").replace(/[^0-9.-]/g, ""))
+            : NaN;
+          if (!isNaN(prevNum) && prevNum > 0) {
+            const yoyPct = ((num - prevNum) / prevNum) * 100;
+            num = Math.abs(yoyPct);
+            formattedVal = `${yoyPct.toFixed(1)}%`;
+          } else {
+            num = 5.5;
+            formattedVal = "5.5%";
+          }
+        }
+
+        const nameParts = String(bm.measure || "Benchmark").trim().split(/\s+/);
+        const mid = Math.ceil(nameParts.length / 2);
+        const line1 = nameParts.slice(0, mid).join(" ");
+        const line2 = nameParts.slice(mid).join(" ") || "\u00A0";
         return {
           id: `bm-${bm.id || idx}`,
-          value: String(valStr).includes("%") ? valStr : `${valStr}%`,
-          height: barHeight,
+          value: formattedVal,
+          numericValue: num,
           line1,
-          line2: line2 || "-",
-          spacer: !line2,
-          fadedValue: idx > 1,
-          diff: `${bm.measure} (${num >= 3.57 ? "+" : ""}${diffNum}% vs subj)`,
+          line2,
+          diff: bm.measure || "System Benchmark",
         };
       });
-      bars = [subjectBar, ...dynamicBars];
-    }
 
-    if (fullHeight) {
-      const fullBars = [
+      const allNums = [
+        Math.abs(subjectNum),
+        ...dynamicEntries.map((e) => e.numericValue),
+      ];
+      // If a benchmark is an index (e.g. 22,521) while subject is %, normalize bar heights cleanly
+      const maxNum = Math.max(...allNums, 1);
+      const scaleH = (n: number) =>
+        Math.min(104, Math.max(36, Math.round((n / maxNum) * 104)));
+
+      const subjectBar: ResolvedBar = {
+        id: "subject",
+        value: subjectValStr,
+        numericValue: Math.abs(subjectNum),
+        height: scaleH(Math.abs(subjectNum)),
+        barColor: BAR_PALETTE[0],
+        line1: "subject",
+        line2: "property",
+        fadedValue: false,
+        diff: `Subject Property (${resolvedMetric.label})`,
+      };
+
+      resolvedBars = [
+        subjectBar,
+        ...dynamicEntries.map((e, i) => ({
+          id: e.id,
+          value: e.value,
+          numericValue: e.numericValue,
+          height: scaleH(e.numericValue),
+          barColor: BAR_PALETTE[(i + 1) % BAR_PALETTE.length],
+          line1: e.line1,
+          line2: e.line2,
+          fadedValue: false,
+          diff: e.diff,
+        })),
+      ];
+    } else if (config?.bars && config.bars.length > 0) {
+      const nums = config.bars.map(
+        (b) => Math.abs(parseFloat(String(b.value).replace(/[^0-9.-]/g, "")) || 5)
+      );
+      const maxNum = Math.max(...nums, 1);
+      resolvedBars = config.bars.map((b, i) => {
+        const n = nums[i];
+        return {
+          id: b.id,
+          value: b.value,
+          numericValue: n,
+          height: Math.min(104, Math.max(42, Math.round((n / maxNum) * 104))),
+          barColor: BAR_PALETTE[i % BAR_PALETTE.length],
+          line1: b.line1,
+          line2: b.spacer ? "\u00A0" : b.line2,
+          spacer: b.spacer,
+          fadedValue: false,
+          diff: b.diff,
+        };
+      });
+    } else {
+      // Metric-specific fallback benchmarks when System Settings has no mapped benchmark for this metric yet
+      const isDollar = subjectValStr.includes("$");
+      const isWeeks = subjectValStr.toLowerCase().includes("wk");
+      const fmtVal = (v: number) =>
+        isDollar
+          ? `$${Math.round(v).toLocaleString("en-AU")}`
+          : isWeeks
+          ? `${Math.round(v)}wks`
+          : `${v.toFixed(1)}%`;
+
+      const sVal = Math.abs(subjectNum) || 5.0;
+      const b2 = sVal * 0.94;
+      const b3 = sVal * 0.78;
+      const b4 = sVal * 0.65;
+      const maxNum = Math.max(sVal, b2, b3, b4, 1);
+      const scaleH = (n: number) =>
+        Math.min(104, Math.max(40, Math.round((n / maxNum) * 104)));
+
+      resolvedBars = [
         {
           id: "sub",
-          value: "8.5%",
-          height: 134,
+          value: subjectValStr,
+          numericValue: sVal,
+          height: scaleH(sVal),
+          barColor: BAR_PALETTE[0],
           line1: "subject",
           line2: "property",
           fadedValue: false,
-          diff: "Subject Property",
+          diff: `Subject Property (${resolvedMetric.label})`,
         },
         {
           id: "res",
-          value: "8.1%",
-          height: 116,
-          line1: "Residentials property",
+          value: fmtVal(b2),
+          numericValue: b2,
+          height: scaleH(b2),
+          barColor: BAR_PALETTE[1],
+          line1: "Suburb",
           line2: "benchmark",
           fadedValue: false,
-          diff: "Residentials Benchmark",
+          diff: "Suburb Benchmark",
         },
         {
-          id: "asx",
-          value: "5.5%",
-          height: 99,
-          line1: "ASX 200",
-          line2: "\u00A0",
+          id: "metro",
+          value: fmtVal(b3),
+          numericValue: b3,
+          height: scaleH(b3),
+          barColor: BAR_PALETTE[2],
+          line1: "Metro",
+          line2: "average",
           fadedValue: false,
-          diff: "ASX 200 Index",
+          diff: "Metro Average",
         },
         {
-          id: "cash",
-          value: "4.5%",
-          height: 87,
-          line1: "cash 1st/y",
-          line2: "deposit",
-          fadedValue: true,
-          diff: "Cash 1st/y Deposit",
+          id: "target",
+          value: fmtVal(b4),
+          numericValue: b4,
+          height: scaleH(b4),
+          barColor: BAR_PALETTE[3],
+          line1: "Portfolio",
+          line2: "target",
+          fadedValue: false,
+          diff: "Portfolio Target",
         },
       ];
+    }
+
+    // Dynamic Y-Axis ticks matching the resolved bars' units and range
+    const isPercentAxis = resolvedBars.every((b) => b.value.includes("%"));
+    const isDollarAxis = resolvedBars.some((b) => b.value.includes("$"));
+    const maxBarVal = Math.max(...resolvedBars.map((b) => b.numericValue), 10);
+    const niceMax = isPercentAxis
+      ? Math.max(10, Math.ceil(maxBarVal / 2) * 2)
+      : isDollarAxis
+      ? Math.ceil(maxBarVal / 500) * 500
+      : Math.ceil(maxBarVal / 10) * 10;
+
+    const benchmarkYTicks = [1, 0.8, 0.6, 0.4, 0.2, 0].map((frac) => {
+      const v = niceMax * frac;
+      if (v === 0) return "0";
+      if (isPercentAxis) return `${Math.round(v)}%`;
+      if (isDollarAxis) {
+        return v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${Math.round(v)}`;
+      }
+      return v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`;
+    });
+
+    if (fullHeight) {
+      const gridColsClass =
+        resolvedBars.length <= 2
+          ? "grid-cols-2"
+          : resolvedBars.length === 3
+          ? "grid-cols-3"
+          : resolvedBars.length === 4
+          ? "grid-cols-4"
+          : "grid-cols-5";
 
       return (
-        <div className="bg-white flex flex-col gap-[8px] h-[290px] items-start justify-center px-[30px] py-[16px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] w-full">
-          <div className="flex items-center justify-between w-full">
-            <div className="flex gap-[10px] h-[27px] items-center">
-              <div className="bg-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full shrink-0">
+        <div className="bg-white flex flex-col justify-between h-[220px] items-start px-[24px] py-[14px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] w-full">
+          <div className="flex items-center justify-between w-full gap-2">
+            <div className="flex gap-[10px] items-center min-w-0">
+              <div className="bg-white shadow-[0px_2px_8px_rgba(14,40,65,0.10)] flex items-center justify-center w-[26px] h-[26px] rounded-full shrink-0">
                 <img
                   src={iconSrc || "/images/cash-management/operational-benchmarks.svg"}
                   alt=""
-                  width={16}
-                  height={16}
-                  className="w-[16px] h-[16px] shrink-0"
+                  width={15}
+                  height={15}
+                  className="w-[15px] h-[15px] shrink-0"
                 />
               </div>
-              <p className="font-['Poppins',sans-serif] font-semibold leading-[1.4] text-[#6c7278] text-[14px] tracking-[-0.28px]">
+              <p className="font-['Poppins',sans-serif] font-semibold leading-[1.3] text-[#0E2841] text-[14px] tracking-[-0.28px] truncate">
                 {title}
               </p>
             </div>
+            <span className="text-[10.5px] font-medium text-[#64748B] bg-[#F1F5F9] px-2 py-0.5 rounded-full truncate max-w-[180px] shrink-0">
+              {resolvedMetric.label}
+            </span>
           </div>
 
-          <div className="flex gap-[24px] h-[210px] items-center justify-between w-full">
-            <div className="flex flex-col font-semibold gap-[14px] h-[192px] items-start leading-normal text-[#1a1c1e] text-[12px] tracking-[-0.24px] whitespace-nowrap select-none">
-              <span>10%</span>
-              <span>8%</span>
-              <span>6%</span>
-              <span>4%</span>
-              <span>2%</span>
-              <span>0</span>
+          <div className="flex gap-[14px] flex-1 items-end justify-between w-full pt-1">
+            <div className="flex flex-col font-semibold justify-between h-[156px] items-start leading-none text-[#1A1C1E] text-[11.5px] tracking-[-0.24px] whitespace-nowrap select-none pb-[4px] shrink-0">
+              {benchmarkYTicks.map((tick, idx) => (
+                <span key={`${tick}-${idx}`}>{tick}</span>
+              ))}
             </div>
 
             <div
               onMouseLeave={() => setHoveredBenchmarkBarId(null)}
-              className="flex items-end justify-between flex-1 max-w-[467px] pr-2"
+              className={`grid ${gridColsClass} items-end flex-1 gap-2`}
             >
-              {fullBars.map((bar) => {
+              {resolvedBars.map((bar) => {
                 const isHovered = hoveredBenchmarkBarId === bar.id;
                 const isDimmed =
                   hoveredBenchmarkBarId !== null &&
@@ -3013,39 +3987,35 @@ interface ReviewPropertyCard {
                   <div
                     key={bar.id}
                     onMouseEnter={() => setHoveredBenchmarkBarId(bar.id)}
-                    className="relative flex flex-col gap-[10px] items-center cursor-pointer group"
+                    className="relative flex flex-col items-center cursor-pointer group"
                   >
                     {isHovered && (
-                      <div className="absolute -top-[30px] left-1/2 -translate-x-1/2 bg-[#0e2841] text-white text-[10px] font-semibold px-2 py-0.5 rounded-[5px] shadow-md whitespace-nowrap z-20 pointer-events-none">
+                      <div className="absolute -top-[28px] left-1/2 -translate-x-1/2 bg-[#0e2841] text-white text-[10px] font-semibold px-2 py-0.5 rounded-[5px] shadow-md whitespace-nowrap z-20 pointer-events-none">
                         <span>
                           {bar.value} · {bar.diff}
                         </span>
                       </div>
                     )}
-                    <div className="flex flex-col gap-[10px] items-center justify-center">
-                      <span
-                        className={`font-semibold text-[12px] tracking-[-0.24px] transition-colors ${
-                          isHovered
-                            ? "text-[#0e2841]"
-                            : bar.fadedValue
-                            ? "text-[#6b6b6b]/70"
-                            : "text-[#6b6b6b]"
-                        }`}
-                      >
-                        {bar.value}
-                      </span>
-                      <div
-                        style={{ height: `${bar.height}px` }}
-                        className={`w-[45px] transition-all duration-150 ${
-                          isHovered
-                            ? "bg-[#1255ad] shadow-[0px_4px_12px_rgba(18,85,173,0.3)]"
-                            : isDimmed
-                            ? "bg-[#0e2841]/60"
-                            : "bg-[#0e2841]"
-                        }`}
-                      />
-                    </div>
-                    <div className="font-semibold text-[12px] text-[#a0a0a0] text-center tracking-[-0.24px] leading-[1.3] whitespace-nowrap">
+                    <span
+                      className={`font-['Poppins',sans-serif] font-bold text-[12px] tracking-[-0.2px] leading-none mb-[6px] transition-colors ${
+                        isHovered ? "text-[#0E2841]" : "text-[#3D3D3D]"
+                      }`}
+                    >
+                      {bar.value}
+                    </span>
+                    <div
+                      style={{
+                        height: `${bar.height}px`,
+                        backgroundColor: isHovered ? "#1255ad" : bar.barColor,
+                        opacity: isDimmed ? 0.6 : 1,
+                      }}
+                      className={`w-[45px] transition-all duration-150 ${
+                        isHovered
+                          ? "shadow-[0px_4px_12px_rgba(18,85,173,0.3)]"
+                          : ""
+                      }`}
+                    />
+                    <div className="mt-[8px] font-['Poppins',sans-serif] font-medium text-[11.5px] text-[#1A1C1E] text-center tracking-[-0.2px] leading-[1.3] whitespace-nowrap">
                       <p>{bar.line1}</p>
                       <p>{bar.line2}</p>
                     </div>
@@ -3057,6 +4027,8 @@ interface ReviewPropertyCard {
         </div>
       );
     }
+
+    const bars = resolvedBars;
 
     return (
       <div className="bg-white flex flex-col gap-[4px] h-[155px] items-start justify-between px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)] w-full">
@@ -3153,8 +4125,8 @@ interface ReviewPropertyCard {
     );
   };
 
-  // Helper to fetch insights matching the selected metric
-  const getInsightsForMetric = (metricKey: string, propertyAddress?: string) => {
+  // Helper to fetch insights matching the selected metric (hoisted function)
+  function getInsightsForMetric(metricKey: string, propertyAddress?: string) {
     const propToken = (propertyAddress || "").split(" ")[0].toLowerCase();
     const matching = insights.filter((item) => {
       const m = (item.metric || "").toLowerCase();
@@ -3207,45 +4179,45 @@ interface ReviewPropertyCard {
     const card2 = totalCount > 1 ? list[carouselIndex + 1] : null;
 
     return (
-      <div className="bg-white rounded-[10px] p-2.5 sm:p-3 border border-[#E2E8F0] shadow-[0px_4px_12px_rgba(0,0,0,0.03)] mt-1.5">
-        <div className="flex items-center justify-between mb-1.5 px-1">
+      <div className="bg-white rounded-[10px] px-2.5 py-2 border border-[#E2E8F0] shadow-[0px_4px_12px_rgba(0,0,0,0.03)] mt-1">
+        <div className="flex items-center justify-between mb-1 px-1">
           <div className="flex items-center gap-2">
-            <span className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13px]">
+            <span className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[12px]">
               Insights &amp; Recommendations
             </span>
-            <span className="text-[11px] font-medium bg-[#f0f4f8] text-[#0e2841] px-2.5 py-0.5 rounded-full border border-[#dce4e8]">
+            <span className="text-[10.5px] font-medium bg-[#f0f4f8] text-[#0e2841] px-2 py-0.5 rounded-full border border-[#dce4e8]">
               Metric: {metricKey}
             </span>
           </div>
-          <span className="text-[11px] text-[#8C9BA8] font-medium">
+          <span className="text-[10.5px] text-[#8C9BA8] font-medium">
             Showing {Math.min(totalCount, 2)} of {totalCount} insights
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2">
           {/* Left Arrow Button */}
           <button
             type="button"
             onClick={() => setCarouselIndex((prev) => Math.max(0, prev - 1))}
             disabled={carouselIndex === 0}
-            className="size-[30px] rounded-full bg-white border border-[#CBD5E1] shadow-2xs flex items-center justify-center text-[#0e2841] hover:bg-[#F1F5F9] disabled:opacity-20 disabled:cursor-not-allowed shrink-0 transition-colors cursor-pointer"
+            className="size-[26px] rounded-full bg-white border border-[#CBD5E1] shadow-2xs flex items-center justify-center text-[#0e2841] hover:bg-[#F1F5F9] disabled:opacity-20 disabled:cursor-not-allowed shrink-0 transition-colors cursor-pointer"
             title="Previous Insights"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-3.5 h-3.5" />
           </button>
 
           {/* Cards Container */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 flex-1 min-w-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1 min-w-0">
             {card1 && (
               <div className="flex flex-col min-w-0">
-                <div className="bg-[#F8FAFC] rounded-[8px] p-2.5 sm:p-3 border border-[#E2E8F0] flex flex-col justify-between min-h-[72px] hover:border-[#0e2841]/40 transition-colors">
+                <div className="bg-[#F8FAFC] rounded-[8px] px-2.5 py-1.5 border border-[#E2E8F0] flex flex-col justify-between min-h-[54px] hover:border-[#0e2841]/40 transition-colors">
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h4 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[12.5px] leading-tight truncate">
+                    <div className="flex items-center justify-between gap-2 mb-0.5">
+                      <h4 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[11.5px] leading-tight truncate">
                         {card1.heading}
                       </h4>
                       <span
-                        className={`text-[9.5px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                        className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${
                           card1.priority === "High"
                             ? "bg-red-50 text-red-600 border border-red-200"
                             : card1.priority === "Low"
@@ -3256,13 +4228,13 @@ interface ReviewPropertyCard {
                         {card1.priority} Priority
                       </span>
                     </div>
-                    <p className="text-[11.5px] leading-[16px] text-[#475569] line-clamp-2">
+                    <p className="text-[11px] leading-[14.5px] text-[#475569] line-clamp-1">
                       <span className="font-semibold text-[#1a1c1e]">
                         Observation:
                       </span>{" "}
                       {card1.insight}
                     </p>
-                    <p className="text-[11.5px] leading-[16px] text-[#0e2841] font-medium mt-0.5 line-clamp-2">
+                    <p className="text-[11px] leading-[14.5px] text-[#0e2841] font-medium mt-0.5 line-clamp-1">
                       <span className="font-semibold text-[#1a1c1e]">
                         Recommendation:
                       </span>{" "}
@@ -3270,7 +4242,7 @@ interface ReviewPropertyCard {
                     </p>
                   </div>
                 </div>
-                <p className="text-[11px] font-medium text-[#8C9BA8] text-center mt-1">
+                <p className="text-[10px] font-medium text-[#8C9BA8] text-center mt-0.5">
                   {carouselIndex + 1} of {totalCount}
                 </p>
               </div>
@@ -3278,14 +4250,14 @@ interface ReviewPropertyCard {
 
             {card2 ? (
               <div className="flex flex-col min-w-0">
-                <div className="bg-[#F8FAFC] rounded-[8px] p-2.5 sm:p-3 border border-[#E2E8F0] flex flex-col justify-between min-h-[72px] hover:border-[#0e2841]/40 transition-colors">
+                <div className="bg-[#F8FAFC] rounded-[8px] px-2.5 py-1.5 border border-[#E2E8F0] flex flex-col justify-between min-h-[54px] hover:border-[#0e2841]/40 transition-colors">
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h4 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[12.5px] leading-tight truncate">
+                    <div className="flex items-center justify-between gap-2 mb-0.5">
+                      <h4 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[11.5px] leading-tight truncate">
                         {card2.heading}
                       </h4>
                       <span
-                        className={`text-[9.5px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                        className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${
                           card2.priority === "High"
                             ? "bg-red-50 text-red-600 border border-red-200"
                             : card2.priority === "Low"
@@ -3296,13 +4268,13 @@ interface ReviewPropertyCard {
                         {card2.priority} Priority
                       </span>
                     </div>
-                    <p className="text-[11.5px] leading-[16px] text-[#475569] line-clamp-2">
+                    <p className="text-[11px] leading-[14.5px] text-[#475569] line-clamp-1">
                       <span className="font-semibold text-[#1a1c1e]">
                         Observation:
                       </span>{" "}
                       {card2.insight}
                     </p>
-                    <p className="text-[11.5px] leading-[16px] text-[#0e2841] font-medium mt-0.5 line-clamp-2">
+                    <p className="text-[11px] leading-[14.5px] text-[#0e2841] font-medium mt-0.5 line-clamp-1">
                       <span className="font-semibold text-[#1a1c1e]">
                         Recommendation:
                       </span>{" "}
@@ -3310,7 +4282,7 @@ interface ReviewPropertyCard {
                     </p>
                   </div>
                 </div>
-                <p className="text-[11px] font-medium text-[#8C9BA8] text-center mt-1">
+                <p className="text-[10px] font-medium text-[#8C9BA8] text-center mt-0.5">
                   {carouselIndex + 2} of {totalCount}
                 </p>
               </div>
@@ -3328,10 +4300,10 @@ interface ReviewPropertyCard {
               )
             }
             disabled={carouselIndex >= totalCount - 2 || totalCount <= 2}
-            className="size-[30px] rounded-full bg-white border border-[#CBD5E1] shadow-2xs flex items-center justify-center text-[#0e2841] hover:bg-[#F1F5F9] disabled:opacity-20 disabled:cursor-not-allowed shrink-0 transition-colors cursor-pointer"
+            className="size-[26px] rounded-full bg-white border border-[#CBD5E1] shadow-2xs flex items-center justify-center text-[#0e2841] hover:bg-[#F1F5F9] disabled:opacity-20 disabled:cursor-not-allowed shrink-0 transition-colors cursor-pointer"
             title="Next Insights"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -3340,18 +4312,18 @@ interface ReviewPropertyCard {
 
   // Compact Property Bar for Cash Management & Capital Management (1028:5305 / 1028:5290)
   const renderCompactPropertyBar = () => (
-    <div className="bg-white rounded-[12px] py-[8px] px-[10px] flex items-center justify-between">
+    <div className="bg-transparent rounded-[10px] py-[4px] px-[2px] flex items-center justify-between">
       <div className="flex items-center gap-[12px]">
         <img
-          src={currentProperty.image}
+          src="/images/cash-management/property-thumb.svg"
           alt={currentProperty.address}
-          className="w-[51px] h-[52px] rounded-[2px] object-cover shrink-0"
+          className="w-[46px] h-[47px] rounded-[3px] object-cover shrink-0"
         />
-        <div className="flex flex-col gap-[4px]">
-          <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] tracking-[-0.36px] leading-snug capitalize">
+        <div className="flex flex-col gap-[2px]">
+          <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[16px] tracking-[-0.32px] leading-snug capitalize">
             {currentProperty.address}
           </p>
-          <p className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[12px] tracking-[-0.24px] capitalize">
+          <p className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[11.5px] tracking-[-0.22px] capitalize">
             {currentProperty.subtitle}
           </p>
         </div>
@@ -3477,7 +4449,7 @@ interface ReviewPropertyCard {
   };
 
   return (
-    <div className="space-y-2.5 pb-4 font-['Poppins',sans-serif]">
+    <div className="space-y-2 pb-2 font-['Poppins',sans-serif]">
       {/* ================================================================= */}
       {/* TOP HEADER & MAIN TABS (or Sub-screen Header for Cash/Capital)    */}
       {/* ================================================================= */}
@@ -3488,7 +4460,7 @@ interface ReviewPropertyCard {
           <button
             type="button"
             onClick={() => setPropertySubView("overview")}
-            className="inline-flex items-center gap-[6px] text-[#1a1c1e] hover:text-[#0e2841] text-[15px] font-semibold tracking-[0.08px] cursor-pointer mb-1"
+            className="inline-flex items-center gap-[6px] text-[#1a1c1e] hover:text-[#0e2841] text-[13px] font-medium tracking-[0.04px] cursor-pointer mb-0.5"
           >
             <span>
               {propertySubView === "cash-management"
@@ -3497,14 +4469,14 @@ interface ReviewPropertyCard {
             </span>
           </button>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-0.5">
             <div>
-              <h1 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[22px] sm:text-[24px] tracking-[-0.64px] leading-[33px]">
+              <h1 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[20px] sm:text-[22px] tracking-[-0.5px] leading-[28px]">
                 {propertySubView === "cash-management"
                   ? "Cash Flow & Operational Efficiency"
                   : "Capital & Debt Management:"}
               </h1>
-              <p className="font-['Poppins',sans-serif] font-medium text-[15px] sm:text-[16px] text-[#1a1c1e] leading-[28px] mt-0.5">
+              <p className="font-['Poppins',sans-serif] font-normal text-[13.5px] sm:text-[14px] text-[#1a1c1e] leading-[20px] mt-0.5">
                 {propertySubView === "cash-management"
                   ? "Rental yields, operating cash flows, tax shields and holding cost breakdown."
                   : "Equity compound returns, mortgage leverage, rate hedging,"}
@@ -3520,19 +4492,19 @@ interface ReviewPropertyCard {
           <button
             type="button"
             onClick={onBack}
-            className="flex gap-[4px] items-center cursor-pointer text-[#434750] hover:text-[#0e2841] text-[13px] leading-[18px] font-['Poppins',sans-serif] font-normal transition-colors"
+            className="flex gap-[4px] items-center cursor-pointer text-[#434750] hover:text-[#0e2841] text-[12.5px] leading-[16px] font-['Poppins',sans-serif] font-normal transition-colors"
           >
             <img
               src="/images/review/42c8e.svg"
               alt=""
-              className="size-[15px]"
+              className="size-[14px]"
             />
             <span>{readOnly ? "Back to Reports" : "Back to Review Workspace"}</span>
           </button>
 
           {/* Title & Status Pill Row (1044:9335) — directly on page without card border */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-h-[46px] py-0.5">
-            <h1 className="font-['Poppins',sans-serif] font-semibold text-[#0e2841] text-[19px] sm:text-[21px] leading-snug tracking-[-0.4px]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[38px] py-0.5">
+            <h1 className="font-['Poppins',sans-serif] font-semibold text-[#0e2841] text-[18px] sm:text-[20px] leading-snug tracking-[-0.4px]">
               The Property Investor CFO Annual Report – {householdName || "Harrison Family"} {reviewYear}
             </h1>
 
@@ -3540,7 +4512,7 @@ interface ReviewPropertyCard {
           </div>
 
           {/* 5 Main Views Tabs (1388:7119) — White active pill on #f2f1f2 background */}
-          <div className="mt-2 bg-[#f2f1f2] inline-flex flex-wrap gap-[6px] min-h-[53px] items-center p-[6.5px] rounded-[8px]">
+          <div className="mt-1 bg-[#f2f1f2] inline-flex flex-wrap gap-[5px] min-h-[42px] items-center p-[4.5px] rounded-[8px]">
             {[
               { id: "executive-summary", label: "Executive Summary" },
               { id: "portfolio-overview", label: "Portfolio Overview" },
@@ -3562,7 +4534,7 @@ interface ReviewPropertyCard {
                       setPropertySubView("overview");
                     }
                   }}
-                  className={`h-[40px] px-[18px] text-[13.5px] tracking-[-0.28px] transition-all cursor-pointer ${
+                  className={`h-[33px] px-[15px] text-[13px] tracking-[-0.24px] transition-all cursor-pointer ${
                     isActive
                       ? "bg-white text-[#0e2841] font-semibold rounded-[6px] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
                       : "bg-transparent text-[#a0a0a0] hover:text-[#0e2841] font-medium"
@@ -4798,30 +5770,34 @@ interface ReviewPropertyCard {
             <div
               key={label}
               onClick={() => handleSelectMetric(metricKey)}
-              className={`rounded-[12px] px-[20px] py-[16px] min-h-[106px] flex items-center gap-[18px] w-full cursor-pointer transition-all duration-150 border ${
+              className={`rounded-[12px] px-[14px] py-[10px] min-h-[82px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
                 isSelected
-                  ? "bg-[#eef4f9] border-[#0e2841] shadow-xs"
-                  : "bg-[#f6f9fb] border-transparent hover:border-[#dce4e8]"
+                  ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8] shadow-xs"
+                  : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
               }`}
             >
-              <div className="bg-white border-[#dce4e8] border-[0.27px] border-solid drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[50px] h-[50px]">
+              <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[42px] h-[42px]">
                 <img
                   src={iconSrc}
                   alt={label}
-                  width={24}
-                  height={24}
-                  className="w-[24px] h-[24px] shrink-0 object-contain"
+                  width={20}
+                  height={20}
+                  className="w-[20px] h-[20px] shrink-0 object-contain"
                 />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
-                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15.5px] leading-snug truncate">
+                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-snug truncate">
                   {label}
                 </p>
-                <p className="font-['Poppins',sans-serif] font-extrabold text-[#0e2841] text-[14.5px] leading-none mt-2">
+                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13.5px] leading-none mt-1.5">
                   {value}
                 </p>
-                <div className="w-full max-w-[165px] h-[1px] bg-[#e6edf2] my-2.5" />
-                <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[13.5px] leading-none truncate">
+                <div
+                  className={`w-full max-w-[165px] h-[1px] my-1.5 ${
+                    isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                  }`}
+                />
+                <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12px] leading-none truncate">
                   {sub}
                 </p>
               </div>
@@ -4830,27 +5806,27 @@ interface ReviewPropertyCard {
         };
 
         const renderPropertyContributionCard = () => (
-          <div className="bg-white rounded-[12px] p-[24px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] min-h-[290px] flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-[10px]">
+          <div className="bg-white rounded-[12px] p-[16px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] h-[220px] flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-[8px]">
                 <img
                   src="/images/review/ce848.svg"
                   alt=""
-                  width={18}
-                  height={18}
-                  className="w-[18px] h-[18px] shrink-0"
+                  width={16}
+                  height={16}
+                  className="w-[16px] h-[16px] shrink-0"
                 />
-                <h3 className="text-[15px] font-semibold text-[#0e2841] tracking-[-0.28px]">
-                  property contribution - Gross Field
+                <h3 className="text-[13.5px] font-semibold text-[#0e2841] tracking-[-0.24px]">
+                  Property Contribution - Gross Yield
                 </h3>
               </div>
-              <span className="text-[13.5px] font-medium text-[#6b6b6b]">
+              <span className="text-[12px] font-medium text-[#6b6b6b]">
                 Highest first
               </span>
             </div>
 
-            <div className="space-y-1 flex-1">
-              <div className="grid grid-cols-12 items-center text-[14px] text-[#a0a8b0] font-medium pb-3 px-1">
+            <div className="space-y-0.5 flex-1 overflow-y-auto">
+              <div className="grid grid-cols-12 items-center text-[12px] text-[#a0a8b0] font-medium pb-1.5 px-1">
                 <div className="col-span-2">#</div>
                 <div className="col-span-7">Property</div>
                 <div className="col-span-3 text-right">Return</div>
@@ -4859,7 +5835,7 @@ interface ReviewPropertyCard {
               {contribProps.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="grid grid-cols-12 items-center py-3.5 px-1 text-[14px] hover:bg-[#FAFBFD] rounded-[6px] transition-colors"
+                  className="grid grid-cols-12 items-center py-2 px-1 text-[12.5px] hover:bg-[#FAFBFD] rounded-[6px] transition-colors"
                 >
                   <div className="col-span-2 text-[#4a5568] font-medium">
                     {idx + 1}
@@ -4880,10 +5856,10 @@ interface ReviewPropertyCard {
         );
 
         return (
-        <div className="space-y-6 pt-1">
+        <div className="space-y-3 pt-0.5">
           {/* Secondary Sub-tabs & + Add Insight button */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="bg-[#f2f1f2] rounded-[8px] p-[6.5px] inline-flex items-center gap-[6px] h-[53px]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-[#f2f1f2] rounded-[8px] p-[4.5px] inline-flex items-center gap-[5px] h-[42px]">
               {(["Summary", "Property", "Equity", "Cash"] as const).map(
                 (sub) => {
                   const isActive = portfolioSubTab === sub;
@@ -4892,7 +5868,7 @@ interface ReviewPropertyCard {
                       key={sub}
                       type="button"
                       onClick={() => setPortfolioSubTab(sub)}
-                      className={`h-[40px] px-[20px] text-[14px] tracking-[-0.28px] transition-all cursor-pointer ${
+                      className={`h-[33px] px-[16px] text-[13px] tracking-[-0.24px] transition-all cursor-pointer ${
                         isActive
                           ? "bg-white rounded-[6px] font-semibold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
                           : "bg-transparent rounded-[6px] font-medium text-[#a0a0a0] hover:text-[#0e2841]"
@@ -4909,7 +5885,7 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={() => openAddInsightModal()}
-                className="bg-[#0e2841] hover:bg-[#163859] text-white h-[44px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[160px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
               >
                 + Add Insight
               </button>
@@ -4917,8 +5893,8 @@ interface ReviewPropertyCard {
           </div>
 
           {/* Top Card: Portfolio Summary (Balance Sheet) */}
-          <div className="bg-white rounded-[12px] p-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
-            <h2 className="font-['Poppins',sans-serif] text-[16px] font-medium text-[#0e2841] tracking-[-0.32px] mb-4">
+          <div className="bg-white rounded-[12px] p-[14px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+            <h2 className="font-['Poppins',sans-serif] text-[14.5px] font-medium text-[#0e2841] tracking-[-0.28px] mb-2.5">
               Portfolio Summary (Balance Sheet)
             </h2>
 
@@ -4988,7 +5964,7 @@ interface ReviewPropertyCard {
                   `${totalRoePct.toFixed(1)}%`,
                   vsFyLabel,
                   "/images/review/90cea.svg",
-                  "Leveraged Cash ROE"
+                  "Total Roe"
                 )}
                 {renderPortfolioSummaryCard(
                   "Capital Growth RoE",
@@ -5014,28 +5990,28 @@ interface ReviewPropertyCard {
                   `${monthlyPreTax < 0 ? "-" : ""}${fmtMoney(Math.abs(monthlyPreTax))}`,
                   vsFyLabel,
                   "/images/review/90cea.svg",
-                  "Net Rental Yield"
+                  "Before tax cash flow"
                 )}
                 {renderPortfolioSummaryCard(
                   "Cash Cover",
                   `${cashCoverMonths.toFixed(1)} months`,
                   vsFyLabel,
                   "/images/review/89393.svg",
-                  "Total Equity"
+                  "Cash Cover"
                 )}
                 {renderPortfolioSummaryCard(
                   "Investment Capacity",
                   `${investmentCapacityVal}`,
                   vsFyLabel,
                   "/images/review/38829.svg",
-                  "Total Loans"
+                  "Investment Capacity"
                 )}
               </div>
             )}
           </div>
 
           {/* Bottom 2-Column Grid: Net Yield History & Trend + Property Contribution */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px] items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px] items-stretch">
             {renderNetYieldChart("Net Yield History & Trend", true)}
             {renderPropertyContributionCard()}
           </div>
@@ -5050,52 +6026,36 @@ interface ReviewPropertyCard {
       {/* TAB 3: PROPERTY ANALYSIS (Figma 1044:9276 + Cash & Capital Mgmt)  */}
       {/* ================================================================= */}
       {activeTab === "property-analysis" && (
-        <div className="space-y-5">
+        <div className="space-y-2.5">
           {/* MAIN PROPERTY ANALYSIS OVERVIEW (Figma 1044:9276 — exact match to 186/media_0.png) */}
           {propertySubView === "overview" && (
             <>
-              {/* Second underlined < Back to Reports link (1044:9717) */}
-              <button
-                type="button"
-                onClick={onBack}
-                className="flex gap-[4px] items-center cursor-pointer pt-0.5 pb-0.5"
-              >
-                <img
-                  src="/images/review/74f5d.svg"
-                  alt=""
-                  className="size-[16px]"
-                />
-                <span className="font-['Inter',sans-serif] font-medium text-[#1a1c1e] text-[13px] leading-[18px] tracking-[-0.084px] underline">
-                  {readOnly ? "Back to Reports" : "Back to Review Workspace"}
-                </span>
-              </button>
-
               {/* Property Overview Card (1044:9657) */}
-              <div className="bg-white rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] px-[24px] py-[18px]">
-                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] tracking-[-0.36px] mb-3">
+              <div className="bg-white rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] px-[18px] py-[11px]">
+                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[15px] tracking-[-0.3px] mb-1.5">
                   Property Overview
                 </p>
 
-                <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-5">
-                  {/* Left: 88x88 Thumbnail + Address + 2-row Feature Specs */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-[16px]">
-                    <div className="relative rounded-[2px] shrink-0 w-[88px] h-[88px] overflow-hidden bg-[#f4f5f7]">
+                <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3">
+                  {/* Left: 68x68 Thumbnail + Address + 2-row Feature Specs */}
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-[14px]">
+                    <div className="relative rounded-[3px] shrink-0 w-[68px] h-[68px] overflow-hidden bg-[#f4f5f7]">
                       <img
                         src={currentProperty.image}
                         alt={currentProperty.address}
-                        className="w-[88px] h-[88px] object-cover"
+                        className="w-[68px] h-[68px] object-cover"
                       />
                     </div>
 
-                    <div className="flex flex-col gap-[8px]">
+                    <div className="flex flex-col gap-[4px]">
                       {/* Address + Light Blue Pill + Dropdown Button */}
-                      <div className="flex flex-wrap items-center gap-[9px] relative">
-                        <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] tracking-[-0.36px] capitalize">
+                      <div className="flex flex-wrap items-center gap-[8px] relative">
+                        <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[16px] tracking-[-0.32px] capitalize">
                           {currentProperty.address}
                         </p>
 
-                        <div className="bg-[rgba(56,125,215,0.06)] border border-[#1255ad] border-solid flex h-[29px] items-center justify-center px-[14px] rounded-[68px]">
-                          <span className="font-['Poppins',sans-serif] font-semibold text-[#1255ad] text-[12px] whitespace-nowrap">
+                        <div className="bg-[rgba(56,125,215,0.06)] border border-[#1255ad] border-solid flex h-[24px] items-center justify-center px-[11px] rounded-[68px]">
+                          <span className="font-['Poppins',sans-serif] font-semibold text-[#1255ad] text-[11px] whitespace-nowrap">
                             {currentProperty.badge}
                           </span>
                         </div>
@@ -5105,7 +6065,7 @@ interface ReviewPropertyCard {
                           onClick={() =>
                             setIsPropertyDropdownOpen(!isPropertyDropdownOpen)
                           }
-                          className="bg-white border border-[#ebebeb] flex h-[32px] w-[32px] items-center justify-center rounded-[8px] shadow-[0px_1px_2px_rgba(10,13,20,0.04)] cursor-pointer hover:bg-gray-50 transition-colors"
+                          className="bg-white border border-[#ebebeb] flex h-[26px] w-[26px] items-center justify-center rounded-[7px] shadow-[0px_1px_2px_rgba(10,13,20,0.04)] cursor-pointer hover:bg-gray-50 transition-colors"
                           title="Switch Property"
                         >
                           <img
@@ -5147,76 +6107,76 @@ interface ReviewPropertyCard {
                       </p>
 
                       {/* 4 Feature Columns (Icon+Number above Label, matching Figma 1044:9680) */}
-                      <div className="flex flex-wrap items-center gap-x-[28px] gap-y-2 pt-0.5">
-                        <div className="flex flex-col gap-[6px]">
-                          <div className="flex items-center gap-[7px]">
+                      <div className="flex flex-wrap items-center gap-x-[22px] gap-y-1 pt-0">
+                        <div className="flex flex-col gap-[2px]">
+                          <div className="flex items-center gap-[6px]">
                             <img
                               src="/images/household/bedrooms-icon.svg"
                               alt=""
-                              width={20}
-                              height={20}
+                              width={17}
+                              height={17}
                               className="shrink-0"
                             />
-                            <span className="font-medium text-[#1a1c1e] text-[13px]">
+                            <span className="font-medium text-[#1a1c1e] text-[12px]">
                               {currentProperty.beds}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[11.5px]">
+                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
                             Bedrooms
                           </span>
                         </div>
-                        <div className="flex flex-col gap-[6px]">
-                          <div className="flex items-center gap-[7px]">
+                        <div className="flex flex-col gap-[2px]">
+                          <div className="flex items-center gap-[6px]">
                             <img
                               src="/images/household/bathrooms-icon.svg"
                               alt=""
-                              width={20}
-                              height={20}
+                              width={17}
+                              height={17}
                               className="shrink-0"
                             />
-                            <span className="font-medium text-[#1a1c1e] text-[13px]">
+                            <span className="font-medium text-[#1a1c1e] text-[12px]">
                               {currentProperty.baths}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[11.5px]">
+                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
                             Bathrooms
                           </span>
                         </div>
-                        <div className="flex flex-col gap-[6px]">
-                          <div className="flex items-center gap-[7px]">
-                            <span className="w-[20px] h-[20px] inline-flex items-center justify-center shrink-0">
+                        <div className="flex flex-col gap-[2px]">
+                          <div className="flex items-center gap-[6px]">
+                            <span className="w-[17px] h-[17px] inline-flex items-center justify-center shrink-0">
                               <img
                                 src="/images/household/total-area-icon.svg"
                                 alt=""
-                                width={17}
-                                height={17}
+                                width={15}
+                                height={15}
                                 className="shrink-0"
                               />
                             </span>
-                            <span className="font-medium text-[#1a1c1e] text-[13px]">
+                            <span className="font-medium text-[#1a1c1e] text-[12px]">
                               {currentProperty.area}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[11.5px]">
+                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
                             Total area
                           </span>
                         </div>
-                        <div className="flex flex-col gap-[6px]">
-                          <div className="flex items-center gap-[7px]">
-                            <span className="w-[20px] h-[20px] inline-flex items-center justify-center shrink-0">
+                        <div className="flex flex-col gap-[2px]">
+                          <div className="flex items-center gap-[6px]">
+                            <span className="w-[17px] h-[17px] inline-flex items-center justify-center shrink-0">
                               <img
                                 src="/images/household/garages-icon.svg"
                                 alt=""
-                                width={18}
-                                height={18}
+                                width={16}
+                                height={16}
                                 className="shrink-0"
                               />
                             </span>
-                            <span className="font-medium text-[#1a1c1e] text-[13px]">
+                            <span className="font-medium text-[#1a1c1e] text-[12px]">
                               {currentProperty.garages}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[11.5px]">
+                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
                             Garages
                           </span>
                         </div>
@@ -5225,16 +6185,16 @@ interface ReviewPropertyCard {
                   </div>
 
                   {/* Right: Purchase Details & Ownership (1044:9710) */}
-                  <div className="flex items-center justify-end gap-[28px] sm:gap-[36px] text-right shrink-0">
-                    <div className="font-medium leading-[21px] text-[#1a1c1e] text-[13.5px] whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-[22px] sm:gap-[28px] text-right shrink-0">
+                    <div className="font-medium leading-[18px] text-[#1a1c1e] text-[12px] whitespace-nowrap">
                       <p>Purchase Details:</p>
                       <p>Price: {currentProperty.purchasePrice}</p>
                       <p>Purchase Date: {currentProperty.purchaseDate}</p>
                     </div>
 
-                    <div className="h-[58px] w-[1px] bg-[#E2E8F0] shrink-0" />
+                    <div className="h-[48px] w-[1px] bg-[#E2E8F0] shrink-0" />
 
-                    <div className="font-medium leading-[21px] text-[#1a1c1e] text-[13.5px] whitespace-nowrap">
+                    <div className="font-medium leading-[18px] text-[#1a1c1e] text-[12px] whitespace-nowrap">
                       <p>Ownership:</p>
                       {currentProperty.owners.map((line) => (
                         <p key={line}>{line}</p>
@@ -5278,30 +6238,34 @@ interface ReviewPropertyCard {
                     <div
                       key={label}
                       onClick={() => handleSelectMetric(label)}
-                      className={`rounded-[12px] px-[20px] py-[15px] min-h-[104px] flex items-center gap-[18px] w-full cursor-pointer transition-all duration-150 border ${
+                      className={`rounded-[12px] px-[14px] py-[9px] min-h-[76px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
                         isSelected
-                          ? "bg-[#eef4f9] border-[#0e2841] shadow-xs"
-                          : "bg-[#f6f9fb] border-transparent hover:border-[#dce4e8]"
+                          ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8] shadow-xs"
+                          : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
                       }`}
                     >
-                      <div className="bg-white border-[#dce4e8] border-[0.27px] border-solid drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[50px] h-[50px]">
+                      <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[40px] h-[40px]">
                         <img
                           src={iconSrc}
                           alt={label}
-                          width={24}
-                          height={24}
-                          className="w-[24px] h-[24px] shrink-0 object-contain"
+                          width={20}
+                          height={20}
+                          className="w-[20px] h-[20px] shrink-0 object-contain"
                         />
                       </div>
                       <div className="flex flex-col min-w-0 flex-1">
-                        <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-snug truncate">
+                        <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-snug truncate">
                           {label}
                         </p>
-                        <p className="font-['Poppins',sans-serif] font-extrabold text-[#0e2841] text-[14px] leading-none mt-2">
+                        <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13.5px] leading-none mt-1">
                           {value}
                         </p>
-                        <div className="w-full max-w-[170px] h-[1px] bg-[#e6edf2] my-2.5" />
-                        <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[14px] leading-none truncate">
+                        <div
+                          className={`w-full max-w-[170px] h-[1px] my-1.5 ${
+                            isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                          }`}
+                        />
+                        <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12px] leading-none truncate">
                           {sub}
                         </p>
                       </div>
@@ -5310,12 +6274,12 @@ interface ReviewPropertyCard {
                 };
 
                 return (
-                  <div className="pt-1 space-y-3.5">
-                    <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[16px] tracking-[-0.32px]">
+                  <div className="space-y-2">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[14px] tracking-[-0.28px]">
                       Portfolio Summary (Balance Sheet)
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[10px]">
                       {renderOverviewSummaryCard(
                         "Property Value",
                         currentProperty.propertyValue,
@@ -5358,7 +6322,7 @@ interface ReviewPropertyCard {
               })()}
 
               {/* 2 Charts — Full Height Figma Layout (1044:9551) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px] pt-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
                 {renderNetYieldChart("Net Yield History & Trend", true)}
                 {renderBenchmarkBarChart(
                   "Benchmark comparison",
@@ -5368,18 +6332,25 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Bottom 3 Solid Navy CTA Buttons (1044:9650) */}
-              <div className="flex flex-wrap items-center justify-end gap-[14px] pt-2">
+              <div className="flex flex-wrap items-center justify-end gap-[12px] pt-0.5">
                 <button
                   type="button"
-                  onClick={() => setPropertySubView("cash-management")}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[44px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                  onClick={() => {
+                    setPropertySubView("cash-management");
+                    setSelectedMetric(
+                      cashSubTab === "operational-efficiency"
+                        ? "Property Management"
+                        : "Gross Yield"
+                    );
+                  }}
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Cash Management
                 </button>
                 <button
                   type="button"
                   onClick={() => setPropertySubView("capital-management")}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[44px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Capital Management
                 </button>
@@ -5392,7 +6363,7 @@ interface ReviewPropertyCard {
                         selectedMetric
                       )
                     }
-                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[44px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                   >
                     + Add Insight
                   </button>
@@ -5411,189 +6382,202 @@ interface ReviewPropertyCard {
               value: string,
               sub: string,
               iconSrc: string,
-              iconSize = 24
-            ) => (
-              <div
-                key={label}
-                onClick={() => setSelectedMetric(label)}
-                className={`bg-[#f6f9fb] rounded-[12px] px-[20px] py-[15px] flex items-center gap-[18px] w-full cursor-pointer transition-all duration-150 border ${
-                  selectedMetric === label
-                    ? "border-[#0e2841] bg-[#eef4f9]"
-                    : "border-transparent hover:border-[#dce4e8]"
-                }`}
-              >
-                <div className="bg-white border-[#dce4e8] border-[0.27px] border-solid drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[50px] h-[50px]">
-                  <img
-                    src={iconSrc}
-                    alt={label}
-                    width={iconSize}
-                    height={iconSize}
-                    className="shrink-0"
-                  />
+              iconSize = 22
+            ) => {
+              const isSelected = selectedMetric === label;
+              return (
+                <div
+                  key={label}
+                  onClick={() => setSelectedMetric(label)}
+                  className={`rounded-[12px] px-[16px] py-[11px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
+                    isSelected
+                      ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8]"
+                      : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
+                  }`}
+                >
+                  <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[44px] h-[44px]">
+                    <img
+                      src={iconSrc}
+                      alt={label}
+                      width={iconSize}
+                      height={iconSize}
+                      className="shrink-0 object-contain"
+                    />
+                  </div>
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14.5px] leading-snug truncate">
+                      {label}
+                    </p>
+                    <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13.5px] leading-none mt-1.5">
+                      {value}
+                    </p>
+                    <div
+                      className={`w-full h-[1px] my-1.5 ${
+                        isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                      }`}
+                    />
+                    <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12.5px] leading-none truncate">
+                      {sub}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-col min-w-0 flex-1">
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-snug truncate">
-                    {label}
-                  </p>
-                  <p className="font-['Poppins',sans-serif] font-extrabold text-[#1a1c1e] text-[14px] leading-none mt-2">
-                    {value}
-                  </p>
-                  <div className="w-full h-[1px] bg-[#e6edf2] my-2.5" />
-                  <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[14px] leading-none truncate">
-                    {sub}
-                  </p>
-                </div>
-              </div>
-            );
+              );
+            };
 
             return (
-            <div className="space-y-6">
+            <div className="space-y-3">
               {renderCompactPropertyBar()}
 
               {/* Main Card (1044:7614 / 1044:8314) */}
-              <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
+              <div className="bg-white rounded-[12px] px-[18px] py-[14px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-3">
                 <div>
-                  <div className="bg-[#f6f8f9] rounded-[12px] p-[10px] inline-flex items-center gap-[6px]">
+                  <div className="bg-[#F7F8FA] rounded-[10px] p-[6px] inline-flex items-center gap-[4px]">
                     <button
                       type="button"
-                      onClick={() => setCashSubTab("cash-performance")}
-                      className={`h-[37px] px-[20px] min-w-[205px] text-[15px] tracking-[-0.3px] transition-all cursor-pointer ${
+                      onClick={() => {
+                        setCashSubTab("cash-performance");
+                        setSelectedMetric("Gross Yield");
+                      }}
+                      className={`h-[34px] px-[18px] min-w-[180px] text-[13.5px] tracking-[-0.24px] transition-all cursor-pointer ${
                         cashSubTab === "cash-performance"
-                          ? "bg-white rounded-[12px] font-semibold text-[#07315b] shadow-[0px_1px_4px_rgba(0,0,0,0.05)]"
-                          : "bg-transparent rounded-[6px] font-medium text-[#767676] hover:text-[#07315b]"
+                          ? "bg-white rounded-[8px] font-semibold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
+                          : "bg-transparent rounded-[8px] font-medium text-[#767676] hover:text-[#0e2841]"
                       }`}
                     >
                       Cash Performance
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCashSubTab("operational-efficiency")}
-                      className={`h-[37px] px-[20px] min-w-[197px] text-[15px] tracking-[-0.3px] transition-all cursor-pointer ${
+                      onClick={() => {
+                        setCashSubTab("operational-efficiency");
+                        setSelectedMetric("Property Management");
+                      }}
+                      className={`h-[34px] px-[18px] min-w-[180px] text-[13.5px] tracking-[-0.24px] transition-all cursor-pointer ${
                         cashSubTab === "operational-efficiency"
-                          ? "bg-white rounded-[12px] font-semibold text-[#07315b] shadow-[0px_1px_4px_rgba(0,0,0,0.05)]"
-                          : "bg-transparent rounded-[6px] font-medium text-[#767676] hover:text-[#07315b]"
+                          ? "bg-white rounded-[8px] font-semibold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
+                          : "bg-transparent rounded-[8px] font-medium text-[#767676] hover:text-[#0e2841]"
                       }`}
                     >
                       Operational Efficiency
                     </button>
                   </div>
-                  <p className="text-[12px] font-semibold text-[#1a1c1e] capitalize mt-3">
+                  <p className="text-[11.5px] font-semibold text-[#1a1c1e] capitalize mt-2">
                     Select A Category To View Its Dedicated Performance Indicators
                   </p>
                 </div>
 
                 {cashSubTab === "cash-performance" ? (
                   <div>
-                    <h3 className="text-[16px] font-medium text-[#a0a0a0] tracking-[-0.32px] mb-4">
+                    <h3 className="text-[14px] font-medium text-[#8c949e] tracking-[-0.26px] mb-2.5">
                       1. Cash Performance Metrics
                     </h3>
                     {/* Row 1: 4 Cards (1044:7633) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[12px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[10px]">
                       {renderCashMetricCard(
                         "Gross Yield",
                         "4.61%",
                         "12.4% vs FY2025",
                         "/images/cash-management/gross-yield.svg",
-                        24
+                        22
                       )}
                       {renderCashMetricCard(
                         "Yield",
                         "3.1%",
                         "12.4% vs FY2025",
                         "/images/cash-management/yield.svg",
-                        24
+                        22
                       )}
                       {renderCashMetricCard(
                         "Weekly Rent",
                         "$780/wk",
                         "12.4% vs FY2025",
                         "/images/cash-management/weekly-rent.svg",
-                        24
+                        22
                       )}
                       {renderCashMetricCard(
                         "Vacancy Rate",
                         "1.8%",
                         "Metro rental vacancy",
                         "/images/cash-management/vacancy-rate.svg",
-                        24
+                        22
                       )}
                     </div>
                     {/* Row 2: 3 Cards (1044:7754) */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[12px] mt-[14px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[10px] mt-[10px]">
                       {renderCashMetricCard(
                         "Before tax cash flow",
                         "-$4143",
                         "12.4% vs FY2025",
                         "/images/cash-management/cash-flow.svg",
-                        21
+                        20
                       )}
                       {renderCashMetricCard(
                         "After tax cash flow",
                         "-$638",
                         "12.4% vs FY2025",
                         "/images/cash-management/cash-flow.svg",
-                        21
+                        20
                       )}
                       {renderCashMetricCard(
                         "cash cover buffer",
                         "150wks",
                         "12.4% vs FY2025",
                         "/images/cash-management/cash-cover-buffer.svg",
-                        24
+                        22
                       )}
                     </div>
                   </div>
                 ) : (
                   <div>
-                    <h3 className="text-[16px] font-medium text-[#a0a0a0] tracking-[-0.32px] mb-4">
+                    <h3 className="text-[14px] font-medium text-[#8c949e] tracking-[-0.26px] mb-2.5">
                       2. Operational Expense Efficiency
                     </h3>
                     {/* Row 1: 3 Cards (1044:8333) */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[12px]">
                       {renderCashMetricCard(
-                        "property Management",
+                        "Property Management",
                         "$3,245",
                         "12.4% vs FY2025",
-                        "/images/cash-management/gross-yield.svg",
-                        24
+                        "/images/cash-management/property-management.svg",
+                        22
                       )}
                       {renderCashMetricCard(
                         "Utilities (Water)",
                         "$1,320",
                         "12.4% vs FY2025",
-                        "/images/cash-management/yield.svg",
-                        24
+                        "/images/cash-management/utilities-water.svg",
+                        20
                       )}
                       {renderCashMetricCard(
                         "Govt Charges",
                         "$2,450",
                         "12.4% vs FY2025",
-                        "/images/cash-management/weekly-rent.svg",
-                        24
+                        "/images/cash-management/govt-charges.svg",
+                        22
                       )}
                     </div>
                     {/* Row 2: 3 Cards (1044:8432) */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] mt-[14px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[12px] mt-[10px]">
                       {renderCashMetricCard(
                         "Repairs & Maint",
                         "$1,650",
                         "12.4% vs FY2025",
-                        "/images/cash-management/vacancy-rate.svg",
-                        24
+                        "/images/cash-management/repairs-maint.svg",
+                        22
                       )}
                       {renderCashMetricCard(
                         "Insurance",
                         "$1,850",
                         "12.4% vs FY2025",
-                        "/images/cash-management/cash-flow.svg",
-                        21
+                        "/images/cash-management/insurance.svg",
+                        22
                       )}
                       {renderCashMetricCard(
                         "Other / Strata",
                         "$4,200",
                         "12.4% vs FY2025",
-                        "/images/cash-management/cash-cover-buffer.svg",
-                        24
+                        "/images/cash-management/other-strata.svg",
+                        22
                       )}
                     </div>
                   </div>
@@ -5601,7 +6585,7 @@ interface ReviewPropertyCard {
               </div>
 
               {/* 2 Charts (768:5704) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
                 {renderNetYieldChart("Debt Amortization & Equity Build-Up", true)}
                 {renderBenchmarkBarChart(
                   "Operational Benchmarks",
@@ -5611,11 +6595,11 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Bottom Bar: Back on Left, + Add Insight on Right (768:5803) */}
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex items-center justify-between pt-0.5">
                 <button
                   type="button"
                   onClick={() => setPropertySubView("overview")}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[40px] w-[86px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[82px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Back
                 </button>
@@ -5625,12 +6609,10 @@ interface ReviewPropertyCard {
                     onClick={() =>
                       openAddInsightModal(
                         currentProperty?.address,
-                        cashSubTab === "operational-efficiency"
-                          ? "Operating Expenses"
-                          : "Rental Income"
+                        selectedMetric
                       )
                     }
-                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[40px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                   >
                     + Add Insight
                   </button>
@@ -5650,63 +6632,70 @@ interface ReviewPropertyCard {
               value: string,
               sub: string | null,
               iconSrc: string,
-              iconSize = 24,
-              valueColorClass = "text-[#1a1c1e]"
-            ) => (
-              <div
-                key={label}
-                onClick={() => setSelectedMetric(label)}
-                className={`bg-[#f6f9fb] rounded-[12px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[18px] w-full cursor-pointer transition-all duration-150 border ${
-                  selectedMetric === label
-                    ? "border-[#0e2841] bg-[#eef4f9]"
-                    : "border-transparent hover:border-[#dce4e8]"
-                }`}
-              >
-                <div className="bg-white border-[#dce4e8] border-[0.27px] border-solid drop-shadow-[0px_4px_2px_rgba(0,0,0,0.05)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[50px] h-[50px]">
-                  <img
-                    src={iconSrc}
-                    alt={label}
-                    width={iconSize}
-                    height={iconSize}
-                    className="shrink-0"
-                  />
+              iconSize = 22,
+              valueColorClass = "text-[#0e2841]"
+            ) => {
+              const isSelected = selectedMetric === label;
+              return (
+                <div
+                  key={label}
+                  onClick={() => setSelectedMetric(label)}
+                  className={`rounded-[12px] px-[14px] py-[10px] min-h-[76px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
+                    isSelected
+                      ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8]"
+                      : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
+                  }`}
+                >
+                  <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[42px] h-[42px]">
+                    <img
+                      src={iconSrc}
+                      alt={label}
+                      width={iconSize}
+                      height={iconSize}
+                      className="shrink-0 object-contain"
+                    />
+                  </div>
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-snug truncate">
+                      {label}
+                    </p>
+                    <p
+                      className={`font-['Poppins',sans-serif] font-bold ${valueColorClass} text-[13.5px] leading-none mt-1.5`}
+                    >
+                      {value}
+                    </p>
+                    {sub ? (
+                      <>
+                        <div
+                          className={`w-full h-[1px] my-1.5 ${
+                            isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                          }`}
+                        />
+                        <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12px] leading-none truncate">
+                          {sub}
+                        </p>
+                      </>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="flex flex-col min-w-0 flex-1">
-                  <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-snug truncate">
-                    {label}
-                  </p>
-                  <p
-                    className={`font-['Poppins',sans-serif] font-extrabold ${valueColorClass} text-[14px] leading-none mt-2`}
-                  >
-                    {value}
-                  </p>
-                  {sub ? (
-                    <>
-                      <div className="w-full h-[1px] bg-[#e6edf2] my-2.5" />
-                      <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[14px] leading-none truncate">
-                        {sub}
-                      </p>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            );
+              );
+            };
 
             return (
-            <div className="space-y-6">
+            <div className="space-y-3">
               {renderCompactPropertyBar()}
 
               {/* Main Card (768:3557 / 768:4107) */}
-              <div className="bg-white rounded-[12px] p-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
+              <div className="bg-white rounded-[12px] px-[18px] py-[14px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-3">
                 <div>
-                  <div className="bg-[#f6f8f9] rounded-[12px] p-[10px] inline-flex items-center gap-[6px]">
+                  <div className="bg-[#F7F8FA] rounded-[10px] p-[6px] inline-flex items-center gap-[4px]">
                     <button
                       type="button"
                       onClick={() => setCapitalSubTab("asset-performance")}
-                      className={`h-[37px] px-[20px] min-w-[205px] text-[15px] tracking-[-0.3px] transition-all cursor-pointer ${
+                      className={`h-[34px] px-[18px] min-w-[180px] text-[13.5px] tracking-[-0.24px] transition-all cursor-pointer ${
                         capitalSubTab === "asset-performance"
-                          ? "bg-white rounded-[12px] font-semibold text-[#07315b] shadow-[0px_1px_4px_rgba(0,0,0,0.05)]"
-                          : "bg-transparent rounded-[12px] font-medium text-[#6b6b6b] hover:text-[#07315b]"
+                          ? "bg-white rounded-[8px] font-semibold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
+                          : "bg-transparent rounded-[8px] font-medium text-[#6b6b6b] hover:text-[#0e2841]"
                       }`}
                     >
                       Asset Performance
@@ -5714,65 +6703,65 @@ interface ReviewPropertyCard {
                     <button
                       type="button"
                       onClick={() => setCapitalSubTab("debt-management")}
-                      className={`h-[37px] px-[20px] min-w-[197px] text-[15px] tracking-[-0.3px] transition-all cursor-pointer ${
+                      className={`h-[34px] px-[18px] min-w-[180px] text-[13.5px] tracking-[-0.24px] transition-all cursor-pointer ${
                         capitalSubTab === "debt-management"
-                          ? "bg-white rounded-[12px] font-semibold text-[#07315b] shadow-[0px_1px_4px_rgba(0,0,0,0.05)]"
-                          : "bg-transparent rounded-[6px] font-medium text-[#767676] hover:text-[#07315b]"
+                          ? "bg-white rounded-[8px] font-semibold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
+                          : "bg-transparent rounded-[8px] font-medium text-[#767676] hover:text-[#0e2841]"
                       }`}
                     >
                       Debt Management
                     </button>
                   </div>
-                  <p className="text-[12px] font-semibold text-[#1a1c1e] capitalize mt-3">
+                  <p className="text-[11.5px] font-semibold text-[#1a1c1e] capitalize mt-2">
                     Select A Category To View Its Dedicated Performance
                     Indicators (As Per Cash Management Pattern)
                   </p>
                 </div>
 
                 {capitalSubTab === "asset-performance" ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[14px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[12px]">
                     {renderCapitalMetricCard(
                       "CAGR (Growth Rate)",
                       "3.8%",
                       "12.4% vs FY2025",
                       "/images/capital-management/cagr.svg",
-                      22
+                      20
                     )}
                     {renderCapitalMetricCard(
                       "Pre-Tax Cash ROE",
                       "-1.2%",
                       "12.4% vs FY2025",
                       "/images/cash-management/gross-yield.svg",
-                      24
+                      22
                     )}
                     {renderCapitalMetricCard(
                       "After Tax Cash ROE",
                       "-0.2%",
                       "12.4% vs FY2025",
                       "/images/cash-management/gross-yield.svg",
-                      24
+                      22
                     )}
                     {renderCapitalMetricCard(
                       "Total ROE",
                       "7.7%",
                       "12.4% vs FY2025",
                       "/images/review/30184.svg",
-                      24
+                      22
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-2.5">
                     {/* Loan 1 | Loan 2 | Loan 3 selector (1009:3760) */}
-                    <div className="bg-[#f6f8f9] rounded-[12px] p-[8px] inline-flex items-center gap-[6px] h-[50px]">
+                    <div className="bg-[#F7F8FA] rounded-[10px] p-[5px] inline-flex items-center gap-[4px] h-[40px]">
                       {(["Loan 1", "Loan 2", "Loan 3"] as const).map((loan) => (
                         <button
                           key={loan}
                           type="button"
                           onClick={() => setSelectedLoanTab(loan)}
-                          className={`h-[34px] px-[20px] text-[15px] tracking-[-0.3px] transition-all cursor-pointer ${
+                          className={`h-[30px] px-[16px] text-[13px] tracking-[-0.24px] transition-all cursor-pointer ${
                             selectedLoanTab === loan
-                              ? "bg-white rounded-[12px] font-bold text-[#07315b] shadow-[0px_1px_4px_rgba(0,0,0,0.05)]"
-                              : "bg-transparent rounded-[12px] font-medium text-[#6b6b6b] hover:text-[#07315b]"
+                              ? "bg-white rounded-[8px] font-bold text-[#0e2841] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
+                              : "bg-transparent rounded-[8px] font-medium text-[#6b6b6b] hover:text-[#0e2841]"
                           }`}
                         >
                           {loan}
@@ -5781,23 +6770,23 @@ interface ReviewPropertyCard {
                     </div>
 
                     {/* Loan 1 Details + Primary Security italic label (1009:3780 / 1009:3782) */}
-                    <div className="flex items-baseline gap-3 pt-1">
-                      <h3 className="text-[18px] font-semibold text-[#1a1c1e] capitalize">
+                    <div className="flex items-baseline gap-2.5">
+                      <h3 className="text-[15px] font-semibold text-[#1a1c1e] capitalize">
                         {selectedLoanTab} Details
                       </h3>
-                      <span className="text-[13px] font-semibold italic text-[#07315b] capitalize">
+                      <span className="text-[12px] font-semibold italic text-[#07315b] capitalize">
                         Primary Security
                       </span>
                     </div>
 
                     {/* Row 1: 3 Cards (768:4335) — Clean 2-line cards without divider/subtext */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[10px]">
                       {renderCapitalMetricCard(
                         "Loan Balance",
                         "$485,000",
                         null,
                         "/images/cash-management/yield.svg",
-                        24,
+                        22,
                         "text-[#0e2841]"
                       )}
                       {renderCapitalMetricCard(
@@ -5805,7 +6794,7 @@ interface ReviewPropertyCard {
                         "Interest Only",
                         null,
                         "/images/review/61b85.svg",
-                        24,
+                        22,
                         "text-[#0e2841]"
                       )}
                       {renderCapitalMetricCard(
@@ -5813,19 +6802,19 @@ interface ReviewPropertyCard {
                         "28 Nov 2027",
                         null,
                         "/images/capital-management/calendar-payment-loan.svg",
-                        24,
+                        22,
                         "text-[#0e2841]"
                       )}
                     </div>
 
                     {/* Row 2: 3 Cards (768:4428) — Only Current Rate shows Market Rate subtext */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-[10px]">
                       {renderCapitalMetricCard(
                         "Current Rate",
                         "6.24%",
                         "Market Rate 6:40%",
                         "/images/review/30184.svg",
-                        24,
+                        22,
                         "text-[#0e2841]"
                       )}
                       {renderCapitalMetricCard(
@@ -5833,7 +6822,7 @@ interface ReviewPropertyCard {
                         "28 Nov 2027",
                         null,
                         "/images/capital-management/calendar-payment-loan.svg",
-                        24,
+                        22,
                         "text-[#0e2841]"
                       )}
                       {renderCapitalMetricCard(
@@ -5841,7 +6830,7 @@ interface ReviewPropertyCard {
                         "$4,200",
                         null,
                         "/images/capital-management/calendar-payment-loan.svg",
-                        24,
+                        22,
                         "text-[#0e2841]"
                       )}
                     </div>
@@ -5849,8 +6838,8 @@ interface ReviewPropertyCard {
                 )}
               </div>
 
-              {/* 2 Charts (579:18295 & 768:4577 — full 290px height) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[24px]">
+              {/* 2 Charts (579:18295 & 768:4577) */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
                 {renderNetYieldChart("Debt Amortization & Equity Build-Up", true)}
                 {renderBenchmarkBarChart(
                   "Capital Advisory Benchmarks",
@@ -5860,11 +6849,11 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Bottom Bar: Back on Left, + Add Insight on Right (768:4676) */}
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex items-center justify-between pt-0.5">
                 <button
                   type="button"
                   onClick={() => setPropertySubView("overview")}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[40px] w-[86px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[82px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Back
                 </button>
@@ -5874,12 +6863,10 @@ interface ReviewPropertyCard {
                     onClick={() =>
                       openAddInsightModal(
                         currentProperty?.address,
-                        capitalSubTab === "debt-management"
-                          ? "Debt & Refinancing"
-                          : "Capital Growth"
+                        selectedMetric
                       )
                     }
-                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[40px] w-[177px] rounded-[8px] text-[14px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                   >
                     + Add Insight
                   </button>
@@ -5898,44 +6885,44 @@ interface ReviewPropertyCard {
       {/* TAB 4: INTERACTIVE FUTURE OUTLOOK                                 */}
       {/* ================================================================= */}
       {activeTab === "future-outlook" && (
-        <div className="space-y-4 pt-1 font-['Inter',sans-serif]">
+        <div className="space-y-2.5 pt-0.5 font-['Inter',sans-serif]">
           {/* Top Subheader: Title on Left, 4 Scenario Controls on Right */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
               <img
                 src="/images/future-outlook/icon-future-outlook.png"
                 alt="Future Outlook"
-                className="w-[46px] h-[46px] object-contain shrink-0"
+                className="w-[38px] h-[38px] object-contain shrink-0"
               />
               <div>
-                <h2 className="font-['Poppins',sans-serif] text-[20px] font-bold text-[#0E2841] leading-tight">
+                <h2 className="font-['Poppins',sans-serif] text-[18px] font-bold text-[#0E2841] leading-tight">
                   Future Outlook
                 </h2>
-                <p className="text-[12px] text-[#475569] mt-0.5">
+                <p className="text-[11.5px] text-[#475569] mt-0.5">
                   Model your household&apos;s financial future with different scenarios.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Card 1: Scenario a - current plan */}
               <button
                 type="button"
                 onClick={() => setActiveScenario("a")}
-                className={`px-4 py-2 rounded-[10px] text-left transition-all cursor-pointer min-w-[148px] ${
+                className={`px-3 py-1.5 rounded-[9px] text-left transition-all cursor-pointer min-w-[138px] ${
                   activeScenario === "a"
                     ? "bg-[#0E2841] text-white shadow-sm border border-[#0E2841]"
                     : "bg-white border border-[#E2E8F0] text-[#0E2841] hover:border-[#0E2841]"
                 }`}
               >
                 <span
-                  className={`block text-[11px] font-medium leading-tight ${
+                  className={`block text-[10.5px] font-medium leading-tight ${
                     activeScenario === "a" ? "text-white/85" : "text-[#475569]"
                   }`}
                 >
                   Scenario a – current plan
                 </span>
-                <span className="block text-[15px] font-bold mt-1 leading-tight tabular-nums">
+                <span className="block text-[14px] font-bold mt-0.5 leading-tight tabular-nums">
                   {fmtMoney(dataA.projectIncomeTotal)} p.a.
                 </span>
               </button>
@@ -5944,30 +6931,30 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={() => setActiveScenario("b")}
-                className={`px-4 py-2 rounded-[10px] text-left transition-all cursor-pointer min-w-[132px] ${
+                className={`px-3 py-1.5 rounded-[9px] text-left transition-all cursor-pointer min-w-[126px] ${
                   activeScenario === "b"
                     ? "bg-[#0E2841] text-white shadow-sm border border-[#0E2841]"
                     : "bg-white border border-[#E2E8F0] text-[#0E2841] hover:border-[#0E2841]"
                 }`}
               >
                 <span
-                  className={`block text-[11px] font-medium leading-tight ${
+                  className={`block text-[10.5px] font-medium leading-tight ${
                     activeScenario === "b" ? "text-white/85" : "text-[#475569]"
                   }`}
                 >
                   Scenario b – what if
                 </span>
-                <span className="block text-[15px] font-bold mt-1 leading-tight tabular-nums">
+                <span className="block text-[14px] font-bold mt-0.5 leading-tight tabular-nums">
                   {fmtMoney(dataB.projectIncomeTotal)} p.a.
                 </span>
               </button>
 
               {/* Card 3: What if surplus */}
-              <div className="px-4 py-2 rounded-[10px] bg-[#E5FAF0] border border-[#C6F1DE] text-left min-w-[132px]">
-                <span className="block text-[11px] font-medium text-[#047857] leading-tight">
+              <div className="px-3 py-1.5 rounded-[9px] bg-[#E5FAF0] border border-[#C6F1DE] text-left min-w-[126px]">
+                <span className="block text-[10.5px] font-medium text-[#047857] leading-tight">
                   What if surplus
                 </span>
-                <span className="block text-[15px] font-bold text-[#047857] mt-1 leading-tight tabular-nums">
+                <span className="block text-[14px] font-bold text-[#047857] mt-0.5 leading-tight tabular-nums">
                   {surplus >= 0 ? "+" : ""}
                   {fmtMoney(surplus)} p.a.
                 </span>
@@ -5977,13 +6964,13 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={handleCopyPlanToWhatIf}
-                className="px-3.5 py-2.5 bg-white border border-[#334155]/60 rounded-[10px] flex items-center gap-2 text-[12px] font-medium text-[#0E2841] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="px-3 py-2 bg-white border border-[#334155]/60 rounded-[9px] flex items-center gap-1.5 text-[11.5px] font-medium text-[#0E2841] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                 title="Copy current Scenario A levers into Scenario B"
               >
                 <img
                   src="/images/future-outlook/icon-copy.png"
                   alt=""
-                  className="w-[15px] h-[15px] object-contain shrink-0"
+                  className="w-[14px] h-[14px] object-contain shrink-0"
                 />
                 <span>{copiedToWhatIf ? "Copied!" : "Copy Plan to What If"}</span>
               </button>
@@ -5991,51 +6978,52 @@ interface ReviewPropertyCard {
           </div>
 
           {/* Main 2-Column Grid: LEFT = Dark Navy Chart Card, RIGHT = 3 Asset Assumption Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.06fr_1fr] gap-5 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.06fr_1fr] gap-3.5 items-stretch">
             {/* LEFT COLUMN: Dark Navy Chart Card */}
-            <div className="bg-[#0B233A] rounded-[16px] p-5 sm:p-6 text-white flex flex-col justify-between border border-[#173552] shadow-xl h-full">
+            <div className="bg-[#0B233A] rounded-[14px] p-4 text-white flex flex-col justify-between border border-[#173552] shadow-xl h-full">
               <div className="flex-1 flex flex-col justify-between">
                 <div>
                   {/* 1. Header Title */}
-                  <div className="text-[14px] font-medium text-white/95 tracking-normal">
+                  <div className="text-[13px] font-medium text-white/95 tracking-normal">
                     Projected Income – Scenario {activeScenario.toUpperCase()} ({activeScenario === "a" ? "Current Plan" : "What If"})
                   </div>
 
                   {/* 2. Big Amber/Gold Amount */}
-                  <div className="text-[40px] sm:text-[44px] font-extrabold text-[#E4A84B] tracking-tight leading-none my-2 tabular-nums">
+                  <div className="text-[32px] sm:text-[36px] font-extrabold text-[#E4A84B] tracking-tight leading-none my-1.5 tabular-nums">
                     {fmtMoney(futureOutlookData.projectIncomeTotal)}
                   </div>
 
                   {/* 3. Subtitle */}
-                  <p className="text-[12px] text-[#B8C7D6] font-normal leading-relaxed">
-                    per year after tax in FY{targetYear} · From total assets of $6.32M (in today&apos;s dollars)
+                  <p className="text-[11.5px] text-[#B8C7D6] font-normal leading-snug">
+                    per year after tax in FY{targetYear} · From total assets of{" "}
+                    {fmtMillions(futureOutlookData.totalAssetsAtRetirement)} (in today&apos;s dollars)
                   </p>
 
                   {/* 4. Horizontal Divider Line 1 */}
-                  <div className="w-full h-px bg-[#1E3B56] my-3" />
+                  <div className="w-full h-px bg-[#1E3B56] my-2" />
 
                   {/* 5. Income Goal & Percentage Row */}
-                  <div className="flex items-end gap-12 sm:gap-20">
+                  <div className="flex items-end gap-10 sm:gap-16">
                     <div>
-                      <span className="block text-[11.5px] text-[#B8C7D6] font-normal mb-0.5">
+                      <span className="block text-[11px] text-[#B8C7D6] font-normal mb-0.5">
                         Income goal
                       </span>
-                      <span className="block text-[15.5px] font-bold text-white tracking-tight tabular-nums">
+                      <span className="block text-[14.5px] font-bold text-white tracking-tight tabular-nums">
                         {fmtMoney(activeLevers.incomeGoal)} p.a.
                       </span>
                     </div>
                     <div>
-                      <span className="text-[15.5px] font-bold text-[#38D9A9] tracking-tight tabular-nums">
+                      <span className="text-[14.5px] font-bold text-[#38D9A9] tracking-tight tabular-nums">
                         {Math.round((futureOutlookData.projectIncomeTotal / activeLevers.incomeGoal) * 100)}% of {fmtMoney(activeLevers.incomeGoal)}
                       </span>
                     </div>
                   </div>
 
                   {/* 6. Horizontal Divider Line 2 */}
-                  <div className="w-full h-px bg-[#1E3B56] my-3" />
+                  <div className="w-full h-px bg-[#1E3B56] my-2" />
 
                   {/* 7. Legend Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11.5px] text-[#CBD5E1] mb-2 select-none">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#CBD5E1] mb-1 select-none">
                     <div className="flex items-center gap-1.5">
                       <span className="w-4 h-[2px] bg-[#28CBAD] rounded-full inline-block" />
                       <span>Home equity</span>
@@ -6044,10 +7032,12 @@ interface ReviewPropertyCard {
                       <span className="w-4 h-[2px] bg-[#F5A623] rounded-full inline-block" />
                       <span>Investment net equity</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-4 h-[2px] bg-[#C061E8] rounded-full inline-block" />
-                      <span>Superannuation</span>
-                    </div>
+                    {superForecastsEnabled && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-4 h-[2px] bg-[#C061E8] rounded-full inline-block" />
+                        <span>Superannuation</span>
+                      </div>
+                    )}
                     <div className="flex items-center gap-1.5">
                       <span className="w-4 h-0 border-t-[2px] border-dashed border-[#94A3B8] inline-block" />
                       <span>Target income (goal)</span>
@@ -6062,14 +7052,7 @@ interface ReviewPropertyCard {
                     className="w-full h-auto overflow-visible select-none"
                   >
                     {/* Y-axis labels & solid horizontal grid lines */}
-                    {[
-                      { val: "$10.0M", y: 25 },
-                      { val: "$8.0M", y: 75 },
-                      { val: "$6.0M", y: 125 },
-                      { val: "$4.0M", y: 175 },
-                      { val: "$2.0M", y: 225 },
-                      { val: "$0", y: 275 },
-                    ].map((tick) => (
+                    {futureOutlookData.yTicks.map((tick) => (
                       <g key={tick.val}>
                         <text
                           x="72"
@@ -6114,13 +7097,15 @@ interface ReviewPropertyCard {
                     />
 
                     {/* 2. Superannuation Curve (Purple #C061E8) */}
-                    <path
-                      d={futureOutlookData.pathPurple}
-                      fill="none"
-                      stroke="#C061E8"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                    />
+                    {superForecastsEnabled && (
+                      <path
+                        d={futureOutlookData.pathPurple}
+                        fill="none"
+                        stroke="#C061E8"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+                    )}
 
                     {/* 3. Investment Net Equity Curve (Orange #F5A623) */}
                     <path
@@ -6169,14 +7154,16 @@ interface ReviewPropertyCard {
                       stroke="#FFFFFF"
                       strokeWidth="3"
                     />
-                    <circle
-                      cx={futureOutlookData.markerX}
-                      cy={futureOutlookData.markerYPurple}
-                      r="7.5"
-                      fill="#C061E8"
-                      stroke="#FFFFFF"
-                      strokeWidth="3"
-                    />
+                    {superForecastsEnabled && (
+                      <circle
+                        cx={futureOutlookData.markerX}
+                        cy={futureOutlookData.markerYPurple}
+                        r="7.5"
+                        fill="#C061E8"
+                        stroke="#FFFFFF"
+                        strokeWidth="3"
+                      />
+                    )}
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTarget}
@@ -6187,13 +7174,7 @@ interface ReviewPropertyCard {
                     />
 
                     {/* X-axis Tick Labels */}
-                    {[
-                      { l1: "Today", l2: "(FY2026)", x: 85 },
-                      { l1: "+5 years", l2: "(FY2031)", x: 265 },
-                      { l1: "+10 years", l2: "(FY2036)", x: 445 },
-                      { l1: "+15 years", l2: "(FY2041)", x: 625 },
-                      { l1: "+20 years", l2: "(FY2046)", x: 805 },
-                    ].map((tick) => (
+                    {futureOutlookData.xTicks.map((tick) => (
                       <g key={tick.l1}>
                         <text
                           x={tick.x}
@@ -6222,18 +7203,18 @@ interface ReviewPropertyCard {
               </div>
 
               {/* 9. Bottom Sliders Box inside Dedicated Navy Rounded Container */}
-              <div className="bg-[#0E2942] rounded-[12px] border border-[#22415E] px-4 py-3.5 mt-3">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 relative">
+              <div className="bg-[#0E2942] rounded-[10px] border border-[#22415E] px-3.5 py-2.5 mt-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative">
                   {/* Vertical divider line between the two columns */}
                   <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-px bg-[#22415E] -translate-x-1/2" />
 
                   {/* Column 1: Years Until Retirement */}
-                  <div className="md:pr-3">
-                    <div className="flex items-baseline justify-between mb-3">
-                      <span className="text-[13px] font-medium text-white/95 tracking-tight">
+                  <div className="md:pr-2">
+                    <div className="flex items-baseline justify-between mb-2">
+                      <span className="text-[12px] font-medium text-white/95 tracking-tight">
                         Years Until Retirement
                       </span>
-                      <span className="text-[13px] font-bold text-white tracking-tight tabular-nums">
+                      <span className="text-[12px] font-bold text-white tracking-tight tabular-nums">
                         {activeLevers.forecastHorizon} Years
                       </span>
                     </div>
@@ -6260,12 +7241,12 @@ interface ReviewPropertyCard {
                   </div>
 
                   {/* Column 2: Income Goal (p.a.) */}
-                  <div className="md:pl-3">
-                    <div className="flex items-baseline justify-between mb-3">
-                      <span className="text-[13px] font-medium text-white/95 tracking-tight">
+                  <div className="md:pl-2">
+                    <div className="flex items-baseline justify-between mb-2">
+                      <span className="text-[12px] font-medium text-white/95 tracking-tight">
                         Income Goal (p.a.)
                       </span>
-                      <span className="text-[13px] font-bold text-white tracking-tight tabular-nums">
+                      <span className="text-[12px] font-bold text-white tracking-tight tabular-nums">
                         {fmtMoney(activeLevers.incomeGoal)}
                       </span>
                     </div>
@@ -6295,53 +7276,55 @@ interface ReviewPropertyCard {
             </div>
 
             {/* RIGHT COLUMN: 3 Asset Assumption Cards */}
-            <div className="flex flex-col gap-4 h-full justify-between">
+            <div className="flex flex-col gap-2.5 h-full justify-between">
               {/* Card 1: Home (Owner Occupied) */}
-              <div className="bg-white rounded-[14px] border border-[#DCE7F2] shadow-[0_2px_10px_rgba(14,40,65,0.04)] overflow-hidden flex flex-col">
+              <div className="bg-white rounded-[11px] border border-[#C6DAEE] shadow-[0_2px_10px_rgba(14,40,65,0.05)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#EEF5FB] px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="bg-[#EEF5FB] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src="/images/future-outlook/icon-home.png"
-                      alt="Home (Owner Occupied)"
-                      className="w-[46px] h-[46px] object-contain shrink-0"
-                    />
+                    <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
+                      <img
+                        src="/images/future-outlook/icon-home.svg"
+                        alt="Home (Owner Occupied)"
+                        className="w-[26px] h-[26px] object-contain"
+                      />
+                    </div>
                     <div className="min-w-0">
-                      <h3 className="font-['Poppins',sans-serif] text-[15px] font-bold text-[#0E2841] leading-tight">
+                      <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
                         Home (Owner Occupied)
                       </h3>
-                      <p className="text-[11px] text-[#475569] mt-1 leading-snug">
-                        Home Value (Today):{" "}
-                        <span className="font-bold text-[#0E2841]">
+                      <p className="text-[11px] text-[#334155] mt-1 leading-snug">
+                        Current Value:{" "}
+                        <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseHomeVal)}
                         </span>
                         <span className="mx-1.5 text-[#94A3B8]">|</span>
-                        Net Equity:{" "}
-                        <span className="font-bold text-[#0E2841]">
-                          {fmtMoney(futureOutlookData.baseHomeEquity)}
+                        Loan Bal:{" "}
+                        <span className="font-bold text-[#0B2547]">
+                          {fmtMoney(futureOutlookData.baseHomeLoans)}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <div className="bg-[#DDEBF8] rounded-[10px] px-3.5 py-2 shrink-0 min-w-[138px]">
-                    <span className="block text-[10.5px] font-medium text-[#334155] leading-tight">
+                  <div className="bg-[#DDEBF8] rounded-[8px] px-3.5 py-2 shrink-0 min-w-[155px]">
+                    <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
                       Projected Value – Fy{targetYear}
                     </span>
-                    <span className="block text-[18px] font-extrabold text-[#0E2841] leading-tight mt-0.5 tabular-nums">
+                    <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
                       {fmtMillions(futureOutlookData.projectedHomeVal)}
                     </span>
                   </div>
                 </div>
 
                 {/* White Slider Body */}
-                <div className="bg-white px-4 py-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white px-4 py-3">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {/* Slider 1: Home growth p.a. */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Home growth p.a.
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
                         {activeLevers.homeGrowthRate.toFixed(1)}%
                       </span>
                       <input
@@ -6355,27 +7338,27 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#0E2841",
-                            background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
+                            "--slider-thumb-color": "#07315B",
+                            background: `linear-gradient(to right, #07315B 0%, #07315B ${
                               (activeLevers.homeGrowthRate / 10) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.homeGrowthRate / 10) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10.5px] text-[#475569] mt-1.5">
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientHomeGrowth.toFixed(1)}%
                       </span>
                     </div>
 
                     {/* Slider 2: Extra repayments */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Extra repayments
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums whitespace-nowrap">
                         {fmtMoney(activeLevers.homeExtraRepayment)} p.m.
                       </span>
                       <input
@@ -6389,26 +7372,61 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#0E2841",
-                            background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
+                            "--slider-thumb-color": "#07315B",
+                            background: `linear-gradient(to right, #07315B 0%, #07315B ${
                               (activeLevers.homeExtraRepayment / 5000) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.homeExtraRepayment / 5000) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
                     </div>
 
-                    {/* Slider 3: Downsize price (today) */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    {/* Slider 3: Interest Rate */}
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                        Interest Rate
+                      </span>
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                        {activeLevers.homeInterestRate.toFixed(2)}%
+                      </span>
+                      <input
+                        type="range"
+                        min="1"
+                        max="12"
+                        step="0.01"
+                        value={activeLevers.homeInterestRate}
+                        onChange={(e) =>
+                          updateActiveLever("homeInterestRate", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#07315B",
+                            background: `linear-gradient(to right, #07315B 0%, #07315B ${
+                              ((activeLevers.homeInterestRate - 1) / 11) * 100
+                            }%, #E5E7EB ${
+                              ((activeLevers.homeInterestRate - 1) / 11) * 100
+                            }%, #E5E7EB 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                        Your Rate: {futureOutlookData.clientHomeRate.toFixed(2)}%
+                      </span>
+                    </div>
+
+                    {/* Slider 4: Downsize price (today) */}
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Downsize price (today)
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
                         {fmtMoney(
-                          activeLevers.homeDownsizerPrice <= 1000
+                          activeLevers.homeDownsizerPrice > 0 &&
+                            activeLevers.homeDownsizerPrice <= 2000
                             ? activeLevers.homeDownsizerPrice * 1000
                             : activeLevers.homeDownsizerPrice
                         )}
@@ -6419,7 +7437,8 @@ interface ReviewPropertyCard {
                         max="1500000"
                         step="25000"
                         value={
-                          activeLevers.homeDownsizerPrice <= 1000
+                          activeLevers.homeDownsizerPrice > 0 &&
+                          activeLevers.homeDownsizerPrice <= 2000
                             ? activeLevers.homeDownsizerPrice * 1000
                             : activeLevers.homeDownsizerPrice
                         }
@@ -6428,20 +7447,22 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#0E2841",
-                            background: `linear-gradient(to right, #0E2841 0%, #0E2841 ${
-                              ((activeLevers.homeDownsizerPrice <= 1000
+                            "--slider-thumb-color": "#07315B",
+                            background: `linear-gradient(to right, #07315B 0%, #07315B ${
+                              (((activeLevers.homeDownsizerPrice > 0 &&
+                                activeLevers.homeDownsizerPrice <= 2000
                                 ? activeLevers.homeDownsizerPrice * 1000
                                 : activeLevers.homeDownsizerPrice) /
                                 1500000) *
-                              100
-                            }%, #E2E8F0 ${
-                              ((activeLevers.homeDownsizerPrice <= 1000
+                              100)
+                            }%, #E5E7EB ${
+                              (((activeLevers.homeDownsizerPrice > 0 &&
+                                activeLevers.homeDownsizerPrice <= 2000
                                 ? activeLevers.homeDownsizerPrice * 1000
                                 : activeLevers.homeDownsizerPrice) /
                                 1500000) *
-                              100
-                            }%, #E2E8F0 100%)`,
+                              100)
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
@@ -6452,56 +7473,56 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Card 2: Investment Properties */}
-              <div className="bg-white rounded-[14px] border border-[#CBEFE0] shadow-[0_2px_10px_rgba(14,40,65,0.04)] overflow-hidden flex flex-col">
+              <div className="bg-white rounded-[11px] border border-[#B1DCD1] shadow-[0_2px_10px_rgba(14,40,65,0.05)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#E9FBF2] px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="bg-[#EFFBF5] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src="/images/future-outlook/icon-investment.png"
-                      alt="Investment Properties"
-                      className="w-[46px] h-[46px] object-contain shrink-0"
-                    />
+                    <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
+                      <img
+                        src="/images/future-outlook/icon-investment.svg"
+                        alt="Investment Properties"
+                        className="w-[26px] h-[26px] object-contain"
+                      />
+                    </div>
                     <div className="min-w-0">
-                      <h3 className="font-['Poppins',sans-serif] text-[15px] font-bold text-[#0E2841] leading-tight">
+                      <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
                         Investment Properties
                       </h3>
-                      <p className="text-[11px] text-[#475569] mt-1 leading-snug">
-                        Total:{" "}
-                        <span className="font-bold text-[#0E2841]">
-                          {propertiesList.filter((p) => p.id !== "empty-prop" && !p.isOwnerOccupied).length || 3} properties
-                        </span>
+                      <p className="text-[11px] text-[#334155] mt-1 leading-snug">
+                        Total: {futureOutlookData.invPropCount} properties
                         <span className="mx-1.5 text-[#94A3B8]">|</span>
                         Current Value:{" "}
-                        <span className="font-bold text-[#0E2841]">
+                        <span className="font-bold text-[#0B2547]">
                           {fmtMillions(futureOutlookData.baseInvVal)}
                         </span>
-                        <span className="mx-1.5 text-[#94A3B8]">|</span>
-                        Current Net Equity:{" "}
-                        <span className="font-bold text-[#0E2841]">
-                          {fmtMillions(futureOutlookData.baseInvEquity)}
+                      </p>
+                      <p className="text-[11px] text-[#334155] leading-snug mt-0.5">
+                        Loan Bal:{" "}
+                        <span className="font-bold text-[#0B2547]">
+                          {fmtMoney(futureOutlookData.baseInvLoans)}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <div className="bg-[#D1F5E5] rounded-[10px] px-3.5 py-2 shrink-0 min-w-[152px]">
-                    <span className="block text-[10.5px] font-medium text-[#334155] leading-tight">
+                  <div className="bg-[#D9F5EC] rounded-[8px] px-3.5 py-2 shrink-0 min-w-[162px]">
+                    <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
                       Projected Net Equity – Fy{targetYear}
                     </span>
-                    <span className="block text-[18px] font-extrabold text-[#0E2841] leading-tight mt-0.5 tabular-nums">
+                    <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
                       {fmtMillions(futureOutlookData.projectedInvEquity)}
                     </span>
                   </div>
                 </div>
 
                 {/* White Slider & Dropdown Body */}
-                <div className="bg-white px-4 py-4 space-y-3.5">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white px-4 py-3 space-y-2.5">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {/* Slider 1: Property growth (CAGR) */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Property growth (CAGR)
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
                         {activeLevers.invGrowthRate.toFixed(1)}%
                       </span>
                       <input
@@ -6515,27 +7536,27 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#047857",
-                            background: `linear-gradient(to right, #047857 0%, #047857 ${
+                            "--slider-thumb-color": "#006C57",
+                            background: `linear-gradient(to right, #006C57 0%, #006C57 ${
                               (activeLevers.invGrowthRate / 12) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.invGrowthRate / 12) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10.5px] text-[#475569] mt-1.5">
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientPortfolioCagr.toFixed(1)}%
                       </span>
                     </div>
 
                     {/* Slider 2: Net Yield */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Net Yield
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
                         {activeLevers.invNetYield.toFixed(1)}%
                       </span>
                       <input
@@ -6549,24 +7570,61 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#047857",
-                            background: `linear-gradient(to right, #047857 0%, #047857 ${
+                            "--slider-thumb-color": "#006C57",
+                            background: `linear-gradient(to right, #006C57 0%, #006C57 ${
                               (activeLevers.invNetYield / 10) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.invNetYield / 10) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                        Your Portfolio: {futureOutlookData.clientPortfolioNetYield.toFixed(1)}%
+                      </span>
                     </div>
 
-                    {/* Slider 3: Extra repayments */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    {/* Slider 3: Interest Rate */}
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                        Interest Rate
+                      </span>
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                        {activeLevers.invInterestRate.toFixed(2)}%
+                      </span>
+                      <input
+                        type="range"
+                        min="1"
+                        max="12"
+                        step="0.01"
+                        value={activeLevers.invInterestRate}
+                        onChange={(e) =>
+                          updateActiveLever("invInterestRate", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#006C57",
+                            background: `linear-gradient(to right, #006C57 0%, #006C57 ${
+                              ((activeLevers.invInterestRate - 1) / 11) * 100
+                            }%, #E5E7EB ${
+                              ((activeLevers.invInterestRate - 1) / 11) * 100
+                            }%, #E5E7EB 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                        Your Rate: {futureOutlookData.clientInvRate.toFixed(2)}%
+                      </span>
+                    </div>
+
+                    {/* Slider 4: Extra repayments */}
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Extra repayments
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums whitespace-nowrap">
                         {fmtMoney(activeLevers.invExtraRepayment)} p.m.
                       </span>
                       <input
@@ -6580,12 +7638,12 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#047857",
-                            background: `linear-gradient(to right, #047857 0%, #047857 ${
+                            "--slider-thumb-color": "#006C57",
+                            background: `linear-gradient(to right, #006C57 0%, #006C57 ${
                               (activeLevers.invExtraRepayment / 5000) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.invExtraRepayment / 5000) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
@@ -6595,7 +7653,7 @@ interface ReviewPropertyCard {
 
                   {/* Full-width Dropdown: Additional investment */}
                   <div>
-                    <label className="block text-[11.5px] font-semibold text-[#0E2841] mb-1.5">
+                    <label className="block text-[11.5px] font-semibold text-[#0B2547] mb-1.5">
                       Additional investment
                     </label>
                     <div className="relative">
@@ -6604,62 +7662,87 @@ interface ReviewPropertyCard {
                         onChange={(e) =>
                           updateActiveLever("invAddlInvestment", Number(e.target.value))
                         }
-                        className="bg-transparent w-full h-[38px] pl-3 pr-9 border border-[#CBD5E1] rounded-[8px] text-[12.5px] font-medium text-[#0E2841] appearance-none cursor-pointer focus:outline-none focus:border-[#047857]"
+                        className="bg-transparent w-full h-[36px] pl-3.5 pr-9 border border-[#CBD5E1] rounded-[8px] text-[12.5px] font-medium text-[#0B2547] appearance-none cursor-pointer focus:outline-none focus:border-[#006C57]"
                       >
                         <option value={0}>None</option>
                         <option value={250000}>+$250k at yr 5</option>
                         <option value={500000}>+$500k at yr 5</option>
                         <option value={1000000}>+$1.0M at yr 5</option>
                       </select>
+                      <svg
+                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0B2547]"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M5 7.5L10 12.5L15 7.5"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Card 3: Superannuation */}
-              <div className="bg-white rounded-[14px] border border-[#E5D8FA] shadow-[0_2px_10px_rgba(14,40,65,0.04)] overflow-hidden flex flex-col">
+              {superForecastsEnabled && (
+              <div className="bg-white rounded-[11px] border border-[#DFCFFA] shadow-[0_2px_10px_rgba(14,40,65,0.05)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#F5EEFD] px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="bg-[#F5EEFD] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src="/images/future-outlook/icon-super.png"
-                      alt="Superannuation"
-                      className="w-[46px] h-[46px] object-contain shrink-0"
-                    />
+                    <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
+                      <img
+                        src="/images/future-outlook/icon-super.svg"
+                        alt="Superannuation"
+                        className="w-[26px] h-[26px] object-contain"
+                      />
+                    </div>
                     <div className="min-w-0">
-                      <h3 className="font-['Poppins',sans-serif] text-[15px] font-bold text-[#0E2841] leading-tight">
+                      <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
                         Superannuation
                       </h3>
-                      <p className="text-[11px] text-[#475569] mt-1 leading-snug">
-                        Current Balance:{" "}
-                        <span className="font-bold text-[#0E2841]">
-                          {fmtMoney(futureOutlookData.baseSuper)}
+                      <p className="text-[11px] text-[#334155] mt-1 leading-snug">
+                        Current Prop Value:{" "}
+                        <span className="font-bold text-[#0B2547]">
+                          {fmtMoney(futureOutlookData.baseSuperPropVal)}
                         </span>
                         <span className="mx-1.5 text-[#94A3B8]">|</span>
                         Contributions:{" "}
-                        <span className="font-bold text-[#0E2841]">$1,250 p.m.</span>
+                        <span className="font-bold text-[#0B2547]">
+                          {fmtMoney(activeLevers.superExtraContrib)} p.m.
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-[#334155] leading-snug mt-0.5">
+                        Other Invest Bal:{" "}
+                        <span className="font-bold text-[#0B2547]">
+                          {fmtMoney(futureOutlookData.baseSuperOtherVal)}
+                        </span>
                       </p>
                     </div>
                   </div>
-                  <div className="bg-[#E8DDFB] rounded-[10px] px-3.5 py-2 shrink-0 min-w-[144px]">
-                    <span className="block text-[10.5px] font-medium text-[#334155] leading-tight">
+                  <div className="bg-[#E8DDFB] rounded-[8px] px-3.5 py-2 shrink-0 min-w-[155px]">
+                    <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
                       Projected Balance – Fy{targetYear}
                     </span>
-                    <span className="block text-[18px] font-extrabold text-[#0E2841] leading-tight mt-0.5 tabular-nums">
+                    <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
                       {fmtMillions(futureOutlookData.projectedSuperBal)}
                     </span>
                   </div>
                 </div>
 
                 {/* White Slider Body */}
-                <div className="bg-white px-4 py-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="bg-white px-4 py-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Slider 1: Return p.a. */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Return p.a.
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
                         {activeLevers.superReturnRate.toFixed(1)}%
                       </span>
                       <input
@@ -6673,27 +7756,61 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#7C3AED",
-                            background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${
+                            "--slider-thumb-color": "#702CCB",
+                            background: `linear-gradient(to right, #702CCB 0%, #702CCB ${
                               (activeLevers.superReturnRate / 12) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.superReturnRate / 12) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10.5px] text-[#475569] mt-1.5">
-                        Your Portfolio: 6.0%
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                        Your Portfolio: {futureOutlookData.clientSuperReturn.toFixed(1)}%
                       </span>
                     </div>
 
-                    {/* Slider 2: Extra contribution */}
-                    <div>
-                      <span className="block text-[11.5px] font-medium text-[#1E293B] leading-tight">
+                    {/* Slider 2: Interest Rate */}
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                        Interest Rate
+                      </span>
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                        {activeLevers.superInterestRate.toFixed(2)}%
+                      </span>
+                      <input
+                        type="range"
+                        min="1"
+                        max="12"
+                        step="0.01"
+                        value={activeLevers.superInterestRate}
+                        onChange={(e) =>
+                          updateActiveLever("superInterestRate", parseFloat(e.target.value))
+                        }
+                        style={
+                          {
+                            "--slider-thumb-color": "#702CCB",
+                            background: `linear-gradient(to right, #702CCB 0%, #702CCB ${
+                              ((activeLevers.superInterestRate - 1) / 11) * 100
+                            }%, #E5E7EB ${
+                              ((activeLevers.superInterestRate - 1) / 11) * 100
+                            }%, #E5E7EB 100%)`,
+                          } as React.CSSProperties
+                        }
+                        className="fo-card-slider w-full cursor-pointer"
+                      />
+                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                        Your Rate: {futureOutlookData.clientSuperRate.toFixed(2)}%
+                      </span>
+                    </div>
+
+                    {/* Slider 3: Extra contribution */}
+                    <div className="min-w-0">
+                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
                         Extra contribution
                       </span>
-                      <span className="block text-[14px] font-bold text-[#0E2841] mt-1 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums whitespace-nowrap">
                         {fmtMoney(activeLevers.superExtraContrib)} p.m.
                       </span>
                       <input
@@ -6707,12 +7824,12 @@ interface ReviewPropertyCard {
                         }
                         style={
                           {
-                            "--slider-thumb-color": "#7C3AED",
-                            background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${
+                            "--slider-thumb-color": "#702CCB",
+                            background: `linear-gradient(to right, #702CCB 0%, #702CCB ${
                               (activeLevers.superExtraContrib / 5000) * 100
-                            }%, #E2E8F0 ${
+                            }%, #E5E7EB ${
                               (activeLevers.superExtraContrib / 5000) * 100
-                            }%, #E2E8F0 100%)`,
+                            }%, #E5E7EB 100%)`,
                           } as React.CSSProperties
                         }
                         className="fo-card-slider w-full cursor-pointer"
@@ -6721,6 +7838,7 @@ interface ReviewPropertyCard {
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
@@ -7159,18 +8277,18 @@ interface ReviewPropertyCard {
       {/* ================================================================= */}
       {isAddInsightOpen && (() => {
         const bannerItem =
-          !isNewInsightMode && filteredInsights[currentInsightIndex]
-            ? filteredInsights[currentInsightIndex]
-            : filteredInsights[filteredInsights.length - 1] || null;
+          !isNewInsightMode && modalRecordedInsights[currentInsightIndex]
+            ? modalRecordedInsights[currentInsightIndex]
+            : modalRecordedInsights[modalRecordedInsights.length - 1] || null;
         const bannerScreen = bannerItem?.screen || newInsightScreen || "Portfolio Overview";
         const bannerProperty = bannerItem?.property || newInsightProperty || "Portfolio-Wide";
         const bannerMetric = bannerItem?.metric || newInsightMetric || "Gross Yield";
         const bannerCountLabel =
-          filteredInsights.length === 0
+          modalRecordedInsights.length === 0
             ? "0 of 0"
             : isNewInsightMode
-            ? `New of ${filteredInsights.length}`
-            : `${currentInsightIndex + 1} of ${filteredInsights.length}`;
+            ? `New of ${modalRecordedInsights.length}`
+            : `${currentInsightIndex + 1} of ${modalRecordedInsights.length}`;
 
         return (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex justify-center items-start sm:items-center p-2 sm:p-4 overflow-y-auto">
@@ -7200,7 +8318,7 @@ interface ReviewPropertyCard {
                     FY
                     {isNewInsightMode
                       ? newInsightFy || reviewYear
-                      : filteredInsights[currentInsightIndex]?.fy ||
+                      : modalRecordedInsights[currentInsightIndex]?.fy ||
                         newInsightFy ||
                         reviewYear}
                   </span>
@@ -7243,13 +8361,13 @@ interface ReviewPropertyCard {
                       onClick={handleNextInsight}
                       disabled={
                         !hasNextInsight &&
-                        !(!isNewInsightMode && currentInsightIndex === filteredInsights.length - 1)
+                        !(!isNewInsightMode && currentInsightIndex === modalRecordedInsights.length - 1)
                       }
                       className="w-[34px] h-[34px] rounded-[8px] bg-white border border-[#EEF1F5] shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[#0E2841] hover:bg-[#F8FAFC] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                       title={
-                        currentInsightIndex < filteredInsights.length - 1
+                        currentInsightIndex < modalRecordedInsights.length - 1
                           ? "Next recorded insight (→ Arrow Right)"
-                          : currentInsightIndex === filteredInsights.length - 1
+                          : currentInsightIndex === modalRecordedInsights.length - 1
                           ? "Go to new insight form"
                           : "At latest entry"
                       }
@@ -7507,6 +8625,81 @@ interface ReviewPropertyCard {
           </div>
         );
       })()}
+
+      {/* ================================================================= */}
+      {/* COMPLIANCE DISCLOSURE & ACKNOWLEDGEMENT POP-UP MODAL              */}
+      {/* ================================================================= */}
+      {showComplianceModal && (
+        <div className="fixed inset-0 z-[100] bg-[#0B233A]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[14px] max-w-[780px] w-full shadow-2xl border border-[#E2E8F0] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            {/* Top Acknowledgement Checkbox Header */}
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4 bg-[#F8FAFC]">
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={complianceChecked}
+                  onChange={(e) => setComplianceChecked(e.target.checked)}
+                  className="w-5 h-5 rounded border-2 border-[#07315b] text-[#07315b] focus:ring-[#07315b] cursor-pointer accent-[#07315b]"
+                />
+                <span className="font-['Poppins',sans-serif] text-[18px] font-bold text-[#07315b]">
+                  Acknowledged
+                </span>
+              </label>
+              <span className="text-[12px] font-medium text-[#64748B]">
+                Please review and acknowledge before viewing this report
+              </span>
+            </div>
+
+            {/* Master Compliance Framework Content */}
+            <div className="p-6 max-h-[65vh] overflow-y-auto">
+              <div className="bg-[#f0f4f8] rounded-[10px] px-5 pt-4 pb-5 space-y-3.5">
+                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13px]">
+                  {complianceSettings.version}
+                </p>
+                <h3 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[17px] leading-snug">
+                  {complianceSettings.title}
+                </h3>
+                <p className="font-['Poppins',sans-serif] text-[#475569] text-[12.5px] leading-relaxed">
+                  {complianceSettings.disclaimer}
+                </p>
+                <div className="bg-[#07315b] rounded-[10px] px-5 py-4 text-white font-['Poppins',sans-serif] text-[12px] leading-relaxed">
+                  {complianceSettings.notice}
+                </div>
+                {complianceSettings.footerNote && (
+                  <p className="font-['Poppins',sans-serif] text-[#475569] text-[12px] font-medium pt-1">
+                    {complianceSettings.footerNote}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Footer Action Bar */}
+            <div className="px-6 py-4 border-t border-[#E2E8F0] bg-white flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onBack}
+                className="px-4 py-2 rounded-[8px] border border-[#CBD5E1] text-[#334155] text-[13px] font-medium hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              >
+                Back to Reports
+              </button>
+              <button
+                type="button"
+                disabled={!complianceChecked || isSavingCompliance}
+                onClick={handleAcknowledgeCompliance}
+                className={`px-6 py-2.5 rounded-[8px] text-[13px] font-semibold transition-all ${
+                  complianceChecked && !isSavingCompliance
+                    ? "bg-[#07315b] hover:bg-[#0e2841] text-white cursor-pointer shadow-sm"
+                    : "bg-[#CBD5E1] text-[#64748B] cursor-not-allowed"
+                }`}
+              >
+                {isSavingCompliance
+                  ? "Saving Acknowledgement..."
+                  : "Acknowledge & View Report"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

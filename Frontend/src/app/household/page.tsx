@@ -3,8 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
-import { EditIcon } from "@/components/ui/ActionIcons";
+import { Plus, X, MoreVertical } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopNav from "@/components/dashboard/TopNav";
 import AddHouseholdModal from "@/components/household/AddHouseholdModal";
@@ -13,6 +12,7 @@ import {
   fetchHouseholds,
   createHouseholdApi,
   updateHouseholdApi,
+  deleteHouseholdApi,
   setActiveHouseholdInfo,
 } from "@/lib/api";
 
@@ -328,7 +328,34 @@ export default function HouseholdPage() {
     }
   };
 
+  const [openMenuRowId, setOpenMenuRowId] = useState<string | null>(null);
+  const [deletingHousehold, setDeletingHousehold] =
+    useState<HouseholdRow | null>(null);
+  const [isDeletingHousehold, setIsDeletingHousehold] = useState(false);
+
+  useEffect(() => {
+    if (!openMenuRowId) return;
+    const handleOutsideClick = () => setOpenMenuRowId(null);
+    document.addEventListener("click", handleOutsideClick);
+    return () => document.removeEventListener("click", handleOutsideClick);
+  }, [openMenuRowId]);
+
+  const handleConfirmDeleteHousehold = async () => {
+    if (!deletingHousehold) return;
+    setIsDeletingHousehold(true);
+    try {
+      await deleteHouseholdApi(deletingHousehold.id);
+      setHouseholds((prev) => prev.filter((h) => h.id !== deletingHousehold.id));
+      setDeletingHousehold(null);
+    } catch (err) {
+      console.error("Failed to delete household:", err);
+    } finally {
+      setIsDeletingHousehold(false);
+    }
+  };
+
   const handleOpenEditName = (row: HouseholdRow) => {
+    setOpenMenuRowId(null);
     setEditingHousehold(row);
     setEditNameValue(row.name);
     setEditNameError(null);
@@ -469,7 +496,7 @@ export default function HouseholdPage() {
           </div>
 
           {/* Table matching Figma Households View */}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto pb-28">
             <table className="w-full text-left border-collapse min-w-[840px]">
               <thead>
                 <tr className="border-b border-[#F1F5F9]">
@@ -675,35 +702,81 @@ export default function HouseholdPage() {
                         </span>
                       </td>
 
-                      {/* Actions: View and Edit Household Name */}
+                      {/* Actions: View and Kebab Menu (Edit / Delete) */}
                       <td className="py-4 px-3 text-right">
-                        <div className="relative inline-flex items-center justify-end gap-[5px]">
+                        <div className="relative inline-flex items-center justify-end gap-[6px]">
                           {/* View Button */}
                           <Link
                             href={`/household/${row.id}`}
                             onClick={() => setActiveHouseholdInfo(row.id, row.name)}
-                            className="w-[24px] h-[24px] rotate-0 opacity-100 gap-[10px] rounded-[8px] p-[10px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
+                            className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
                             title="View Household"
                           >
                             <img
                               src="/images/household/eye-icon.svg"
                               alt="View Household"
-                              width={12}
-                              height={12}
-                              className="w-[12px] h-[12px] max-w-none shrink-0 object-contain"
+                              width={13}
+                              height={13}
+                              className="w-[13px] h-[13px] max-w-none shrink-0 object-contain"
                             />
                           </Link>
 
-                          {/* Edit Household Name Button */}
+                          {/* Three-Dots Menu Trigger */}
                           <button
                             type="button"
-                            onClick={() => handleOpenEditName(row)}
-                            className="w-[24px] h-[24px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] text-[#0E2841] flex items-center justify-center transition-colors cursor-pointer"
-                            title="Edit Household Name"
-                            aria-label="Edit Household Name"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuRowId((prev) =>
+                                prev === row.id ? null : row.id
+                              );
+                            }}
+                            className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] text-[#07315B] flex items-center justify-center transition-colors cursor-pointer"
+                            title="More Actions"
+                            aria-label="More Actions"
                           >
-                            <EditIcon size={12} />
+                            <MoreVertical className="w-3.5 h-3.5" />
                           </button>
+
+                          {/* Floating Edit / Delete Popover Menu */}
+                          {openMenuRowId === row.id && (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-0 top-[32px] z-40 w-[184px] rounded-[12px] bg-white border border-[#E6ECF2] shadow-[0_12px_32px_rgba(14,40,65,0.12)] p-2 text-left"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditName(row)}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[9px] bg-[#E5EEF8] hover:bg-[#D8E7F6] text-[#07315B] font-['Poppins',sans-serif] font-medium text-[14px] leading-none transition-colors cursor-pointer"
+                              >
+                                <img
+                                  src="/images/household/menu-edit-icon.svg"
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="w-[20px] h-[20px] shrink-0 object-contain"
+                                />
+                                <span>Edit</span>
+                              </button>
+
+                              <div className="my-2 h-px bg-[#F1F5F9] -mx-2" />
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuRowId(null);
+                                  setDeletingHousehold(row);
+                                }}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[9px] hover:bg-red-50 text-[#8B8585] hover:text-red-600 font-['Poppins',sans-serif] font-normal text-[14px] leading-none transition-colors cursor-pointer"
+                              >
+                                <img
+                                  src="/images/household/menu-delete-icon.svg"
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="w-[20px] h-[20px] shrink-0 object-contain"
+                                />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -792,6 +865,57 @@ export default function HouseholdPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Household Confirmation Modal */}
+      {deletingHousehold && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => !isDeletingHousehold && setDeletingHousehold(null)}
+        >
+          <div
+            className="w-full max-w-[420px] bg-white rounded-[14px] shadow-[0px_20px_50px_rgba(14,40,65,0.2)] border border-[#E2E8F0] p-6 select-text"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px]">
+                Delete Household
+              </h2>
+              <button
+                type="button"
+                onClick={() => !isDeletingHousehold && setDeletingHousehold(null)}
+                className="w-8 h-8 rounded-[8px] hover:bg-[#F4F5F7] flex items-center justify-center text-[#64748B] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="font-['Poppins',sans-serif] text-[13.5px] text-[#475569] leading-relaxed mb-5">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-[#0E2841]">
+                {deletingHousehold.name}
+              </span>
+              ? This action cannot be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeletingHousehold(null)}
+                disabled={isDeletingHousehold}
+                className="h-[38px] px-4 rounded-[8px] border border-[#CBD5E1] text-[#475569] hover:bg-[#F8FAFC] font-['Poppins',sans-serif] text-[13px] font-medium transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteHousehold}
+                disabled={isDeletingHousehold}
+                className="h-[38px] px-4 rounded-[8px] bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-['Poppins',sans-serif] text-[13px] font-medium transition-colors cursor-pointer"
+              >
+                {isDeletingHousehold ? "Deleting..." : "Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}
