@@ -136,21 +136,21 @@ export default function DashboardPage() {
             <>
               {/* Page Heading */}
               <div className="mb-5">
-                <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[22px] tracking-tight leading-normal">
+                <h1 className="text-page-title">
                   Dashboard
                 </h1>
               </div>
 
               {/* Top Row: Household Card + Total Properties Card + Search */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-7">
-                <div className="lg:col-span-7 xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-[1fr_407px] gap-6 items-center mb-7">
+                <div className="lg:col-span-7 xl:col-span-1 grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <HouseholdCard totalHouseholds={summary?.totalHouseholds ?? 0} />
                   <TotalPropertiesCard
                     totalProperties={totalPropertiesCount}
                     totalValuation={totalValuationStr}
                   />
                 </div>
-                <div className="lg:col-span-5 xl:col-span-4 flex items-center">
+                <div className="lg:col-span-5 xl:col-span-1 flex items-center">
                   <SearchCard
                     placeholder="Search household, property, loan..."
                     value={propertySearchQuery}
@@ -160,9 +160,9 @@ export default function DashboardPage() {
               </div>
 
               {/* Main Grid: Loan Metrics (Left) & Review Status (Right) */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-[1fr_407px] gap-6 items-start mb-8">
                 {/* Left Column: Loan Metrics (Clickable cards) */}
-                <div className="lg:col-span-7 xl:col-span-8">
+                <div className="lg:col-span-7 xl:col-span-1">
                   <LoanMetrics
                     metrics={summary?.loanMetrics}
                     onSelectCategory={handleOpenLoanCategory}
@@ -170,7 +170,7 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Right Column: Review Status */}
-                <div className="lg:col-span-5 xl:col-span-4">
+                <div className="lg:col-span-5 xl:col-span-1">
                   <ReviewStatus
                     counts={summary?.reviewStatusCounts}
                     reviewStatusByYear={summary?.reviewStatusByYear}

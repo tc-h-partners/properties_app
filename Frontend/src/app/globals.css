@@ -1,24 +1,27 @@
 /* ==========================================================================
    CFO / FINANCIAL DASHBOARD — PRODUCTION GLOBALS.CSS
    Typography Architecture:
-     - Global Default (Body & Main Content): Poppins (400, 500, 600, 700)
+     - Global Default (Body & Main Content): Poppins (400, 500, 600, 700, 800)
+     - Page Headings: Familjen Grotesk (600, 700)
      - Scoped Navigation (Sidebar & Top Header): Inter (400, 500, 600, 700)
    ========================================================================== */
 
-/* 1. Google Fonts Import (Poppins & Inter with swap display) */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+/* 1. Google Fonts Import (Poppins, Familjen Grotesk & Inter with swap display) */
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap');
 
 /* Tailwind CSS v4 */
 @import "tailwindcss";
 
 /* 2. Root Variables & Font Stacks */
 :root {
-  --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-primary: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-familjen-grotesk), 'Familjen Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-nav: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 @theme {
-  --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-primary: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-familjen-grotesk), 'Familjen Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-nav: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: var(--font-primary);
 }
@@ -268,4 +271,88 @@ select {
   background-position: right 12px center;
   background-size: 16px 16px;
   padding-right: 2.25rem;
+}
+
+/* 9. Global Typography Scale (Matched to Figma) */
+/* Page Title — e.g. "Dashboard" */
+.text-page-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 100%;
+  letter-spacing: 0.005em;
+  color: #0e2841;
+}
+
+/* Top KPI Card Label — e.g. "Household", "Total Properties (62)" */
+.text-kpi-label {
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: #1e1e1e;
+}
+
+/* Section Heading — e.g. "Review Status", "Loan Metrics" */
+.text-section-heading {
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: #0e2841;
+}
+
+/* Metric / Status Card Label — e.g. "Total Loan", "Total Households" */
+.text-metric-label {
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: #0e2841;
+}
+
+/* Metric / Status Card Value — e.g. "$2,485,000", "8" */
+.text-metric-value {
+  font-family: var(--font-primary);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #0e2841;
+}
+
+/* Metric / Status Card Subtitle — e.g. "100% of Debt", "Total managed client accounts" */
+.text-metric-subtitle {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: #515c67;
+}
+
+/* Search Input & Placeholder — e.g. "Search household, property, loan..." */
+input.text-search-input,
+.text-search-input {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: #0e2841;
+}
+
+input.text-search-input::placeholder,
+.text-search-input::placeholder {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: #7c828d;
+  opacity: 1;
 }

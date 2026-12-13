@@ -50,8 +50,8 @@ export default function LoanMetrics({
 
   const getCardClasses = () => {
     return [
-      "relative rounded-[12px] px-4 py-4 flex items-center gap-[15px] transition-all duration-200 cursor-pointer group active:scale-[0.99]",
-      "bg-[#F7F9FB] border border-transparent",
+      "relative rounded-[12px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[15px] transition-all duration-200 cursor-pointer group active:scale-[0.99]",
+      "bg-[#F6F9FB] border border-transparent",
       "hover:bg-gradient-to-r hover:from-[#E7F1FE] hover:to-[#CCE2FD] hover:border-[#9AC2EE] hover:shadow-[0px_4px_14px_rgba(59,130,246,0.10)]",
     ].join(" ");
   };
@@ -60,7 +60,7 @@ export default function LoanMetrics({
     <div className="bg-white rounded-[16px] p-6 shadow-[0px_8px_28px_rgba(14,40,65,0.06)] border border-[#F1F5F9] select-none">
       {/* Title */}
       <div className="flex items-center justify-between">
-        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px] tracking-[-0.3px]">
+        <h2 className="text-section-heading">
           Loan Metrics
         </h2>
       </div>
@@ -94,14 +94,14 @@ export default function LoanMetrics({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+            <p className="text-metric-label truncate">
               Total Loan
             </p>
-            <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[15px] mt-1.5 leading-none">
+            <p className="text-metric-value mt-1">
               {formatCurrency(totalLoan)}
             </p>
             <div className="h-[1px] w-[110px] max-w-full bg-[#DCE4EC] my-2" />
-            <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12.5px] leading-none truncate">
+            <p className="text-metric-subtitle truncate">
               100% of Debt
             </p>
           </div>
@@ -131,14 +131,14 @@ export default function LoanMetrics({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+            <p className="text-metric-label truncate">
               TC&amp;H Loans
             </p>
-            <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[15px] mt-1.5 leading-none">
+            <p className="text-metric-value mt-1">
               {formatCurrency(tchLoans)}
             </p>
             <div className="h-[1px] w-[110px] max-w-full bg-[#DCE4EC] my-2" />
-            <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12.5px] leading-none truncate">
+            <p className="text-metric-subtitle truncate">
               {tchPct}% Portfolio
             </p>
           </div>
@@ -171,14 +171,14 @@ export default function LoanMetrics({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+            <p className="text-metric-label truncate">
               Household Loans(Not TC&amp;H)
             </p>
-            <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[15px] mt-1.5 leading-none">
+            <p className="text-metric-value mt-1">
               {formatCurrency(nonTchLoans)}
             </p>
             <div className="h-[1px] w-[110px] max-w-full bg-[#DCE4EC] my-2" />
-            <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12.5px] leading-none truncate">
+            <p className="text-metric-subtitle truncate">
               {nonTchPct}% Portfolio
             </p>
           </div>
@@ -199,22 +199,23 @@ export default function LoanMetrics({
           title="Click to view loans by settlement & maturity dates"
         >
           <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
-            <img
-              src="/images/dashboard/calendar.png"
+            <Image
+              src="/images/dashboard/settlement-calendar.svg"
               alt=""
-              aria-hidden="true"
-              className="size-[20px] object-contain"
+              width={22}
+              height={22}
+              className="size-[22px] object-contain"
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+            <p className="text-metric-label truncate">
               Loans Settlement Date
             </p>
-            <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[15px] mt-1.5 leading-none">
+            <p className="text-metric-value mt-1">
               {formatCurrency(settlementDateAmount)}
             </p>
             <div className="h-[1px] w-[110px] max-w-full bg-[#DCE4EC] my-2" />
-            <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12.5px] leading-none truncate">
+            <p className="text-metric-subtitle truncate">
               {settlementDateCount} in portfolio · {settlementDateNearest}
             </p>
           </div>
@@ -250,14 +251,14 @@ export default function LoanMetrics({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+            <p className="text-metric-label truncate">
               Fixed Rate Expiry (6 months)
             </p>
-            <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[15px] mt-1.5 leading-none">
+            <p className="text-metric-value mt-1">
               {formatCurrency(fixedExpiryAmount)}
             </p>
             <div className="h-[1px] w-[150px] max-w-full bg-[#DCE4EC] my-2" />
-            <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12.5px] leading-none truncate">
+            <p className="text-metric-subtitle truncate">
               {fixedExpiryLender}
             </p>
           </div>
@@ -287,14 +288,14 @@ export default function LoanMetrics({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+            <p className="text-metric-label truncate">
               IO Expiry (6 months)
             </p>
-            <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[15px] mt-1.5 leading-none">
+            <p className="text-metric-value mt-1">
               {formatCurrency(ioExpiryAmount)}
             </p>
             <div className="h-[1px] w-[110px] max-w-full bg-[#DCE4EC] my-2" />
-            <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12.5px] leading-none truncate">
+            <p className="text-metric-subtitle truncate">
               {ioExpiryCount} in immediate 6-mo window
             </p>
           </div>

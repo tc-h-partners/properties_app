@@ -30,8 +30,8 @@ export default function HouseholdCard({ totalHouseholds = 0 }: HouseholdCardProp
         </div>
 
         {/* Text Details */}
-        <div className="flex flex-col items-start justify-center gap-1 min-w-0">
-          <p className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[15.5px] leading-tight whitespace-nowrap">
+        <div className="flex flex-col items-start justify-center gap-1.5 min-w-0">
+          <p className="text-kpi-label whitespace-nowrap">
             Household
           </p>
           <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[20px] leading-none whitespace-nowrap">

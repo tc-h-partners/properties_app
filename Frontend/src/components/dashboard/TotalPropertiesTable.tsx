@@ -221,7 +221,7 @@ export default function TotalPropertiesTable({
     <div className="bg-white rounded-[16px] border border-[#F1F5F9] shadow-[0px_8px_28px_rgba(14,40,65,0.06)] p-6 sm:p-7">
       {/* Section Title inside Card with Auto-save Status Indicator */}
       <div className="flex items-center justify-between mb-5">
-        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px] tracking-[-0.3px]">
+        <h2 className="text-section-heading">
           Total Properties ({totalCount})
         </h2>
 

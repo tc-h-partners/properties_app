@@ -59,7 +59,7 @@ export default function SearchCard({
         value={query}
         onChange={handleChange}
         placeholder={placeholder}
-        className="w-full bg-transparent font-['Poppins',sans-serif] text-[13px] font-normal text-[#0E2841] placeholder:text-[#8C9BA8] focus:outline-none"
+        className="w-full bg-transparent text-search-input focus:outline-none"
       />
     </form>
   );

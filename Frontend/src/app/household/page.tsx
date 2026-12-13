@@ -23,24 +23,49 @@ interface HouseholdRow {
   reviewStatus: "COMPLETED" | "NOT STARTED" | "IN PROGRESS";
   reviewDate: string;
   executiveReport:
-    | "Acknowledged"
-    | "Locked (Pending Review)"
-    | "Available (Unacknowledged)";
-  workflowStatus: "COMPLETED" | "IN PROGRESS";
+  | "Acknowledged"
+  | "Locked (Pending Review)"
+  | "Available (Unacknowledged)";
+  workflowStatus: "COMPLETED" | "IN PROGRESS" | "NOT STARTED";
   reviewsByYear?: Record<
     number,
     {
       reviewStatus: "COMPLETED" | "NOT STARTED" | "IN PROGRESS";
       reviewDate: string;
-      workflowStatus: "COMPLETED" | "IN PROGRESS";
+      workflowStatus: "COMPLETED" | "IN PROGRESS" | "NOT STARTED";
     }
   >;
 }
 
 type HouseholdTab = "All" | "In Progress" | "Not Started" | "Completed";
 
+type SortableField =
+  | "name"
+  | "reviewYear"
+  | "reviewStatus"
+  | "executiveReport"
+  | "workflowStatus";
+
+const REVIEW_STATUS_ORDER: Record<HouseholdRow["reviewStatus"], number> = {
+  "NOT STARTED": 0,
+  "IN PROGRESS": 1,
+  COMPLETED: 2,
+};
+
+const EXECUTIVE_REPORT_ORDER: Record<HouseholdRow["executiveReport"], number> = {
+  "Locked (Pending Review)": 0,
+  "Available (Unacknowledged)": 1,
+  Acknowledged: 2,
+};
+
+const WORKFLOW_STATUS_ORDER: Record<HouseholdRow["workflowStatus"], number> = {
+  "NOT STARTED": 0,
+  "IN PROGRESS": 1,
+  COMPLETED: 2,
+};
+
 function parseFyYear(fyStr: string | null | undefined): number | null {
-  if (!fyStr || fyStr === "All FYs") return null;
+  if (!fyStr || fyStr === "All FY" || fyStr === "All FYs") return null;
   const digits = String(fyStr).replace(/[^0-9]/g, "");
   const num = Number(digits);
   return digits.length >= 4 && !isNaN(num) ? num : null;
@@ -126,14 +151,16 @@ function mapDbHouseholdToRow(h: any): HouseholdRow {
   const fy = latestReview?.financialYear
     ? `FY${latestReview.financialYear}`
     : h.initialReviewYear
-    ? `FY${String(h.initialReviewYear).replace(/[^0-9]/g, "")}`
-    : "FY2026";
+      ? `FY${String(h.initialReviewYear).replace(/[^0-9]/g, "")}`
+      : "FY2026";
 
-  const rawTchStatus = latestReview?.tchReviewStatus || "NOT_STARTED";
+  const rawTchStatus =
+    latestReview?.effectiveReviewStatus ||
+    latestReview?.tchReviewStatus ||
+    "NOT_STARTED";
   const reviewStatus = mapRawStatus(rawTchStatus);
 
-  const workflowStatus: HouseholdRow["workflowStatus"] =
-    rawTchStatus === "COMPLETED" ? "COMPLETED" : "IN PROGRESS";
+  const workflowStatus: HouseholdRow["workflowStatus"] = reviewStatus;
 
   const reviewDate =
     latestReview?.reviewDateStr ||
@@ -150,7 +177,9 @@ function mapDbHouseholdToRow(h: any): HouseholdRow {
   const reviewsByYear: NonNullable<HouseholdRow["reviewsByYear"]> = {};
   for (const r of reviewsList) {
     if (typeof r?.financialYear === "number") {
-      const rStatus = mapRawStatus(r.tchReviewStatus);
+      const rStatus = mapRawStatus(
+        r.effectiveReviewStatus || r.tchReviewStatus
+      );
       const rDate =
         r.reviewDateStr ||
         (r.reviewDate
@@ -159,7 +188,7 @@ function mapDbHouseholdToRow(h: any): HouseholdRow {
       reviewsByYear[r.financialYear] = {
         reviewStatus: rStatus,
         reviewDate: rDate,
-        workflowStatus: rStatus === "COMPLETED" ? "COMPLETED" : "IN PROGRESS",
+        workflowStatus: rStatus,
       };
     }
   }
@@ -186,7 +215,7 @@ export default function HouseholdPage() {
   const [selectedTab, setSelectedTab] = useState<HouseholdTab>("All");
   const [selectedFy, setSelectedFy] = useState<string | null>(null);
 
-  const [sortField, setSortField] = useState<keyof HouseholdRow | null>(null);
+  const [sortField, setSortField] = useState<SortableField | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [editingHousehold, setEditingHousehold] = useState<HouseholdRow | null>(
     null
@@ -255,7 +284,7 @@ export default function HouseholdPage() {
           ...h,
           reviewYear: `FY${targetYear}`,
           reviewStatus: "NOT STARTED" as const,
-          workflowStatus: "IN PROGRESS" as const,
+          workflowStatus: "NOT STARTED" as const,
         };
       }
       // Fallback for static/mock rows without reviewsByYear
@@ -265,7 +294,7 @@ export default function HouseholdPage() {
         ...h,
         reviewYear: `FY${targetYear}`,
         reviewStatus: "NOT STARTED" as const,
-        workflowStatus: "IN PROGRESS" as const,
+        workflowStatus: "NOT STARTED" as const,
       };
     });
   }, [households, selectedFy]);
@@ -287,16 +316,71 @@ export default function HouseholdPage() {
 
     if (!sortField) return list;
 
+    const dir = sortDirection === "asc" ? 1 : -1;
+
     return [...list].sort((a, b) => {
-      const valA = String(a[sortField]).toLowerCase();
-      const valB = String(b[sortField]).toLowerCase();
-      return sortDirection === "asc"
-        ? valA.localeCompare(valB)
-        : valB.localeCompare(valA);
+      let cmp = 0;
+
+      switch (sortField) {
+        case "name":
+          cmp = a.name
+            .trim()
+            .localeCompare(b.name.trim(), undefined, {
+              sensitivity: "base",
+              numeric: true,
+            });
+          break;
+        case "reviewYear": {
+          const yearA = parseFyYear(a.reviewYear) ?? -Infinity;
+          const yearB = parseFyYear(b.reviewYear) ?? -Infinity;
+          cmp = yearA - yearB;
+          break;
+        }
+        case "reviewStatus": {
+          const rankA = REVIEW_STATUS_ORDER[a.reviewStatus] ?? 99;
+          const rankB = REVIEW_STATUS_ORDER[b.reviewStatus] ?? 99;
+          cmp = rankA - rankB;
+          if (cmp === 0) {
+            const dateA = Date.parse(a.reviewDate) || 0;
+            const dateB = Date.parse(b.reviewDate) || 0;
+            cmp = dateA - dateB;
+          }
+          break;
+        }
+        case "executiveReport": {
+          const rankA = EXECUTIVE_REPORT_ORDER[a.executiveReport];
+          const rankB = EXECUTIVE_REPORT_ORDER[b.executiveReport];
+          if (rankA !== undefined && rankB !== undefined) {
+            cmp = rankA - rankB;
+          } else {
+            cmp = String(a.executiveReport).localeCompare(
+              String(b.executiveReport),
+              undefined,
+              { sensitivity: "base" }
+            );
+          }
+          break;
+        }
+        case "workflowStatus": {
+          const rankA = WORKFLOW_STATUS_ORDER[a.workflowStatus] ?? 99;
+          const rankB = WORKFLOW_STATUS_ORDER[b.workflowStatus] ?? 99;
+          cmp = rankA - rankB;
+          break;
+        }
+      }
+
+      if (cmp !== 0) return cmp * dir;
+
+      return a.name
+        .trim()
+        .localeCompare(b.name.trim(), undefined, {
+          sensitivity: "base",
+          numeric: true,
+        });
     });
   }, [displayedHouseholds, searchQuery, selectedTab, sortField, sortDirection]);
 
-  const handleSort = (field: keyof HouseholdRow) => {
+  const handleSort = (field: SortableField) => {
     if (sortField === field) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
@@ -427,364 +511,424 @@ export default function HouseholdPage() {
             <>
               {/* Page Heading */}
               <div className="mb-5">
-                <h1 className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[22px] tracking-tight">
+                <h1 className="text-page-title">
                   Households
                 </h1>
               </div>
 
-          {/* Controls Bar matching Figma: Add Button + Search + Filter Pills */}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-            {/* Left Controls */}
-            <div className="flex items-center gap-3.5 flex-wrap">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="bg-[#0E2841] hover:bg-[#183654] text-white h-[40px] px-4 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] font-medium flex items-center gap-2 transition-colors cursor-pointer shadow-sm shrink-0"
-              >
-                <Plus className="w-4 h-4 stroke-[2.2]" />
-                <span>Add New Household</span>
-              </button>
-
-              <div className="bg-[#F2F1F2] h-[40px] px-3.5 rounded-[8px] flex items-center gap-2.5 w-[210px] shrink-0">
-                <img
-                  src="/images/ui/search-icon.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="w-[25px] h-[25px] object-contain shrink-0 pointer-events-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E] placeholder:text-[#A3A3A3] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Right: Active FY Filter Chip + Filter Pills */}
-            <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto shrink-0">
-              {selectedFy && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedFy(null)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#EBF4FF] text-[#0E2841] border border-[#BFDBFE] text-[12.5px] font-['Poppins',sans-serif] font-medium hover:bg-[#DBEAFE] transition-colors cursor-pointer"
-                  title="Clear Financial Year filter"
-                >
-                  <span>{selectedFy}</span>
-                  <X className="w-3.5 h-3.5 text-[#0E2841]/70" />
-                </button>
-              )}
-
-              <div className="bg-[#F2F1F2] rounded-[8px] p-[3px] flex items-center gap-1 shrink-0">
-                {(
-                  ["All", "Completed", "In Progress", "Not Started"] as const
-                ).map((tab) => (
+              {/* Controls Bar matching Figma: Add Button + Search + Filter Pills */}
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                {/* Left Controls */}
+                <div className="flex items-center gap-3.5 flex-wrap">
                   <button
-                    key={tab}
-                    onClick={() => setSelectedTab(tab)}
-                    className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${
-                      selectedTab === tab
-                        ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
-                        : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
-                    }`}
+                    onClick={() => setIsModalOpen(true)}
+                    className="bg-[#0E2841] hover:bg-[#183654] text-white h-[40px] px-4 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] font-medium flex items-center gap-2 transition-colors cursor-pointer shadow-sm shrink-0"
                   >
-                    {tab}
+                    <Plus className="w-4 h-4 stroke-[2.2]" />
+                    <span>Add New Household</span>
                   </button>
-                ))}
+
+                  <div className="bg-[#F2F1F2] h-[40px] px-3.5 rounded-[8px] flex items-center gap-2.5 w-[210px] shrink-0">
+                    <img
+                      src="/images/ui/search-icon.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="w-[25px] h-[25px] object-contain shrink-0 pointer-events-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Search..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full bg-transparent font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E] placeholder:text-[#A3A3A3] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Right: Active FY Filter Chip + Filter Pills */}
+                <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto shrink-0">
+                  {selectedFy && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedFy(null)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#EBF4FF] text-[#0E2841] border border-[#BFDBFE] text-[12.5px] font-['Poppins',sans-serif] font-medium hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+                      title="Clear Financial Year filter"
+                    >
+                      <span>{selectedFy}</span>
+                      <X className="w-3.5 h-3.5 text-[#0E2841]/70" />
+                    </button>
+                  )}
+
+                  <div className="bg-[#F2F1F2] rounded-[8px] p-[3px] flex items-center gap-1 shrink-0">
+                    {(
+                      ["All", "Completed", "In Progress", "Not Started"] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setSelectedTab(tab)}
+                        className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${selectedTab === tab
+                            ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
+                            : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
+                          }`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Table matching Figma Households View */}
-          <div className="overflow-x-auto pb-28">
-            <table className="w-full text-left border-collapse min-w-[840px]">
-              <thead>
-                <tr className="border-b border-[#F1F5F9]">
-                  {/* Household Name */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <div
-                      onClick={() => handleSort("name")}
-                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
-                    >
-                      <span>HOUSEHOLD</span>
-                      <img
-                        src="/images/household/Vector.png"
-                        alt=""
-                        aria-hidden="true"
-                        width={7}
-                        height={4}
-                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
-                          sortField === "name" && sortDirection === "desc"
-                            ? "rotate-180"
-                            : ""
-                        }`}
-                      />
-                    </div>
-                  </th>
-
-                  {/* Latest Review Year */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <div
-                      onClick={() => handleSort("reviewYear")}
-                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
-                    >
-                      <div className="flex flex-col text-center">
-                        <span>Latest</span>
-                        <span>Review Year</span>
-                      </div>
-                      <img
-                        src="/images/household/Vector.png"
-                        alt=""
-                        aria-hidden="true"
-                        width={7}
-                        height={4}
-                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
-                          sortField === "reviewYear" && sortDirection === "desc"
-                            ? "rotate-180"
-                            : ""
-                        }`}
-                      />
-                    </div>
-                  </th>
-
-                  {/* Review Status */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <div
-                      onClick={() => handleSort("reviewStatus")}
-                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
-                    >
-                      <span>Review status</span>
-                      <img
-                        src="/images/household/Vector.png"
-                        alt=""
-                        aria-hidden="true"
-                        width={7}
-                        height={4}
-                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
-                          sortField === "reviewStatus" &&
-                          sortDirection === "desc"
-                            ? "rotate-180"
-                            : ""
-                        }`}
-                      />
-                    </div>
-                  </th>
-
-                  {/* Executive Report */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <div
-                      onClick={() => handleSort("executiveReport")}
-                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
-                    >
-                      <span>Executive Report</span>
-                      <img
-                        src="/images/household/Vector.png"
-                        alt=""
-                        aria-hidden="true"
-                        width={7}
-                        height={4}
-                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
-                          sortField === "executiveReport" &&
-                          sortDirection === "desc"
-                            ? "rotate-180"
-                            : ""
-                        }`}
-                      />
-                    </div>
-                  </th>
-
-                  {/* Workflow Status */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <div
-                      onClick={() => handleSort("workflowStatus")}
-                      className="flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors"
-                    >
-                      <span>Workflow Status</span>
-                      <img
-                        src="/images/household/Vector.png"
-                        alt=""
-                        aria-hidden="true"
-                        width={7}
-                        height={4}
-                        className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${
-                          sortField === "workflowStatus" &&
-                          sortDirection === "desc"
-                            ? "rotate-180"
-                            : ""
-                        }`}
-                      />
-                    </div>
-                  </th>
-
-                  {/* Actions */}
-                  <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <div className="flex items-center justify-end gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors">
-                      <span>Actions</span>
-                      <img
-                        src="/images/household/Vector.png"
-                        alt=""
-                        aria-hidden="true"
-                        width={7}
-                        height={4}
-                        className="w-[7px] h-[4px] shrink-0 object-contain"
-                      />
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-[#F8FAFC]">
-                {filteredHouseholds.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={6}
-                      className="py-12 text-center text-[14px] text-[#8C9BA8] font-['Poppins',sans-serif]"
-                    >
-                      No households found matching your criteria.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredHouseholds.map((row) => (
-                    <tr
-                      key={row.id}
-                      className="hover:bg-[#FBFDFE] transition-colors"
-                    >
+              {/* Table matching Figma Households View */}
+              <div className="overflow-x-auto pb-28">
+                <table className="w-full text-left border-collapse min-w-[840px]">
+                  <thead>
+                    <tr className="border-b border-[#F1F5F9]">
                       {/* Household Name */}
-                      <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] tracking-tight uppercase">
-                        <Link
-                          href={`/household/${row.id}`}
-                          onClick={() => setActiveHouseholdInfo(row.id, row.name)}
-                          className="hover:text-blue-600 transition-colors"
+                      <th
+                        aria-sort={
+                          sortField === "name"
+                            ? sortDirection === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSort("name")}
+                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "name"
+                              ? "text-[#0E2841] font-medium"
+                              : ""
+                            }`}
                         >
-                          {row.name}
-                        </Link>
-                      </td>
+                          <span>HOUSEHOLD</span>
+                          <img
+                            src="/images/household/Vector.png"
+                            alt=""
+                            aria-hidden="true"
+                            width={7}
+                            height={4}
+                            className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${sortField === "name"
+                                ? sortDirection === "asc"
+                                  ? "rotate-180 opacity-100"
+                                  : "opacity-100"
+                                : "opacity-45"
+                              }`}
+                          />
+                        </button>
+                      </th>
 
                       {/* Latest Review Year */}
-                      <td className="py-4 px-3 font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E]">
-                        {row.reviewYear}
-                      </td>
-
-                      {/* Review Status & Date */}
-                      <td className="py-4 px-3">
-                        <div className="flex flex-col">
-                          <span className="font-['Poppins',sans-serif] font-medium text-[13px] text-[#1A1C1E]">
-                            {row.reviewStatus}
-                          </span>
-                          <span className="font-['Poppins',sans-serif] text-[11px] text-[#8C9BA8]">
-                            Review Date: {row.reviewDate}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Executive Report (Multi-line support for Locked / Available) */}
-                      <td className="py-4 px-3 font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E]">
-                        {row.executiveReport.includes("(") ? (
-                          <div className="flex flex-col leading-snug">
-                            <span>{row.executiveReport.split("(")[0].trim()}</span>
-                            <span>({row.executiveReport.split("(")[1]}</span>
-                          </div>
-                        ) : (
-                          <span>{row.executiveReport}</span>
-                        )}
-                      </td>
-
-                      {/* Workflow Status Badge matching exact screenshot palette */}
-                      <td className="py-4 px-3">
-                        <span
-                          className={`inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[11px] font-['Poppins',sans-serif] font-semibold tracking-wide uppercase ${
-                            row.workflowStatus === "COMPLETED"
-                              ? "bg-[#DEF3E9] text-[#2D6A4F]"
-                              : "bg-[#FEF3C7] text-[#A16207]"
-                          }`}
+                      <th
+                        aria-sort={
+                          sortField === "reviewYear"
+                            ? sortDirection === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSort("reviewYear")}
+                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "reviewYear"
+                              ? "text-[#0E2841] font-medium"
+                              : ""
+                            }`}
                         >
-                          {row.workflowStatus}
-                        </span>
-                      </td>
+                          <div className="flex flex-col text-center">
+                            <span>Latest</span>
+                            <span>Review Year</span>
+                          </div>
+                          <img
+                            src="/images/household/Vector.png"
+                            alt=""
+                            aria-hidden="true"
+                            width={7}
+                            height={4}
+                            className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${sortField === "reviewYear"
+                                ? sortDirection === "asc"
+                                  ? "rotate-180 opacity-100"
+                                  : "opacity-100"
+                                : "opacity-45"
+                              }`}
+                          />
+                        </button>
+                      </th>
 
-                      {/* Actions: View and Kebab Menu (Edit / Delete) */}
-                      <td className="py-4 px-3 text-right">
-                        <div className="relative inline-flex items-center justify-end gap-[6px]">
-                          {/* View Button */}
-                          <Link
-                            href={`/household/${row.id}`}
-                            onClick={() => setActiveHouseholdInfo(row.id, row.name)}
-                            className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
-                            title="View Household"
-                          >
-                            <img
-                              src="/images/household/eye-icon.svg"
-                              alt="View Household"
-                              width={13}
-                              height={13}
-                              className="w-[13px] h-[13px] max-w-none shrink-0 object-contain"
-                            />
-                          </Link>
+                      {/* Review Status */}
+                      <th
+                        aria-sort={
+                          sortField === "reviewStatus"
+                            ? sortDirection === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSort("reviewStatus")}
+                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "reviewStatus"
+                              ? "text-[#0E2841] font-medium"
+                              : ""
+                            }`}
+                        >
+                          <span>Review status</span>
+                          <img
+                            src="/images/household/Vector.png"
+                            alt=""
+                            aria-hidden="true"
+                            width={7}
+                            height={4}
+                            className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${sortField === "reviewStatus"
+                                ? sortDirection === "asc"
+                                  ? "rotate-180 opacity-100"
+                                  : "opacity-100"
+                                : "opacity-45"
+                              }`}
+                          />
+                        </button>
+                      </th>
 
-                          {/* Three-Dots Menu Trigger */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenuRowId((prev) =>
-                                prev === row.id ? null : row.id
-                              );
-                            }}
-                            className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] text-[#07315B] flex items-center justify-center transition-colors cursor-pointer"
-                            title="More Actions"
-                            aria-label="More Actions"
-                          >
-                            <MoreVertical className="w-3.5 h-3.5" />
-                          </button>
+                      {/* Executive Report */}
+                      <th
+                        aria-sort={
+                          sortField === "executiveReport"
+                            ? sortDirection === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSort("executiveReport")}
+                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "executiveReport"
+                              ? "text-[#0E2841] font-medium"
+                              : ""
+                            }`}
+                        >
+                          <span>Executive Report</span>
+                          <img
+                            src="/images/household/Vector.png"
+                            alt=""
+                            aria-hidden="true"
+                            width={7}
+                            height={4}
+                            className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${sortField === "executiveReport"
+                                ? sortDirection === "asc"
+                                  ? "rotate-180 opacity-100"
+                                  : "opacity-100"
+                                : "opacity-45"
+                              }`}
+                          />
+                        </button>
+                      </th>
 
-                          {/* Floating Edit / Delete Popover Menu */}
-                          {openMenuRowId === row.id && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-[32px] z-40 w-[184px] rounded-[12px] bg-white border border-[#E6ECF2] shadow-[0_12px_32px_rgba(14,40,65,0.12)] p-2 text-left"
-                            >
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditName(row)}
-                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[9px] bg-[#E5EEF8] hover:bg-[#D8E7F6] text-[#07315B] font-['Poppins',sans-serif] font-medium text-[14px] leading-none transition-colors cursor-pointer"
-                              >
-                                <img
-                                  src="/images/household/menu-edit-icon.svg"
-                                  alt=""
-                                  aria-hidden="true"
-                                  className="w-[20px] h-[20px] shrink-0 object-contain"
-                                />
-                                <span>Edit</span>
-                              </button>
+                      {/* Workflow Status */}
+                      <th
+                        aria-sort={
+                          sortField === "workflowStatus"
+                            ? sortDirection === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSort("workflowStatus")}
+                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "workflowStatus"
+                              ? "text-[#0E2841] font-medium"
+                              : ""
+                            }`}
+                        >
+                          <span>Workflow Status</span>
+                          <img
+                            src="/images/household/Vector.png"
+                            alt=""
+                            aria-hidden="true"
+                            width={7}
+                            height={4}
+                            className={`w-[7px] h-[4px] shrink-0 object-contain transition-transform ${sortField === "workflowStatus"
+                                ? sortDirection === "asc"
+                                  ? "rotate-180 opacity-100"
+                                  : "opacity-100"
+                                : "opacity-45"
+                              }`}
+                          />
+                        </button>
+                      </th>
 
-                              <div className="my-2 h-px bg-[#F1F5F9] -mx-2" />
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuRowId(null);
-                                  setDeletingHousehold(row);
-                                }}
-                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[9px] hover:bg-red-50 text-[#8B8585] hover:text-red-600 font-['Poppins',sans-serif] font-normal text-[14px] leading-none transition-colors cursor-pointer"
-                              >
-                                <img
-                                  src="/images/household/menu-delete-icon.svg"
-                                  alt=""
-                                  aria-hidden="true"
-                                  className="w-[20px] h-[20px] shrink-0 object-contain"
-                                />
-                                <span>Delete</span>
-                              </button>
-                            </div>
-                          )}
+                      {/* Actions */}
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-right text-[#8C9BA8]">
+                        <div className="flex items-center justify-end select-none">
+                          <span>Actions</span>
                         </div>
-                      </td>
+                      </th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+
+                  <tbody className="divide-y divide-[#F8FAFC]">
+                    {filteredHouseholds.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-12 text-center text-[14px] text-[#8C9BA8] font-['Poppins',sans-serif]"
+                        >
+                          No households found matching your criteria.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredHouseholds.map((row) => (
+                        <tr
+                          key={row.id}
+                          className="hover:bg-[#FBFDFE] transition-colors"
+                        >
+                          {/* Household Name */}
+                          <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] tracking-tight uppercase">
+                            <Link
+                              href={`/household/${row.id}`}
+                              onClick={() => setActiveHouseholdInfo(row.id, row.name)}
+                              className="hover:text-blue-600 transition-colors"
+                            >
+                              {row.name}
+                            </Link>
+                          </td>
+
+                          {/* Latest Review Year */}
+                          <td className="py-4 px-3 font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E]">
+                            {row.reviewYear}
+                          </td>
+
+                          {/* Review Status & Date */}
+                          <td className="py-4 px-3">
+                            <div className="flex flex-col">
+                              <span className="font-['Poppins',sans-serif] font-medium text-[13px] text-[#1A1C1E]">
+                                {row.reviewStatus}
+                              </span>
+                              <span className="font-['Poppins',sans-serif] text-[11px] text-[#8C9BA8]">
+                                Review Date: {row.reviewDate}
+                              </span>
+                            </div>
+                          </td>
+
+                          {/* Executive Report (Multi-line support for Locked / Available) */}
+                          <td className="py-4 px-3 font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E]">
+                            {row.executiveReport.includes("(") ? (
+                              <div className="flex flex-col leading-snug">
+                                <span>{row.executiveReport.split("(")[0].trim()}</span>
+                                <span>({row.executiveReport.split("(")[1]}</span>
+                              </div>
+                            ) : (
+                              <span>{row.executiveReport}</span>
+                            )}
+                          </td>
+
+                          {/* Workflow Status Badge matching exact screenshot palette */}
+                          <td className="py-4 px-3">
+                            <span
+                              className={`inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[11px] font-['Poppins',sans-serif] font-semibold tracking-wide uppercase ${
+                                row.workflowStatus === "COMPLETED"
+                                  ? "bg-[#DEF3E9] text-[#2D6A4F]"
+                                  : row.workflowStatus === "IN PROGRESS"
+                                    ? "bg-[#FEF3C7] text-[#A16207]"
+                                    : "bg-[#F1F5F9] text-[#64748B]"
+                              }`}
+                            >
+                              {row.workflowStatus}
+                            </span>
+                          </td>
+
+                          {/* Actions: View and Kebab Menu (Edit / Delete) */}
+                          <td className="py-4 px-3 text-right">
+                            <div className="relative inline-flex items-center justify-end gap-[6px]">
+                              {/* View Button */}
+                              <Link
+                                href={`/household/${row.id}`}
+                                onClick={() => setActiveHouseholdInfo(row.id, row.name)}
+                                className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
+                                title="View Household"
+                              >
+                                <img
+                                  src="/images/household/eye-icon.svg"
+                                  alt="View Household"
+                                  width={13}
+                                  height={13}
+                                  className="w-[13px] h-[13px] max-w-none shrink-0 object-contain"
+                                />
+                              </Link>
+
+                              {/* Three-Dots Menu Trigger */}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenMenuRowId((prev) =>
+                                    prev === row.id ? null : row.id
+                                  );
+                                }}
+                                className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] text-[#07315B] flex items-center justify-center transition-colors cursor-pointer"
+                                title="More Actions"
+                                aria-label="More Actions"
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+
+                              {/* Floating Edit / Delete Popover Menu */}
+                              {openMenuRowId === row.id && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="absolute right-0 top-[32px] z-40 w-[184px] rounded-[12px] bg-white border border-[#E6ECF2] shadow-[0_12px_32px_rgba(14,40,65,0.12)] p-2 text-left"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenEditName(row)}
+                                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[9px] bg-transparent hover:bg-[#E5EEF8] text-[#07315B] font-['Poppins',sans-serif] font-medium text-[14px] leading-none transition-colors cursor-pointer"
+                                  >
+                                    <img
+                                      src="/images/household/menu-edit-icon.svg"
+                                      alt=""
+                                      aria-hidden="true"
+                                      className="w-[20px] h-[20px] shrink-0 object-contain"
+                                    />
+                                    <span>Edit</span>
+                                  </button>
+
+                                  <div className="my-2 h-px bg-[#F1F5F9] -mx-2" />
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuRowId(null);
+                                      setDeletingHousehold(row);
+                                    }}
+                                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[9px] hover:bg-red-50 text-[#8B8585] hover:text-red-600 font-['Poppins',sans-serif] font-normal text-[14px] leading-none transition-colors cursor-pointer"
+                                  >
+                                    <img
+                                      src="/images/household/menu-delete-icon.svg"
+                                      alt=""
+                                      aria-hidden="true"
+                                      className="w-[20px] h-[20px] shrink-0 object-contain"
+                                    />
+                                    <span>Delete</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </main>

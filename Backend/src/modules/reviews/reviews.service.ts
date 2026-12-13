@@ -51,7 +51,21 @@ export class ReviewsService {
   }
 
   async updateReviewDetails(adviserId: string, reviewId: string, dto: Record<string, any>) {
-    await this.getReviewWithAuth(adviserId, reviewId);
+    const review = await this.getReviewWithAuth(adviserId, reviewId);
+    const hasContentEdit =
+      dto.executiveSummary !== undefined ||
+      dto.verdictText !== undefined ||
+      dto.objectiveText !== undefined ||
+      dto.portfolioCommentary !== undefined ||
+      dto.propertyCommentary !== undefined ||
+      dto.bottomLineText !== undefined;
+    const nextTchStatus =
+      dto.tchReviewStatus !== undefined
+        ? dto.tchReviewStatus
+        : hasContentEdit && review.tchReviewStatus === WorkflowStatus.NOT_STARTED
+          ? WorkflowStatus.IN_PROGRESS
+          : undefined;
+
     return this.prisma.annualReview.update({
       where: { id: reviewId },
       data: {
@@ -62,7 +76,7 @@ export class ReviewsService {
         propertyCommentary: dto.propertyCommentary,
         bottomLineText: dto.bottomLineText,
         finDataStatus: dto.finDataStatus,
-        tchReviewStatus: dto.tchReviewStatus,
+        tchReviewStatus: nextTchStatus,
         reviewDateStr: dto.reviewDateStr,
         shareChannel: dto.shareChannel,
         complianceAcknowledged: dto.complianceAcknowledged,

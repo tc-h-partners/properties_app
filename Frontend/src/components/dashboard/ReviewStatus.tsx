@@ -28,26 +28,18 @@ export default function ReviewStatus({
       availableFinancialYears && availableFinancialYears.length > 0
         ? availableFinancialYears
         : ["FY 2026", "FY 2025", "FY 2024"];
-    return ["All FYs", ...base];
+    return ["All FY", ...base];
   }, [availableFinancialYears]);
 
-  const defaultYear = useMemo(() => {
-    if (availableFinancialYears?.includes("FY 2026")) return "FY 2026";
-    if (availableFinancialYears && availableFinancialYears.length > 0) {
-      return availableFinancialYears[0];
-    }
-    return "FY 2026";
-  }, [availableFinancialYears]);
-
-  const [selectedFy, setSelectedFy] = useState<string>(defaultYear);
+  const [selectedFy, setSelectedFy] = useState<string>("All FY");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (selectedFy !== "All FYs" && !yearOptions.includes(selectedFy)) {
-      setSelectedFy(defaultYear);
+    if (selectedFy !== "All FY" && !yearOptions.includes(selectedFy)) {
+      setSelectedFy("All FY");
     }
-  }, [yearOptions, defaultYear, selectedFy]);
+  }, [yearOptions, selectedFy]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -63,7 +55,7 @@ export default function ReviewStatus({
   }, []);
 
   const activeCounts: ReviewCounts = useMemo(() => {
-    if (selectedFy !== "All FYs" && reviewStatusByYear?.[selectedFy]) {
+    if (selectedFy !== "All FY" && reviewStatusByYear?.[selectedFy]) {
       return reviewStatusByYear[selectedFy];
     }
     return (
@@ -79,7 +71,7 @@ export default function ReviewStatus({
   const buildHref = (tab?: string) => {
     const params = new URLSearchParams();
     if (tab) params.set("tab", tab);
-    if (selectedFy && selectedFy !== "All FYs") {
+    if (selectedFy && selectedFy !== "All FY") {
       params.set("fy", selectedFy);
     }
     const qs = params.toString();
@@ -122,10 +114,10 @@ export default function ReviewStatus({
   ];
 
   return (
-    <div className="bg-white rounded-[16px] p-6 shadow-[0px_8px_28px_rgba(14,40,65,0.06)] border border-[#F1F5F9] select-none">
+    <div className="bg-white rounded-[12px] px-[20px] pt-[18px] pb-[16px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F1F5F9] w-full min-h-[480px] select-none">
       {/* Title & FY Dropdown */}
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[18px] tracking-[-0.3px]">
+        <h2 className="text-section-heading">
           Review Status
         </h2>
 
@@ -133,7 +125,7 @@ export default function ReviewStatus({
           <button
             type="button"
             onClick={() => setDropdownOpen((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#D8E0E8] text-[13px] text-[#0E2841] font-medium bg-white hover:bg-[#F8FAFC] cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#D8E0E8] text-[14px] text-[#515C67] font-normal bg-white hover:bg-[#F8FAFC] cursor-pointer transition-colors"
           >
             <img
               src="/images/dashboard/calendar.png"
@@ -143,7 +135,7 @@ export default function ReviewStatus({
             />
             <span>{selectedFy}</span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#0E2841]/70 transition-transform ${
+              className={`w-3.5 h-3.5 text-[#0E2841] transition-transform ${
                 dropdownOpen ? "rotate-180" : ""
               }`}
             />
@@ -173,15 +165,18 @@ export default function ReviewStatus({
         </div>
       </div>
 
+      {/* Header Divider */}
+      <div className="h-[1px] w-full bg-[#EEF2F6] mt-3.5 mb-4" />
+
       {/* 4 Status Cards */}
-      <div className="space-y-3 mt-5">
+      <div className="space-y-[14px]">
         {statusItems.map((item) => (
           <Link
             key={item.title}
             href={item.href}
-            className="bg-[#F7F9FB] border border-[#E6EDF4] hover:bg-gradient-to-r hover:from-[#E7F1FE] hover:to-[#CCE2FD] hover:border-[#9AC2EE] hover:shadow-[0px_4px_14px_rgba(59,130,246,0.10)] rounded-[12px] px-4 py-3.5 flex items-center justify-between gap-3 transition-all duration-200 cursor-pointer group"
+            className="bg-[#F7F9FB] border border-[#E6EDF4] hover:bg-gradient-to-r hover:from-[#E7F1FE] hover:to-[#CCE2FD] hover:border-[#9AC2EE] hover:shadow-[0px_4px_14px_rgba(59,130,246,0.10)] rounded-[10px] px-[14px] py-[14px] flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer group"
           >
-            <div className="flex items-center gap-[15px] min-w-0 flex-1">
+            <div className="flex items-center gap-[14px] min-w-0 flex-1">
               <div className="bg-white border border-[#E5EBF0] shadow-[0px_2px_6px_rgba(14,40,65,0.05)] rounded-full size-[46px] flex items-center justify-center shrink-0">
                 <Image
                   src={item.icon}
@@ -192,25 +187,27 @@ export default function ReviewStatus({
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[14.5px] leading-tight truncate">
+                <p className="text-metric-label">
                   {item.title}
                 </p>
-                <p className="font-['Poppins',sans-serif] font-extrabold text-[#0E2841] text-[14px] mt-1 leading-none">
+                <p className="text-metric-value mt-1">
                   {item.value}
                 </p>
-                <div className="h-[1px] w-full max-w-[205px] bg-[#DCE4EC] my-1.5" />
-                <p className="font-['Poppins',sans-serif] font-normal text-[#64748B] text-[12px] leading-tight truncate">
+                <div className="h-[1px] w-full max-w-[205px] bg-[#E5EBF0] my-2" />
+                <p className="text-metric-subtitle">
                   {item.subtitle}
                 </p>
               </div>
             </div>
 
             {item.hasChevron && (
-              <img
-                src="/images/dashboard/chevron-right.png"
+              <Image
+                src="/images/dashboard/open-status.svg"
                 alt=""
                 aria-hidden="true"
-                className="w-[7px] h-[12px] object-contain shrink-0 opacity-85 group-hover:translate-x-0.5 transition-transform"
+                width={20}
+                height={20}
+                className="w-[20px] h-[20px] object-contain shrink-0 group-hover:translate-x-0.5 transition-transform"
               />
             )}
           </Link>

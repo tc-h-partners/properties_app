@@ -52,6 +52,45 @@ function parseFlexibleDate(raw?: string): Date {
   return new Date();
 }
 
+function deriveEffectiveReviewStatus(
+  review?: {
+    tchReviewStatus?: WorkflowStatus | string | null;
+    finDataStatus?: WorkflowStatus | string | null;
+    _count?: {
+      propertySnapshots?: number;
+      loanSnapshots?: number;
+      criteria?: number;
+    };
+    propertySnapshots?: any[];
+    loanSnapshots?: any[];
+    criteria?: any[];
+  } | null,
+): WorkflowStatus {
+  if (!review) return WorkflowStatus.NOT_STARTED;
+  if (review.tchReviewStatus === WorkflowStatus.COMPLETED) {
+    return WorkflowStatus.COMPLETED;
+  }
+
+  const propSnapCount =
+    review._count?.propertySnapshots ?? review.propertySnapshots?.length ?? 0;
+  const loanSnapCount =
+    review._count?.loanSnapshots ?? review.loanSnapshots?.length ?? 0;
+  const criteriaCount =
+    review._count?.criteria ?? review.criteria?.length ?? 0;
+
+  if (
+    review.tchReviewStatus === WorkflowStatus.IN_PROGRESS ||
+    review.finDataStatus === WorkflowStatus.COMPLETED ||
+    propSnapCount > 0 ||
+    loanSnapCount > 0 ||
+    criteriaCount > 0
+  ) {
+    return WorkflowStatus.IN_PROGRESS;
+  }
+
+  return WorkflowStatus.NOT_STARTED;
+}
+
 @Injectable()
 export class ClientsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -66,7 +105,7 @@ export class ClientsService {
           where: { isActive: true },
           include: {
             loans: {
-              where: { isActive: true },
+              where: { isActive: true, isClosed: false },
               include: { snapshots: true },
             },
           },
@@ -75,6 +114,13 @@ export class ClientsService {
           orderBy: { financialYear: 'desc' },
           include: {
             loanSnapshots: true,
+            _count: {
+              select: {
+                propertySnapshots: true,
+                loanSnapshots: true,
+                criteria: true,
+              },
+            },
           },
         },
       },
@@ -113,11 +159,10 @@ export class ClientsService {
 
       for (const h of households) {
         const rev = h.reviews.find((r) => r.financialYear === fy);
-        if (!rev) {
-          fyNotStarted++;
-        } else if (rev.tchReviewStatus === WorkflowStatus.COMPLETED) {
+        const effectiveStatus = deriveEffectiveReviewStatus(rev);
+        if (effectiveStatus === WorkflowStatus.COMPLETED) {
           fyCompleted++;
-        } else if (rev.tchReviewStatus === WorkflowStatus.IN_PROGRESS) {
+        } else if (effectiveStatus === WorkflowStatus.IN_PROGRESS) {
           fyInProgress++;
         } else {
           fyNotStarted++;
@@ -136,12 +181,12 @@ export class ClientsService {
     let tchLoans = 0;
     let nonTchLoans = 0;
     let fixedExpiryAmount = 0;
-    let fixedExpiryLender = 'None in window';
+    const fixedExpiryLenders = new Set<string>();
     let ioExpiryAmount = 0;
     let ioExpiryCount = 0;
     let settlementDateAmount = 0;
     let settlementDateCount = 0;
-    let settlementDateNearest = '';
+    const settlementDateCandidates: { raw: string; ts: number }[] = [];
 
     let totalPropertyVal = 0;
     const allLoans: any[] = [];
@@ -149,11 +194,10 @@ export class ClientsService {
 
     for (const h of households) {
       const latestReview = h.reviews[0];
-      if (!latestReview) {
-        notStarted++;
-      } else if (latestReview.tchReviewStatus === WorkflowStatus.COMPLETED) {
+      const latestEffectiveStatus = deriveEffectiveReviewStatus(latestReview);
+      if (latestEffectiveStatus === WorkflowStatus.COMPLETED) {
         completed++;
-      } else if (latestReview.tchReviewStatus === WorkflowStatus.IN_PROGRESS) {
+      } else if (latestEffectiveStatus === WorkflowStatus.IN_PROGRESS) {
         inProgress++;
       } else {
         notStarted++;
@@ -177,11 +221,16 @@ export class ClientsService {
         });
 
         for (const loan of prop.loans) {
-          // Find latest REVIEW_DATE or EOFY snapshot balance
+          // Find latest review's REVIEW_DATE or EOFY snapshot balance first, then fall back
+          const latestReviewSnaps = latestReview
+            ? loan.snapshots.filter((s) => s.annualReviewId === latestReview.id)
+            : [];
+          const snapPool =
+            latestReviewSnaps.length > 0 ? latestReviewSnaps : loan.snapshots;
           const snap =
-            loan.snapshots.find((s) => s.snapshotPoint === SnapshotPoint.REVIEW_DATE) ||
-            loan.snapshots.find((s) => s.snapshotPoint === SnapshotPoint.EOFY) ||
-            loan.snapshots[0];
+            snapPool.find((s) => s.snapshotPoint === SnapshotPoint.REVIEW_DATE) ||
+            snapPool.find((s) => s.snapshotPoint === SnapshotPoint.EOFY) ||
+            snapPool[0];
           const balance = snap ? Number(snap.loanBalance) : 0;
           totalLoan += balance;
           if (loan.isTchLoan) {
@@ -196,8 +245,8 @@ export class ClientsService {
             loan.fixedExpiry !== '-'
           ) {
             fixedExpiryAmount += balance;
-            if (fixedExpiryLender === 'None in window') {
-              fixedExpiryLender = loan.lender;
+            if (loan.lender) {
+              fixedExpiryLenders.add(loan.lender);
             }
           }
           if (
@@ -218,9 +267,11 @@ export class ClientsService {
           if (settlementDate && settlementDate !== '----') {
             settlementDateAmount += balance;
             settlementDateCount++;
-            if (!settlementDateNearest) {
-              settlementDateNearest = settlementDate;
-            }
+            const parsedDate = parseFlexibleDate(settlementDate);
+            settlementDateCandidates.push({
+              raw: settlementDate,
+              ts: parsedDate.getTime(),
+            });
           }
 
           allLoans.push({
@@ -261,6 +312,20 @@ export class ClientsService {
       (a, b) =>
         new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
     );
+
+    const fixedExpiryLender =
+      fixedExpiryLenders.size > 0
+        ? Array.from(fixedExpiryLenders).sort().join(', ')
+        : 'None in window';
+
+    const nowTs = Date.now();
+    const upcomingSettlements = settlementDateCandidates
+      .filter((c) => c.ts >= nowTs)
+      .sort((a, b) => a.ts - b.ts);
+    const settlementDateNearest =
+      upcomingSettlements.length > 0
+        ? upcomingSettlements[0].raw
+        : settlementDateCandidates.sort((a, b) => a.ts - b.ts)[0]?.raw || '';
 
     const tchPortfolioPct =
       totalLoan > 0 ? Number(((tchLoans / totalLoan) * 100).toFixed(1)) : 0;
@@ -366,7 +431,7 @@ export class ClientsService {
   }
 
   async listHouseholds(adviserId: string) {
-    return this.prisma.clientHousehold.findMany({
+    const households = await this.prisma.clientHousehold.findMany({
       where: { adviserId, isArchived: false },
       include: {
         members: true,
@@ -375,7 +440,7 @@ export class ClientsService {
           where: { isActive: true },
           include: {
             loans: {
-              where: { isActive: true },
+              where: { isActive: true, isClosed: false },
               include: { snapshots: true },
             },
             snapshots: true,
@@ -385,11 +450,26 @@ export class ClientsService {
           orderBy: { financialYear: 'desc' },
           include: {
             criteria: { orderBy: { sortOrder: 'asc' } },
+            _count: {
+              select: {
+                propertySnapshots: true,
+                loanSnapshots: true,
+                criteria: true,
+              },
+            },
           },
         },
       },
       orderBy: { createdAt: 'desc' },
     });
+
+    return households.map((h) => ({
+      ...h,
+      reviews: h.reviews.map((r) => ({
+        ...r,
+        effectiveReviewStatus: deriveEffectiveReviewStatus(r),
+      })),
+    }));
   }
 
   async getHouseholdById(adviserId: string, householdId: string) {
