@@ -17,6 +17,7 @@ export interface PropertyItem {
 interface TotalPropertiesTableProps {
   totalCount?: number;
   properties?: PropertyItem[];
+  availableFinancialYears?: string[];
   searchQuery?: string;
   onPropertiesChange?: (properties: PropertyItem[]) => void;
 }
@@ -48,6 +49,7 @@ function formatCurrency(val?: string | number): string {
 export default function TotalPropertiesTable({
   totalCount = 0,
   properties = [],
+  availableFinancialYears,
   searchQuery = "",
   onPropertiesChange,
 }: TotalPropertiesTableProps) {
@@ -55,8 +57,49 @@ export default function TotalPropertiesTable({
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortAsc, setSortAsc] = useState<boolean>(true);
+  const [selectedFy, setSelectedFy] = useState<string>("All FY");
+  const [fyDropdownOpen, setFyDropdownOpen] = useState(false);
+  const fyDropdownRef = useRef<HTMLDivElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const statusTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const fyFilterOptions = useMemo(() => {
+    const yearSet = new Set<string>();
+    if (availableFinancialYears && availableFinancialYears.length > 0) {
+      availableFinancialYears.forEach((fy) => yearSet.add(fy));
+    }
+    rows.forEach((r) => {
+      if (r.financialYear) yearSet.add(r.financialYear);
+    });
+    const sortedYears =
+      yearSet.size > 0
+        ? Array.from(yearSet).sort((a, b) => {
+            const numA = parseInt(a.replace(/[^0-9]/g, ""), 10) || 0;
+            const numB = parseInt(b.replace(/[^0-9]/g, ""), 10) || 0;
+            return numB - numA;
+          })
+        : BASE_FY_OPTIONS;
+    return ["All FY", ...sortedYears];
+  }, [availableFinancialYears, rows]);
+
+  useEffect(() => {
+    if (selectedFy !== "All FY" && !fyFilterOptions.includes(selectedFy)) {
+      setSelectedFy("All FY");
+    }
+  }, [fyFilterOptions, selectedFy]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        fyDropdownRef.current &&
+        !fyDropdownRef.current.contains(e.target as Node)
+      ) {
+        setFyDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     setRows(properties);
@@ -186,9 +229,16 @@ export default function TotalPropertiesTable({
 
   const displayRows = useMemo(() => {
     let list = rows;
+    if (selectedFy !== "All FY") {
+      const targetYear = selectedFy.replace(/[^0-9]/g, "");
+      list = list.filter(
+        (r) =>
+          (r.financialYear || "").replace(/[^0-9]/g, "") === targetYear
+      );
+    }
     if (searchQuery && searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      list = rows.filter(
+      list = list.filter(
         (r) =>
           r.propertyAddress.toLowerCase().includes(q) ||
           r.household.toLowerCase().includes(q) ||
@@ -208,7 +258,7 @@ export default function TotalPropertiesTable({
       const valB = (b[sortKey] || "").toLowerCase();
       return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
     });
-  }, [rows, searchQuery, sortKey, sortAsc]);
+  }, [rows, selectedFy, searchQuery, sortKey, sortAsc]);
 
   const getFyOptionsForRow = (rowFy?: string) => {
     if (rowFy && !BASE_FY_OPTIONS.includes(rowFy)) {
@@ -218,15 +268,15 @@ export default function TotalPropertiesTable({
   };
 
   return (
-    <div className="bg-white rounded-[16px] border border-[#F1F5F9] shadow-[0px_8px_28px_rgba(14,40,65,0.06)] p-6 sm:p-7">
-      {/* Section Title inside Card with Auto-save Status Indicator */}
-      <div className="flex items-center justify-between mb-5">
-        <h2 className="text-section-heading">
-          Total Properties ({totalCount})
+    <div className="bg-white rounded-[13px] border border-[#F1F5F9] shadow-[0px_5px_10px_rgba(8,28,54,0.06)] px-6 sm:px-7 pt-[17px] pb-6">
+      {/* Section Title inside Card with Auto-save Status Indicator & FY Calendar Dropdown */}
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <h2 className="text-section-heading leading-none">
+          Total Properties ({selectedFy === "All FY" && !searchQuery.trim() ? totalCount : displayRows.length})
         </h2>
 
-        {/* Auto-save Status Pill */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Auto-save Status Pill */}
           {saveStatus === "saving" && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60 animate-pulse transition-all">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -239,6 +289,52 @@ export default function TotalPropertiesTable({
               Auto-saved
             </span>
           )}
+
+          {/* FY Calendar Dropdown */}
+          <div className="relative" ref={fyDropdownRef}>
+            <button
+              type="button"
+              onClick={() => setFyDropdownOpen((prev) => !prev)}
+              className="w-[129px] h-[40px] flex items-center justify-between gap-1.5 px-3 rounded-[10px] border-[0.8px] border-[#A9B6CA] text-[14px] text-[#515C67] font-normal bg-[#F9FBFF] hover:bg-[#F1F6FF] cursor-pointer transition-colors"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <img
+                  src="/images/dashboard/calendar.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-4 h-4 object-contain shrink-0"
+                />
+                <span className="truncate">{selectedFy}</span>
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#0E2841] shrink-0 transition-transform ${
+                  fyDropdownOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {fyDropdownOpen && (
+              <div className="absolute right-0 mt-1.5 w-[129px] bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_24px_rgba(14,40,65,0.12)] py-1 z-30">
+                {fyFilterOptions.map((fy) => (
+                  <button
+                    key={fy}
+                    type="button"
+                    onClick={() => {
+                      setSelectedFy(fy);
+                      setFyDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 text-[13px] font-['Poppins',sans-serif] transition-colors cursor-pointer ${
+                      selectedFy === fy
+                        ? "bg-[#EBF4FF] text-[#0E2841] font-semibold"
+                        : "text-[#475569] hover:bg-[#F8FAFC]"
+                    }`}
+                  >
+                    {fy}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -323,7 +419,7 @@ export default function TotalPropertiesTable({
                   />
                 </button>
               </th>
-              <th className="pb-4 pl-4 font-['Poppins',sans-serif] font-normal text-[13px] leading-[140%] tracking-[-0.01em] text-[#94A3B8] whitespace-nowrap">
+              <th className="pb-4 pl-4 pr-0 w-[144px] font-['Poppins',sans-serif] font-normal text-[13px] leading-[140%] tracking-[-0.01em] text-[#94A3B8] whitespace-nowrap">
                 <button
                   type="button"
                   onClick={() => handleSort("marketRent")}
@@ -400,7 +496,7 @@ export default function TotalPropertiesTable({
                   </td>
 
                   {/* Market Rent Input with Auto-Save */}
-                  <td className="py-3.5 pl-4 whitespace-nowrap">
+                  <td className="py-3.5 pl-4 pr-0 w-[144px] whitespace-nowrap">
                     <input
                       type="text"
                       value={row.marketRent || ""}

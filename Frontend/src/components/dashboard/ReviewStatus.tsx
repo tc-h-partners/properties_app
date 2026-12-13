@@ -117,32 +117,34 @@ export default function ReviewStatus({
     <div className="bg-white rounded-[12px] px-[20px] pt-[18px] pb-[16px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F1F5F9] w-full min-h-[480px] select-none">
       {/* Title & FY Dropdown */}
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-section-heading">
+        <h2 className="text-section-heading leading-none">
           Review Status
         </h2>
 
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative shrink-0" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setDropdownOpen((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#D8E0E8] text-[14px] text-[#515C67] font-normal bg-white hover:bg-[#F8FAFC] cursor-pointer transition-colors"
+            className="w-[129px] h-[40px] flex items-center justify-between gap-1.5 px-3 rounded-[10px] border-[0.8px] border-[#A9B6CA] text-[14px] text-[#515C67] font-normal bg-[#F9FBFF] hover:bg-[#F1F6FF] cursor-pointer transition-colors"
           >
-            <img
-              src="/images/dashboard/calendar.png"
-              alt=""
-              aria-hidden="true"
-              className="w-4 h-4 object-contain shrink-0"
-            />
-            <span>{selectedFy}</span>
+            <span className="flex items-center gap-2 min-w-0">
+              <img
+                src="/images/dashboard/calendar.png"
+                alt=""
+                aria-hidden="true"
+                className="w-4 h-4 object-contain shrink-0"
+              />
+              <span className="truncate">{selectedFy}</span>
+            </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#0E2841] transition-transform ${
+              className={`w-3.5 h-3.5 text-[#0E2841] shrink-0 transition-transform ${
                 dropdownOpen ? "rotate-180" : ""
               }`}
             />
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-[132px] bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_24px_rgba(14,40,65,0.12)] py-1 z-30">
+            <div className="absolute right-0 mt-1.5 w-[129px] bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_24px_rgba(14,40,65,0.12)] py-1 z-30">
               {yearOptions.map((fy) => (
                 <button
                   key={fy}

@@ -183,6 +183,7 @@ export default function DashboardPage() {
               <TotalPropertiesTable
                 totalCount={totalPropertiesCount}
                 properties={properties}
+                availableFinancialYears={summary?.availableFinancialYears}
                 searchQuery={propertySearchQuery}
                 onPropertiesChange={handlePropertiesChange}
               />
