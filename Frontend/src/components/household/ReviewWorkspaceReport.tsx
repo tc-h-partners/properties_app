@@ -8336,7 +8336,7 @@ interface ReviewPropertyCard {
                 aria-label="Close"
               >
                 <img
-                  src="/images/ui/close-button.png"
+                  src="/images/ui/modal-close.svg"
                   alt="Close"
                   width={36}
                   height={36}

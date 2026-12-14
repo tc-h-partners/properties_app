@@ -213,10 +213,10 @@ function CircleCrossCloseButton({ onClick }: { onClick: () => void }) {
       className="absolute top-[15px] right-[17px] w-[39px] h-[39px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
     >
       <img
-        src="/images/ui/close-button.png"
+        src="/images/ui/modal-close.svg"
         alt="Close"
-        width={39}
-        height={39}
+        width={36}
+        height={36}
         className="w-full h-full object-contain"
       />
     </button>

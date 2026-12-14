@@ -959,10 +959,16 @@ export default function HouseholdPage() {
                 type="button"
                 onClick={handleCloseEditName}
                 disabled={isSavingName}
-                className="w-8 h-8 rounded-full hover:bg-[#F1F5F9] flex items-center justify-center text-[#64748B] transition-colors cursor-pointer"
+                className="w-[36px] h-[36px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
                 aria-label="Close modal"
               >
-                <X className="w-4 h-4" />
+                <img
+                  src="/images/ui/modal-close.svg"
+                  alt="Close"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain"
+                />
               </button>
             </div>
 
@@ -1030,9 +1036,16 @@ export default function HouseholdPage() {
               <button
                 type="button"
                 onClick={() => !isDeletingHousehold && setDeletingHousehold(null)}
-                className="w-8 h-8 rounded-[8px] hover:bg-[#F4F5F7] flex items-center justify-center text-[#64748B] cursor-pointer"
+                className="w-[36px] h-[36px] rounded-full flex items-center justify-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
+                aria-label="Close modal"
               >
-                <X className="w-4 h-4" />
+                <img
+                  src="/images/ui/modal-close.svg"
+                  alt="Close"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain"
+                />
               </button>
             </div>
             <p className="font-['Poppins',sans-serif] text-[13.5px] text-[#475569] leading-relaxed mb-5">
