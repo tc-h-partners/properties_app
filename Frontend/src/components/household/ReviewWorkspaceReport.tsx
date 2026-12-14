@@ -2782,12 +2782,10 @@ interface ReviewPropertyCard {
       );
 
       // 4. Superannuation Retirement Position & Tax-Free Income (PDF Page 19)
-      const projectedSuperBal = superForecastsEnabled
-        ? Math.round(snapT.sNet + downsizeToSuper)
-        : 0;
-      const projectedSuperPensionIncome = superForecastsEnabled
-        ? Math.round(projectedSuperBal * invReturnRate)
-        : 0;
+      const projectedSuperBal = Math.round(snapT.sNet + downsizeToSuper);
+      const projectedSuperPensionIncome = Math.round(
+        projectedSuperBal * invReturnRate
+      );
 
       // 5. Total Projected After-Tax Income & Total Net Assets at Retirement
       const projectIncomeTotal = Math.round(
@@ -2825,7 +2823,7 @@ interface ReviewPropertyCard {
       const maxCurveVal = Math.max(
         snapT.hEquity,
         snapT.iEquity,
-        superForecastsEnabled ? snapT.sNet : 0,
+        snapT.sNet,
         targetCapitalNeeded,
         1000000
       );
@@ -3629,7 +3627,11 @@ interface ReviewPropertyCard {
     return { label, description, formula, matchNames };
   };
 
-  const renderNetYieldChart = (overrideTitle?: string, fullHeight = false) => {
+  const renderNetYieldChart = (
+    overrideTitle?: string,
+    fullHeight = false,
+    variant: "default" | "cash" = "default"
+  ) => {
     const resolvedMetric = resolvePicfoMetric(selectedMetric);
     const title = resolvedMetric.label || overrideTitle || "Net Yield History & Trend";
     const sub = resolvedMetric.description;
@@ -3764,15 +3766,22 @@ interface ReviewPropertyCard {
     );
 
     const gridPoints = points.filter((pt) => pt.showAxisLabel);
-    const plotHeightClass = fullHeight ? "h-[112px]" : "h-[82px]";
+    const isCashVariant = variant === "cash";
+    const plotHeightClass = isCashVariant
+      ? "h-[146px]"
+      : fullHeight
+      ? "h-[112px]"
+      : "h-[82px]";
     const dotSizeClass = fullHeight ? "w-[10px] h-[10px]" : "w-[9px] h-[9px]";
 
     return (
       <div
-        className={`bg-white flex flex-col items-start overflow-visible w-full border border-[#F1F4F9] ${
-          fullHeight
-            ? "gap-[8px] h-[250px] pl-[22px] pr-[20px] py-[18px] rounded-[12px] shadow-[0px_4px_24px_rgba(14,40,65,0.06)]"
-            : "gap-[4px] h-[155px] px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)]"
+        className={`bg-white flex flex-col items-start overflow-visible w-full ${
+          isCashVariant
+            ? "gap-[13.63px] h-[290px] pt-[20.44px] pr-[20.44px] pb-[20.44px] pl-[24px] rounded-[8.18px] shadow-[0px_7.49px_12.26px_0px_rgba(0,0,0,0.04)]"
+            : fullHeight
+            ? "border border-[#F1F4F9] gap-[8px] h-[250px] pl-[22px] pr-[20px] py-[18px] rounded-[12px] shadow-[0px_4px_24px_rgba(14,40,65,0.06)]"
+            : "border border-[#F1F4F9] gap-[4px] h-[155px] px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)]"
         }`}
       >
         {/* Header Row */}
@@ -3809,8 +3818,12 @@ interface ReviewPropertyCard {
           <div className="flex items-stretch gap-[10px] w-full">
             {/* Y-Axis Labels */}
             <div
-              className={`flex flex-col justify-between font-semibold text-[#6b6b6b] tracking-[-0.194px] whitespace-nowrap select-none text-right min-w-[28px] py-[2px] ${
-                fullHeight ? "text-[9.5px] h-[112px]" : "text-[8.5px] h-[82px]"
+              className={`flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] font-semibold text-[#6B6B6B] tracking-[-0.02em] leading-none whitespace-nowrap select-none text-right min-w-[28px] py-[2px] ${
+                isCashVariant
+                  ? "text-[9.7px] h-[146px]"
+                  : fullHeight
+                  ? "text-[9.7px] h-[112px]"
+                  : "text-[8.5px] h-[82px]"
               }`}
             >
               {yTicks.map((tick, idx) => (
@@ -3978,14 +3991,7 @@ interface ReviewPropertyCard {
                     />
                   </div>
                   <span
-                    style={{
-                      fontFamily: "Poppins, sans-serif",
-                      fontWeight: 700,
-                      fontSize: "10px",
-                      lineHeight: "140%",
-                      letterSpacing: "-0.02em",
-                      color: "#E0A140",
-                    }}
+                    className="font-['Poppins',sans-serif] font-bold text-[10px] leading-[1.4] tracking-[-0.02em] text-[#E0A140] [text-box-trim:trim-both] [text-box-edge:cap_alphabetic]"
                   >
                     P: {activePoint.value}
                   </span>
@@ -4036,7 +4042,7 @@ interface ReviewPropertyCard {
                   <span
                     key={`xlabel-${pt.id}`}
                     style={{ left: `${xPct}%` }}
-                    className={`absolute top-0 font-semibold tracking-[-0.194px] whitespace-nowrap transition-colors duration-150 ${
+                    className={`absolute top-0 font-['Plus_Jakarta_Sans',sans-serif] font-semibold leading-none tracking-[-0.02em] whitespace-nowrap transition-colors duration-150 ${
                       fullHeight ? "text-[9.7px]" : "text-[8.5px]"
                     } ${
                       isFirst
@@ -4047,7 +4053,7 @@ interface ReviewPropertyCard {
                     } ${
                       isLblActive
                         ? "text-[#0e2841] font-bold"
-                        : "text-[#6b6b6b]"
+                        : "text-[#6B6B6B]"
                     }`}
                   >
                     {pt.shortLabel}
@@ -4075,7 +4081,8 @@ interface ReviewPropertyCard {
   const renderBenchmarkBarChart = (
     overrideTitle?: string,
     fullHeight = false,
-    iconSrc?: string
+    iconSrc?: string,
+    variant: "default" | "cash" = "default"
   ) => {
     const config = METRIC_CHART_CONFIGS[selectedMetric];
     const resolvedMetric = resolvePicfoMetric(selectedMetric);
@@ -4338,8 +4345,15 @@ interface ReviewPropertyCard {
           ? "grid-cols-4"
           : "grid-cols-5";
 
+      const isCashVariant = variant === "cash";
       return (
-        <div className="bg-white flex flex-col justify-between h-[250px] items-start px-[24px] py-[18px] rounded-[12px] border border-[#F1F4F9] shadow-[0px_4px_24px_rgba(14,40,65,0.06)] w-full">
+        <div
+          className={`bg-white flex flex-col justify-between items-start w-full ${
+            isCashVariant
+              ? "h-[290px] py-[7px] px-[30px] gap-[8px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]"
+              : "h-[250px] px-[24px] py-[18px] rounded-[12px] border border-[#F1F4F9] shadow-[0px_4px_24px_rgba(14,40,65,0.06)]"
+          }`}
+        >
           <div className="flex items-center justify-between w-full gap-2">
             <div className="flex gap-[8px] items-center min-w-0">
               {(!iconSrc || iconSrc === "/images/review/benchmark-comparison-icon.svg") ? (
@@ -4370,8 +4384,16 @@ interface ReviewPropertyCard {
             </span>
           </div>
 
-          <div className="flex gap-[14px] flex-1 items-end justify-between w-full pt-1">
-            <div className="flex flex-col font-semibold justify-between h-[156px] items-start leading-none text-[#1A1C1E] text-[11.5px] tracking-[-0.24px] whitespace-nowrap select-none pb-[4px] shrink-0">
+          <div
+            className={`flex gap-[14px] flex-1 items-end justify-between w-full ${
+              isCashVariant ? "pt-2 pb-2" : "pt-1"
+            }`}
+          >
+            <div
+              className={`flex flex-col font-semibold justify-between items-start leading-none text-[#1A1C1E] text-[11.5px] tracking-[-0.24px] whitespace-nowrap select-none pb-[4px] shrink-0 ${
+                isCashVariant ? "h-[188px]" : "h-[156px]"
+              }`}
+            >
               {benchmarkYTicks.map((tick, idx) => (
                 <span key={`${tick}-${idx}`}>{tick}</span>
               ))}
@@ -4715,18 +4737,18 @@ interface ReviewPropertyCard {
 
   // Compact Property Bar for Cash Management & Capital Management (1028:5305 / 1028:5290)
   const renderCompactPropertyBar = () => (
-    <div className="bg-transparent rounded-[10px] py-[4px] px-[2px] flex items-center justify-between">
+    <div className="bg-transparent border-t-[0.82px] border-t-[rgba(122,116,116,0.10)] min-h-[52px] py-[10px] pl-[10px] flex items-center justify-between">
       <div className="flex items-center gap-[12px]">
         <img
           src="/images/cash-management/property-thumb.svg"
           alt={currentProperty.address}
           className="w-[46px] h-[47px] rounded-[3px] object-cover shrink-0"
         />
-        <div className="flex flex-col gap-[2px]">
-          <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[16px] tracking-[-0.32px] leading-snug capitalize">
+        <div className="flex flex-col gap-[6px]">
+          <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] tracking-[-0.02em] leading-[1.3] [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] capitalize">
             {currentProperty.address}
           </p>
-          <p className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[11.5px] tracking-[-0.22px] capitalize">
+          <p className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[12px] tracking-[-0.02em] leading-[1.3] [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] capitalize">
             {currentProperty.subtitle}
           </p>
         </div>
@@ -4858,12 +4880,12 @@ interface ReviewPropertyCard {
       {/* ================================================================= */}
       {activeTab === "property-analysis" &&
       propertySubView !== "overview" ? (
-        <div className="mb-[24px]">
+        <div className="mb-[18px]">
           {/* Sub-screen breadcrumb (Cash Management or Capital Management) */}
           <button
             type="button"
             onClick={() => setPropertySubView("overview")}
-            className="inline-flex items-center gap-[6px] text-[#1a1c1e] hover:text-[#0e2841] text-[13px] font-medium tracking-[0.04px] cursor-pointer mb-0.5"
+            className="inline-flex items-center gap-[6px] font-['Familjen_Grotesk',sans-serif] font-semibold text-[#1A1C1E] hover:text-[#0E2841] text-[16px] leading-none tracking-[0.005em] cursor-pointer mb-[10px]"
           >
             <span>
               {propertySubView === "cash-management"
@@ -4872,14 +4894,14 @@ interface ReviewPropertyCard {
             </span>
           </button>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-0.5">
-            <div>
-              <h1 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[20px] sm:text-[22px] tracking-[-0.5px] leading-[28px]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="min-h-[69px] flex flex-col justify-center">
+              <h1 className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[24px] tracking-[-0.64px] leading-[33px]">
                 {propertySubView === "cash-management"
                   ? "Cash Flow & Operational Efficiency"
                   : "Capital & Debt Management:"}
               </h1>
-              <p className="font-['Poppins',sans-serif] font-normal text-[13.5px] sm:text-[14px] text-[#1a1c1e] leading-[20px] mt-0.5">
+              <p className="font-['Poppins',sans-serif] font-normal text-[14px] text-[#1A1C1E] leading-[22px] mt-[4px]">
                 {propertySubView === "cash-management"
                   ? "Rental yields, operating cash flows, tax shields and holding cost breakdown."
                   : "Equity compound returns, mortgage leverage, rate hedging,"}
@@ -6875,22 +6897,16 @@ interface ReviewPropertyCard {
                   className={`rounded-[11px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border-[0.8px] ${
                     isSelected
                       ? "bg-gradient-to-b from-[#DEECFA] to-[#CDE3F9] border-[#A8C9F2]"
-                      : "bg-[#EFF3F8] border-transparent hover:border-[#D5DFEC]"
+                      : "bg-[#F8F9FB] border-transparent hover:border-[#D5DFEC]"
                   }`}
                 >
-                  <div
-                    className={`border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150 ${
-                      isSelected ? "bg-[#0E2841]" : "bg-white"
-                    }`}
-                  >
+                  <div className="bg-white border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150">
                     <img
                       src={iconSrc}
                       alt={label}
                       width={iconSize}
                       height={iconSize}
-                      className={`shrink-0 object-contain transition-all duration-150 ${
-                        isSelected ? "brightness-0 invert" : ""
-                      }`}
+                      className="shrink-0 object-contain transition-all duration-150"
                     />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
@@ -6917,21 +6933,21 @@ interface ReviewPropertyCard {
             <div className="space-y-3">
               {renderCompactPropertyBar()}
 
-              {/* Main Card (1044:7614 / 1044:8314) */}
-              <div className="bg-white rounded-[12px] px-[18px] py-[14px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-3">
-                <div>
-                  <div className="sub-tab-bar">
+              {/* Main Card (Figma Frame 48096542: 1166x367, radius 12px, padding 10/12/8/10, gap 20px, shadow 0 11 18 0 rgba(0,0,0,0.04)) */}
+              <div className="bg-white rounded-[12px] pt-[10px] pr-[12px] pb-[8px] pl-[10px] min-h-[367px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] flex flex-col gap-[20px]">
+                <div className="flex flex-col gap-[12px]">
+                  <div className="inline-flex items-center gap-[6px] h-[56px] p-[10px] rounded-[12px] bg-[#F6F8F9] w-fit max-w-full overflow-x-auto">
                     <button
                       type="button"
                       onClick={() => {
                         setCashSubTab("cash-performance");
                         setSelectedMetric("Gross Yield");
                       }}
-                      className={
+                      className={`inline-flex items-center justify-center gap-[10px] w-[213px] h-[36px] py-[8px] px-[20px] rounded-[12px] font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] text-center whitespace-nowrap cursor-pointer transition-colors ${
                         cashSubTab === "cash-performance"
-                          ? "sub-tab-item-active"
-                          : "sub-tab-item"
-                      }
+                          ? "bg-white text-[#07315B] font-semibold"
+                          : "bg-transparent text-[#6B6B6B] font-medium hover:text-[#07315B]"
+                      }`}
                     >
                       Cash Performance
                     </button>
@@ -6941,23 +6957,23 @@ interface ReviewPropertyCard {
                         setCashSubTab("operational-efficiency");
                         setSelectedMetric("Property Management");
                       }}
-                      className={
+                      className={`inline-flex items-center justify-center gap-[10px] w-[213px] h-[36px] py-[8px] px-[20px] rounded-[12px] font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] text-center whitespace-nowrap cursor-pointer transition-colors ${
                         cashSubTab === "operational-efficiency"
-                          ? "sub-tab-item-active"
-                          : "sub-tab-item"
-                      }
+                          ? "bg-white text-[#07315B] font-semibold"
+                          : "bg-transparent text-[#6B6B6B] font-medium hover:text-[#07315B]"
+                      }`}
                     >
                       Operational Efficiency
                     </button>
                   </div>
-                  <p className="text-[11.5px] font-semibold text-[#1a1c1e] capitalize mt-2">
+                  <p className="font-['Poppins',sans-serif] text-[12px] font-semibold text-[#1A1C1E] tracking-normal leading-[1.3] [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] capitalize">
                     Select A Category To View Its Dedicated Performance Indicators
                   </p>
                 </div>
 
                 {cashSubTab === "cash-performance" ? (
                   <div>
-                    <h3 className="text-[14px] font-medium text-[#8c949e] tracking-[-0.26px] mb-2.5">
+                    <h3 className="font-['Poppins',sans-serif] text-[16px] font-medium text-[#A0A0A0] leading-[1.4] tracking-[-0.02em] mb-[12px]">
                       1. Cash Performance Metrics
                     </h3>
                     {/* Row 1: 4 Cards (1044:7633) */}
@@ -7018,7 +7034,7 @@ interface ReviewPropertyCard {
                   </div>
                 ) : (
                   <div>
-                    <h3 className="text-[14px] font-medium text-[#8c949e] tracking-[-0.26px] mb-2.5">
+                    <h3 className="font-['Poppins',sans-serif] text-[16px] font-medium text-[#A0A0A0] leading-[1.4] tracking-[-0.02em] mb-[12px]">
                       2. Operational Expense Efficiency
                     </h3>
                     {/* Row 1: 3 Cards (1044:8333) */}
@@ -7073,13 +7089,14 @@ interface ReviewPropertyCard {
                 )}
               </div>
 
-              {/* 2 Charts (768:5704) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
-                {renderNetYieldChart("Debt Amortization & Equity Build-Up", true)}
+              {/* 2 Charts (768:5704 — 568fr / 581fr, height 290px) */}
+              <div className="grid grid-cols-1 lg:grid-cols-[568fr_581fr] gap-[17px]">
+                {renderNetYieldChart("Debt Amortization & Equity Build-Up", true, "cash")}
                 {renderBenchmarkBarChart(
                   "Operational Benchmarks",
                   true,
-                  "/images/cash-management/operational-benchmarks.svg"
+                  "/images/cash-management/operational-benchmarks.svg",
+                  "cash"
                 )}
               </div>
 
@@ -7122,7 +7139,7 @@ interface ReviewPropertyCard {
               sub: string | null,
               iconSrc: string,
               iconSize = 22,
-              valueColorClass = "text-[#0e2841]"
+              valueColorClass = "text-[#1A1C1E]"
             ) => {
               const isSelected = selectedMetric === label;
               return (
@@ -7132,41 +7149,35 @@ interface ReviewPropertyCard {
                   className={`rounded-[11px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border-[0.8px] ${
                     isSelected
                       ? "bg-gradient-to-b from-[#DEECFA] to-[#CDE3F9] border-[#A8C9F2]"
-                      : "bg-[#EFF3F8] border-transparent hover:border-[#D5DFEC]"
+                      : "bg-[#F8F9FB] border-transparent hover:border-[#D5DFEC]"
                   }`}
                 >
-                  <div
-                    className={`border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150 ${
-                      isSelected ? "bg-[#0E2841]" : "bg-white"
-                    }`}
-                  >
+                  <div className="bg-white border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150">
                     <img
                       src={iconSrc}
                       alt={label}
                       width={iconSize}
                       height={iconSize}
-                      className={`shrink-0 object-contain transition-all duration-150 ${
-                        isSelected ? "brightness-0 invert" : ""
-                      }`}
+                      className="shrink-0 object-contain transition-all duration-150"
                     />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
-                    <p className="font-['Poppins',sans-serif] font-medium text-[#1A1C1E] text-[16px] leading-none tracking-normal truncate">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#1A1C1E] text-[16px] leading-none tracking-normal [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] truncate">
                       {label}
                     </p>
                     <p
-                      className={`font-['Poppins',sans-serif] font-bold ${valueColorClass} text-[18px] leading-none tracking-normal mt-[8px]`}
+                      className={`font-['Poppins',sans-serif] font-extrabold ${valueColorClass} text-[14px] leading-none tracking-normal [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] mt-[10px]`}
                     >
                       {value}
                     </p>
                     {sub ? (
                       <>
                         <div
-                          className={`w-full h-[1px] my-[8px] ${
-                            isSelected ? "bg-[#A8C9F2]" : "bg-[#DCE3EC]"
+                          className={`w-full h-[1px] my-[10px] ${
+                            isSelected ? "bg-[#07315B]/30" : "bg-[#DCE3EC]/60"
                           }`}
                         />
-                        <p className="font-['Poppins',sans-serif] font-normal text-[#1A1C1E] text-[14px] leading-none tracking-normal truncate">
+                        <p className="font-['Poppins',sans-serif] font-normal text-[#1A1C1E] text-[14px] leading-none tracking-normal [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] truncate">
                           {sub}
                         </p>
                       </>
@@ -7181,33 +7192,33 @@ interface ReviewPropertyCard {
               {renderCompactPropertyBar()}
 
               {/* Main Card (768:3557 / 768:4107) */}
-              <div className="bg-white rounded-[12px] px-[18px] py-[14px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-3">
-                <div>
-                  <div className="sub-tab-bar">
+              <div className="bg-white rounded-[12px] pt-[10px] pr-[12px] pb-[8px] pl-[10px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] flex flex-col gap-[20px]">
+                <div className="flex flex-col gap-[12px]">
+                  <div className="inline-flex items-center gap-[6px] h-[56px] p-[10px] rounded-[12px] bg-[#F6F8F9] w-fit max-w-full overflow-x-auto">
                     <button
                       type="button"
                       onClick={() => setCapitalSubTab("asset-performance")}
-                      className={
+                      className={`inline-flex items-center justify-center gap-[10px] w-[213px] h-[36px] py-[8px] px-[20px] rounded-[12px] font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] text-center whitespace-nowrap cursor-pointer transition-colors ${
                         capitalSubTab === "asset-performance"
-                          ? "sub-tab-item-active"
-                          : "sub-tab-item"
-                      }
+                          ? "bg-white text-[#07315B] font-semibold"
+                          : "bg-transparent text-[#6B6B6B] font-medium hover:text-[#07315B]"
+                      }`}
                     >
                       Asset Performance
                     </button>
                     <button
                       type="button"
                       onClick={() => setCapitalSubTab("debt-management")}
-                      className={
+                      className={`inline-flex items-center justify-center gap-[10px] w-[213px] h-[36px] py-[8px] px-[20px] rounded-[12px] font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] text-center whitespace-nowrap cursor-pointer transition-colors ${
                         capitalSubTab === "debt-management"
-                          ? "sub-tab-item-active"
-                          : "sub-tab-item"
-                      }
+                          ? "bg-white text-[#07315B] font-semibold"
+                          : "bg-transparent text-[#6B6B6B] font-medium hover:text-[#07315B]"
+                      }`}
                     >
                       Debt Management
                     </button>
                   </div>
-                  <p className="text-[11.5px] font-semibold text-[#1a1c1e] capitalize mt-2">
+                  <p className="font-['Poppins',sans-serif] text-[12px] font-semibold text-[#1A1C1E] tracking-normal leading-[1.3] [text-box-trim:trim-both] [text-box-edge:cap_alphabetic] capitalize">
                     Select A Category To View Its Dedicated Performance
                     Indicators (As Per Cash Management Pattern)
                   </p>
@@ -7333,13 +7344,14 @@ interface ReviewPropertyCard {
                 )}
               </div>
 
-              {/* 2 Charts (579:18295 & 768:4577) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
-                {renderNetYieldChart("Debt Amortization & Equity Build-Up", true)}
+              {/* 2 Charts (579:18295 & 768:4577 — 568fr / 581fr, height 290px) */}
+              <div className="grid grid-cols-1 lg:grid-cols-[568fr_581fr] gap-[17px]">
+                {renderNetYieldChart("Debt Amortization & Equity Build-Up", true, "cash")}
                 {renderBenchmarkBarChart(
                   "Capital Advisory Benchmarks",
                   true,
-                  "/images/cash-management/operational-benchmarks.svg"
+                  "/images/cash-management/operational-benchmarks.svg",
+                  "cash"
                 )}
               </div>
 
@@ -7380,44 +7392,46 @@ interface ReviewPropertyCard {
       {/* TAB 4: INTERACTIVE FUTURE OUTLOOK                                 */}
       {/* ================================================================= */}
       {activeTab === "future-outlook" && (
-        <div className="space-y-2.5 font-['Inter',sans-serif]">
+        <div className="space-y-4 font-['Poppins',sans-serif]">
           {/* Top Subheader: Title on Left, 4 Scenario Controls on Right */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/images/future-outlook/icon-future-outlook.png"
-                alt="Future Outlook"
-                className="w-[38px] h-[38px] object-contain shrink-0"
-              />
+            <div className="flex items-center gap-3">
+              <div className="w-[42px] h-[42px] rounded-[12px] bg-white shadow-[0_2px_10px_rgba(14,40,65,0.06)] flex items-center justify-center shrink-0">
+                <img
+                  src="/images/future-outlook/icon-future-outlook.svg"
+                  alt="Future Outlook"
+                  className="w-[24px] h-[24px] object-contain shrink-0"
+                />
+              </div>
               <div>
-                <h2 className="font-['Poppins',sans-serif] text-[18px] font-bold text-[#0E2841] leading-tight">
+                <h2 className="font-['Poppins',sans-serif] text-[24px] font-semibold text-[#0E2841] leading-[33px] tracking-[-0.64px]">
                   Future Outlook
                 </h2>
-                <p className="text-[11.5px] text-[#475569] mt-0.5">
+                <p className="font-['Poppins',sans-serif] text-[13px] font-normal text-[#293F58] leading-none mt-1">
                   Model your household&apos;s financial future with different scenarios.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               {/* Card 1: Scenario a - current plan */}
               <button
                 type="button"
                 onClick={() => setActiveScenario("a")}
-                className={`px-3 py-1.5 rounded-[9px] text-left transition-all cursor-pointer min-w-[138px] ${
+                className={`px-[17px] h-[59px] rounded-[8px] text-left transition-all cursor-pointer min-w-[184px] flex flex-col justify-center gap-[8px] ${
                   activeScenario === "a"
-                    ? "bg-[#0E2841] text-white shadow-sm border border-[#0E2841]"
-                    : "bg-white border border-[#E2E8F0] text-[#0E2841] hover:border-[#0E2841]"
+                    ? "bg-[#07315B] text-white border border-[#07315B]"
+                    : "bg-white border border-[#CCD5DF] text-[#0E2841] hover:border-[#07315B]"
                 }`}
               >
                 <span
-                  className={`block text-[10.5px] font-medium leading-tight ${
-                    activeScenario === "a" ? "text-white/85" : "text-[#475569]"
+                  className={`block font-['Poppins',sans-serif] text-[12px] font-medium leading-none ${
+                    activeScenario === "a" ? "text-white" : "text-[#293F58]"
                   }`}
                 >
                   Scenario a – current plan
                 </span>
-                <span className="block text-[14px] font-bold mt-0.5 leading-tight tabular-nums">
+                <span className="block font-['Poppins',sans-serif] text-[17px] font-semibold leading-none tabular-nums">
                   {fmtMoney(dataA.projectIncomeTotal)} p.a.
                 </span>
               </button>
@@ -7426,30 +7440,30 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={() => setActiveScenario("b")}
-                className={`px-3 py-1.5 rounded-[9px] text-left transition-all cursor-pointer min-w-[126px] ${
+                className={`px-[17px] h-[59px] rounded-[8px] text-left transition-all cursor-pointer min-w-[154px] flex flex-col justify-center gap-[8px] ${
                   activeScenario === "b"
-                    ? "bg-[#0E2841] text-white shadow-sm border border-[#0E2841]"
-                    : "bg-white border border-[#E2E8F0] text-[#0E2841] hover:border-[#0E2841]"
+                    ? "bg-[#07315B] text-white border border-[#07315B]"
+                    : "bg-white border border-[#CCD5DF] text-[#0E2841] hover:border-[#07315B]"
                 }`}
               >
                 <span
-                  className={`block text-[10.5px] font-medium leading-tight ${
-                    activeScenario === "b" ? "text-white/85" : "text-[#475569]"
+                  className={`block font-['Poppins',sans-serif] text-[12px] font-medium leading-none ${
+                    activeScenario === "b" ? "text-white" : "text-[#293F58]"
                   }`}
                 >
                   Scenario b – what if
                 </span>
-                <span className="block text-[14px] font-bold mt-0.5 leading-tight tabular-nums">
+                <span className="block font-['Poppins',sans-serif] text-[17px] font-semibold leading-none tabular-nums">
                   {fmtMoney(dataB.projectIncomeTotal)} p.a.
                 </span>
               </button>
 
               {/* Card 3: What if surplus */}
-              <div className="px-3 py-1.5 rounded-[9px] bg-[#E5FAF0] border border-[#C6F1DE] text-left min-w-[126px]">
-                <span className="block text-[10.5px] font-medium text-[#047857] leading-tight">
+              <div className="px-[17px] h-[59px] rounded-[8px] bg-[#E0FAF2] border border-[#AFE7D8] text-left min-w-[154px] flex flex-col justify-center gap-[8px]">
+                <span className="block font-['Poppins',sans-serif] text-[12px] font-medium text-[#092444] leading-none">
                   What if surplus
                 </span>
-                <span className="block text-[14px] font-bold text-[#047857] mt-0.5 leading-tight tabular-nums">
+                <span className="block font-['Poppins',sans-serif] text-[17px] font-semibold text-[#008469] leading-none tabular-nums">
                   {surplus >= 0 ? "+" : ""}
                   {fmtMoney(surplus)} p.a.
                 </span>
@@ -7459,13 +7473,13 @@ interface ReviewPropertyCard {
               <button
                 type="button"
                 onClick={handleCopyPlanToWhatIf}
-                className="px-3 py-2 bg-white border border-[#334155]/60 rounded-[9px] flex items-center gap-1.5 text-[11.5px] font-medium text-[#0E2841] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="min-w-[139px] h-[43px] px-3 bg-white border border-[#163957] rounded-[8px] flex items-center justify-center gap-2 font-['Poppins',sans-serif] text-[10px] font-semibold text-[#092444] leading-none hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                 title="Copy current Scenario A levers into Scenario B"
               >
                 <img
-                  src="/images/future-outlook/icon-copy.png"
+                  src="/images/future-outlook/icon-copy.svg"
                   alt=""
-                  className="w-[14px] h-[14px] object-contain shrink-0"
+                  className="w-[12px] h-[15px] object-contain shrink-0"
                 />
                 <span>{copiedToWhatIf ? "Copied!" : "Copy Plan to What If"}</span>
               </button>
@@ -7473,23 +7487,23 @@ interface ReviewPropertyCard {
           </div>
 
           {/* Main 2-Column Grid: LEFT = Dark Navy Chart Card, RIGHT = 3 Asset Assumption Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.06fr_1fr] gap-3.5 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-[600fr_547fr] gap-[18px] items-stretch">
             {/* LEFT COLUMN: Dark Navy Chart Card */}
-            <div className="bg-[#0B233A] rounded-[14px] p-4 text-white flex flex-col justify-between border border-[#173552] shadow-xl h-full">
+            <div className="bg-[#0E2841] rounded-[12px] p-[22px] text-white flex flex-col justify-between shadow-[0_5.14px_15.43px_rgba(13,31,51,0.08)] h-full">
               <div className="flex-1 flex flex-col justify-between">
                 <div>
                   {/* 1. Header Title */}
-                  <div className="text-[13px] font-medium text-white/95 tracking-normal">
+                  <div className="font-['Poppins',sans-serif] text-[13.72px] font-medium text-white leading-none tracking-normal">
                     Projected Income – Scenario {activeScenario.toUpperCase()} ({activeScenario === "a" ? "Current Plan" : "What If"})
                   </div>
 
                   {/* 2. Big Amber/Gold Amount */}
-                  <div className="text-[32px] sm:text-[36px] font-extrabold text-[#E4A84B] tracking-tight leading-none my-1.5 tabular-nums">
+                  <div className="font-['Poppins',sans-serif] text-[34px] sm:text-[38px] font-bold text-[#E4A84B] tracking-tight leading-none mt-2.5 mb-2 tabular-nums">
                     {fmtMoney(futureOutlookData.projectIncomeTotal)}
                   </div>
 
                   {/* 3. Subtitle */}
-                  <p className="text-[11.5px] text-[#B8C7D6] font-normal leading-snug">
+                  <p className="font-['Poppins',sans-serif] text-[11.5px] text-[#B8C7D6] font-normal leading-snug">
                     per year after tax in FY{targetYear} · From total assets of{" "}
                     {fmtMillions(futureOutlookData.totalAssetsAtRetirement)} (in today&apos;s dollars)
                   </p>
@@ -7527,12 +7541,10 @@ interface ReviewPropertyCard {
                       <span className="w-4 h-[2px] bg-[#F5A623] rounded-full inline-block" />
                       <span>Investment net equity</span>
                     </div>
-                    {superForecastsEnabled && (
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-4 h-[2px] bg-[#C061E8] rounded-full inline-block" />
-                        <span>Superannuation</span>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-4 h-[2px] bg-[#C061E8] rounded-full inline-block" />
+                      <span>Superannuation</span>
+                    </div>
                     <div className="flex items-center gap-1.5">
                       <span className="w-4 h-0 border-t-[2px] border-dashed border-[#94A3B8] inline-block" />
                       <span>Target income (goal)</span>
@@ -7555,7 +7567,7 @@ interface ReviewPropertyCard {
                           textAnchor="end"
                           fontSize="16"
                           fill="#94A3B8"
-                          fontFamily="'Inter', sans-serif"
+                          fontFamily="'Poppins', sans-serif"
                         >
                           {tick.val}
                         </text>
@@ -7592,15 +7604,13 @@ interface ReviewPropertyCard {
                     />
 
                     {/* 2. Superannuation Curve (Purple #C061E8) */}
-                    {superForecastsEnabled && (
-                      <path
-                        d={futureOutlookData.pathPurple}
-                        fill="none"
-                        stroke="#C061E8"
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                      />
-                    )}
+                    <path
+                      d={futureOutlookData.pathPurple}
+                      fill="none"
+                      stroke="#C061E8"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
 
                     {/* 3. Investment Net Equity Curve (Orange #F5A623) */}
                     <path
@@ -7649,16 +7659,14 @@ interface ReviewPropertyCard {
                       stroke="#FFFFFF"
                       strokeWidth="3"
                     />
-                    {superForecastsEnabled && (
-                      <circle
-                        cx={futureOutlookData.markerX}
-                        cy={futureOutlookData.markerYPurple}
-                        r="7.5"
-                        fill="#C061E8"
-                        stroke="#FFFFFF"
-                        strokeWidth="3"
-                      />
-                    )}
+                    <circle
+                      cx={futureOutlookData.markerX}
+                      cy={futureOutlookData.markerYPurple}
+                      r="7.5"
+                      fill="#C061E8"
+                      stroke="#FFFFFF"
+                      strokeWidth="3"
+                    />
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTarget}
@@ -7677,7 +7685,7 @@ interface ReviewPropertyCard {
                           textAnchor="middle"
                           fontSize="16"
                           fill="#94A3B8"
-                          fontFamily="'Inter', sans-serif"
+                          fontFamily="'Poppins', sans-serif"
                         >
                           {tick.l1}
                         </text>
@@ -7687,7 +7695,7 @@ interface ReviewPropertyCard {
                           textAnchor="middle"
                           fontSize="16"
                           fill="#94A3B8"
-                          fontFamily="'Inter', sans-serif"
+                          fontFamily="'Poppins', sans-serif"
                         >
                           {tick.l2}
                         </text>
@@ -7698,21 +7706,19 @@ interface ReviewPropertyCard {
               </div>
 
               {/* 9. Bottom Sliders Box inside Dedicated Navy Rounded Container */}
-              <div className="bg-[#0E2942] rounded-[10px] border border-[#22415E] px-3.5 py-2.5 mt-2">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative">
-                  {/* Vertical divider line between the two columns */}
-                  <div className="hidden md:block absolute top-0 bottom-0 left-1/2 w-px bg-[#22415E] -translate-x-1/2" />
+              <div className="bg-[#0E2841] rounded-[10px] border border-[#22415E] px-4 py-3.5 mt-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 relative">
+                  {/* Subtle Vertical Gradient Divider Line between the two columns */}
+                  <div className="hidden md:block absolute top-1 bottom-1 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-white/35 to-transparent" />
 
                   {/* Column 1: Years Until Retirement */}
                   <div className="md:pr-2">
-                    <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-[12px] font-medium text-white/95 tracking-tight">
-                        Years Until Retirement
-                      </span>
-                      <span className="text-[12px] font-bold text-white tracking-tight tabular-nums">
-                        {activeLevers.forecastHorizon} Years
-                      </span>
-                    </div>
+                    <span className="block font-['Poppins',sans-serif] text-[13.72px] font-medium text-white leading-none">
+                      Years Until Retirement
+                    </span>
+                    <span className="block text-right font-['Poppins',sans-serif] text-[13.72px] font-semibold text-white leading-none tabular-nums mt-1.5 mb-3">
+                      {activeLevers.forecastHorizon} Years
+                    </span>
                     <div className="relative flex items-center">
                       <input
                         type="range"
@@ -7724,27 +7730,25 @@ interface ReviewPropertyCard {
                           updateActiveLever("forecastHorizon", Number(e.target.value))
                         }
                         style={{
-                          background: `linear-gradient(to right, #5EEAD4 0%, #5EEAD4 ${
+                          background: `linear-gradient(to right, #8BF2D8 0%, #8BF2D8 ${
                             ((activeLevers.forecastHorizon - 5) / 30) * 100
-                          }%, #2B4761 ${
+                          }%, #3D546B ${
                             ((activeLevers.forecastHorizon - 5) / 30) * 100
-                          }%, #2B4761 100%)`,
+                          }%, #3D546B 100%)`,
                         }}
-                        className="future-outlook-slider w-full h-[7px] rounded-full appearance-none cursor-pointer"
+                        className="future-outlook-slider w-full h-[8px] rounded-full appearance-none cursor-pointer"
                       />
                     </div>
                   </div>
 
                   {/* Column 2: Income Goal (p.a.) */}
                   <div className="md:pl-2">
-                    <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-[12px] font-medium text-white/95 tracking-tight">
-                        Income Goal (p.a.)
-                      </span>
-                      <span className="text-[12px] font-bold text-white tracking-tight tabular-nums">
-                        {fmtMoney(activeLevers.incomeGoal)}
-                      </span>
-                    </div>
+                    <span className="block font-['Poppins',sans-serif] text-[13.72px] font-medium text-white leading-none">
+                      Income Goal (p.a.)
+                    </span>
+                    <span className="block text-right font-['Poppins',sans-serif] text-[13.72px] font-semibold text-white leading-none tabular-nums mt-1.5 mb-3">
+                      {fmtMoney(activeLevers.incomeGoal)}
+                    </span>
                     <div className="relative flex items-center">
                       <input
                         type="range"
@@ -7756,13 +7760,13 @@ interface ReviewPropertyCard {
                           updateActiveLever("incomeGoal", Number(e.target.value))
                         }
                         style={{
-                          background: `linear-gradient(to right, #5EEAD4 0%, #5EEAD4 ${
+                          background: `linear-gradient(to right, #8BF2D8 0%, #8BF2D8 ${
                             ((activeLevers.incomeGoal - 20000) / 120000) * 100
-                          }%, #2B4761 ${
+                          }%, #3D546B ${
                             ((activeLevers.incomeGoal - 20000) / 120000) * 100
-                          }%, #2B4761 100%)`,
+                          }%, #3D546B 100%)`,
                         }}
-                        className="future-outlook-slider w-full h-[7px] rounded-full appearance-none cursor-pointer"
+                        className="future-outlook-slider w-full h-[8px] rounded-full appearance-none cursor-pointer"
                       />
                     </div>
                   </div>
@@ -7771,9 +7775,9 @@ interface ReviewPropertyCard {
             </div>
 
             {/* RIGHT COLUMN: 3 Asset Assumption Cards */}
-            <div className="flex flex-col gap-2.5 h-full justify-between">
+            <div className="flex flex-col gap-4 h-full justify-between">
               {/* Card 1: Home (Owner Occupied) */}
-              <div className="bg-white rounded-[11px] border border-[#C6DAEE] shadow-[0_2px_10px_rgba(14,40,65,0.05)] overflow-hidden flex flex-col">
+              <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#C4DCF3] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
                 <div className="bg-[#EEF5FB] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -7788,7 +7792,7 @@ interface ReviewPropertyCard {
                       <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
                         Home (Owner Occupied)
                       </h3>
-                      <p className="text-[11px] text-[#334155] mt-1 leading-snug">
+                      <p className="text-[10px] font-normal text-[#334155] mt-1.5 leading-none">
                         Current Value:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseHomeVal)}
@@ -7816,10 +7820,10 @@ interface ReviewPropertyCard {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {/* Slider 1: Home growth p.a. */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Home growth p.a.
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.homeGrowthRate.toFixed(1)}%
                       </span>
                       <input
@@ -7850,10 +7854,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 2: Extra repayments */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Extra repayments
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums whitespace-nowrap">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">
                         {fmtMoney(activeLevers.homeExtraRepayment)} p.m.
                       </span>
                       <input
@@ -7881,10 +7885,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 3: Interest Rate */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Interest Rate
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.homeInterestRate.toFixed(2)}%
                       </span>
                       <input
@@ -7915,10 +7919,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 4: Downsize price (today) */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Downsize price (today)
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {fmtMoney(
                           activeLevers.homeDownsizerPrice > 0 &&
                             activeLevers.homeDownsizerPrice <= 2000
@@ -7968,7 +7972,7 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Card 2: Investment Properties */}
-              <div className="bg-white rounded-[11px] border border-[#B1DCD1] shadow-[0_2px_10px_rgba(14,40,65,0.05)] overflow-hidden flex flex-col">
+              <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#B1DCD1] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
                 <div className="bg-[#EFFBF5] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -7983,7 +7987,7 @@ interface ReviewPropertyCard {
                       <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
                         Investment Properties
                       </h3>
-                      <p className="text-[11px] text-[#334155] mt-1 leading-snug">
+                      <p className="text-[10px] font-normal text-[#334155] mt-1.5 leading-none">
                         Total: {futureOutlookData.invPropCount} properties
                         <span className="mx-1.5 text-[#94A3B8]">|</span>
                         Current Value:{" "}
@@ -7991,7 +7995,7 @@ interface ReviewPropertyCard {
                           {fmtMillions(futureOutlookData.baseInvVal)}
                         </span>
                       </p>
-                      <p className="text-[11px] text-[#334155] leading-snug mt-0.5">
+                      <p className="text-[10px] font-normal text-[#334155] leading-none mt-1">
                         Loan Bal:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseInvLoans)}
@@ -8014,10 +8018,10 @@ interface ReviewPropertyCard {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {/* Slider 1: Property growth (CAGR) */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Property growth (CAGR)
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.invGrowthRate.toFixed(1)}%
                       </span>
                       <input
@@ -8048,10 +8052,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 2: Net Yield */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Net Yield
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.invNetYield.toFixed(1)}%
                       </span>
                       <input
@@ -8082,10 +8086,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 3: Interest Rate */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Interest Rate
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.invInterestRate.toFixed(2)}%
                       </span>
                       <input
@@ -8116,10 +8120,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 4: Extra repayments */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Extra repayments
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums whitespace-nowrap">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">
                         {fmtMoney(activeLevers.invExtraRepayment)} p.m.
                       </span>
                       <input
@@ -8148,7 +8152,7 @@ interface ReviewPropertyCard {
 
                   {/* Full-width Dropdown: Additional investment */}
                   <div>
-                    <label className="block text-[11.5px] font-semibold text-[#0B2547] mb-1.5">
+                    <label className="block text-[12px] font-semibold text-[#0B2547] leading-none mb-2">
                       Additional investment
                     </label>
                     <div className="relative">
@@ -8184,10 +8188,9 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Card 3: Superannuation */}
-              {superForecastsEnabled && (
-              <div className="bg-white rounded-[11px] border border-[#DFCFFA] shadow-[0_2px_10px_rgba(14,40,65,0.05)] overflow-hidden flex flex-col">
+              <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#D4C4FF] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#F5EEFD] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="bg-[#F7F1FF] min-h-[73px] rounded-t-[10px] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
                       <img
@@ -8200,7 +8203,7 @@ interface ReviewPropertyCard {
                       <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
                         Superannuation
                       </h3>
-                      <p className="text-[11px] text-[#334155] mt-1 leading-snug">
+                      <p className="text-[10px] font-normal text-[#334155] mt-1.5 leading-none">
                         Current Prop Value:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseSuperPropVal)}
@@ -8211,7 +8214,7 @@ interface ReviewPropertyCard {
                           {fmtMoney(activeLevers.superExtraContrib)} p.m.
                         </span>
                       </p>
-                      <p className="text-[11px] text-[#334155] leading-snug mt-0.5">
+                      <p className="text-[10px] font-normal text-[#334155] leading-none mt-1">
                         Other Invest Bal:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseSuperOtherVal)}
@@ -8234,10 +8237,10 @@ interface ReviewPropertyCard {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Slider 1: Return p.a. */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[12px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Return p.a.
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.superReturnRate.toFixed(1)}%
                       </span>
                       <input
@@ -8268,10 +8271,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 2: Interest Rate */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[12px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Interest Rate
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
                         {activeLevers.superInterestRate.toFixed(2)}%
                       </span>
                       <input
@@ -8302,10 +8305,10 @@ interface ReviewPropertyCard {
 
                     {/* Slider 3: Extra contribution */}
                     <div className="min-w-0">
-                      <span className="block text-[10.5px] font-medium text-[#1E293B] leading-tight whitespace-nowrap truncate">
+                      <span className="block text-[12px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
                         Extra contribution
                       </span>
-                      <span className="block fo-bold-value text-[#0B2547] mt-1.5 mb-2.5 tabular-nums whitespace-nowrap">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">
                         {fmtMoney(activeLevers.superExtraContrib)} p.m.
                       </span>
                       <input
@@ -8333,7 +8336,6 @@ interface ReviewPropertyCard {
                   </div>
                 </div>
               </div>
-              )}
             </div>
           </div>
         </div>
@@ -8807,7 +8809,7 @@ interface ReviewPropertyCard {
 
               {/* Modal Header Title */}
               <div className="shrink-0 px-6 sm:px-7 pt-6 sm:pt-7 pb-4 bg-white">
-                <h2 className="text-center font-['Poppins',sans-serif] font-bold text-[19px] sm:text-[21px] text-[#0E2841] tracking-[-0.02em] pr-8 sm:pr-0">
+                <h2 className="text-center font-['Poppins',sans-serif] font-bold text-[20px] leading-[100%] tracking-[0] text-[#0E2841] pr-8 sm:pr-0">
                   Add Insight &amp; Recommendation{" "}
                   <span className="ml-1">
                     FY
@@ -8835,18 +8837,24 @@ interface ReviewPropertyCard {
                           : "No previous insight"
                       }
                     >
-                      <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
+                      <img
+                        src="/images/ui/chevron-left.svg"
+                        alt="Previous"
+                        width={10}
+                        height={16}
+                        className="w-[10px] h-[16px] shrink-0 object-contain"
+                      />
                     </button>
 
                     <div className="text-center min-w-0 flex-1 px-1">
-                      <p className="font-['Poppins',sans-serif] font-bold text-[14.5px] sm:text-[15.5px] text-[#0E2841] leading-snug">
+                      <p className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[140%] tracking-[-0.02em] text-[#07315B]">
                         Previously Recorded Insights ({bannerCountLabel})
                       </p>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[10.5px] sm:text-[11px] text-[#1A2B3C] leading-[1.45] mt-0.5 truncate">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[10px] leading-[140%] tracking-[-0.02em] text-[#07315B] mt-0.5 truncate">
                         <span>Screen: {bannerScreen}</span>
                         <span className="ml-2.5">Property: {bannerProperty}</span>
                       </p>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[10.5px] sm:text-[11px] text-[#1A2B3C] leading-[1.45] truncate">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[10px] leading-[140%] tracking-[-0.02em] text-[#07315B] truncate">
                         Metric: {bannerMetric}
                       </p>
                     </div>
@@ -8867,7 +8875,13 @@ interface ReviewPropertyCard {
                           : "At latest entry"
                       }
                     >
-                      <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+                      <img
+                        src="/images/ui/chevron-right.svg"
+                        alt="Next"
+                        width={10}
+                        height={16}
+                        className="w-[10px] h-[16px] shrink-0 object-contain"
+                      />
                     </button>
                   </div>
                 </div>
@@ -8883,7 +8897,7 @@ interface ReviewPropertyCard {
                   {/* Row 1: Screen & Property */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                         Screen
                       </label>
                       <input
@@ -8891,19 +8905,19 @@ interface ReviewPropertyCard {
                         value={newInsightScreen}
                         onChange={(e) => setNewInsightScreen(e.target.value)}
                         placeholder="Portfolio Overview"
-                        className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                        className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] placeholder:text-[#BCBCBC] focus:outline-none transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                         Property
                       </label>
                       <div className="relative">
                         <select
                           value={newInsightProperty}
                           onChange={(e) => setNewInsightProperty(e.target.value)}
-                          className={`w-full h-[44px] pl-3.5 pr-9 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] appearance-none focus:outline-none transition-colors cursor-pointer ${
+                          className={`w-full h-[48px] pl-[12px] pr-9 py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] appearance-none focus:outline-none transition-colors cursor-pointer ${
                             !newInsightProperty ? "!text-[#BCBCBC]" : ""
                           }`}
                         >
@@ -8923,7 +8937,7 @@ interface ReviewPropertyCard {
 
                   {/* Row 2: Metric */}
                   <div>
-                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                       Metric
                     </label>
                     <input
@@ -8932,7 +8946,7 @@ interface ReviewPropertyCard {
                       value={newInsightMetric}
                       onChange={(e) => setNewInsightMetric(e.target.value)}
                       placeholder="Gross Yield"
-                      className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                      className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] placeholder:text-[#BCBCBC] focus:outline-none transition-colors"
                     />
                     <datalist id="insight-metric-options">
                       <option value="Gross Yield" />
@@ -8954,13 +8968,13 @@ interface ReviewPropertyCard {
                   {/* Row 3: Management Insight & Priority */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                         Management Insight
                       </label>
                       <button
                         type="button"
                         onClick={() => setNewInsightManagement((prev) => !prev)}
-                        className="input-global w-full h-[44px] px-3.5 rounded-[8px] flex items-center gap-2.5 text-left cursor-pointer transition-colors"
+                        className="input-global w-full h-[48px] px-[12px] py-[10px] rounded-[12px] flex items-center gap-[9.55px] text-left cursor-pointer transition-colors"
                       >
                         <span
                           className={`w-[18px] h-[18px] rounded-[4px] flex items-center justify-center shrink-0 transition-colors ${
@@ -8973,14 +8987,14 @@ interface ReviewPropertyCard {
                             <Check className="w-3 h-3 stroke-[3]" />
                           )}
                         </span>
-                        <span className="font-['Poppins',sans-serif] text-[13.5px] text-[#A3AAB4]">
+                        <span className="font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#BCBCBC]">
                           Add
                         </span>
                       </button>
                     </div>
 
                     <div>
-                      <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                      <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                         Priority
                       </label>
                       <div className="relative">
@@ -8991,7 +9005,7 @@ interface ReviewPropertyCard {
                               e.target.value as "High" | "Medium" | "Low"
                             )
                           }
-                          className="w-full h-[44px] pl-3.5 pr-9 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] appearance-none focus:outline-none transition-colors cursor-pointer"
+                          className="w-full h-[48px] pl-[12px] pr-9 py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] appearance-none focus:outline-none transition-colors cursor-pointer"
                         >
                           <option value="High">High</option>
                           <option value="Medium">Medium</option>
@@ -9003,7 +9017,7 @@ interface ReviewPropertyCard {
 
                   {/* Row 4: Title */}
                   <div>
-                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                       Title
                     </label>
                     <input
@@ -9012,13 +9026,13 @@ interface ReviewPropertyCard {
                       value={newInsightHeading}
                       onChange={(e) => setNewInsightHeading(e.target.value)}
                       placeholder="e.g. Fixed Rate Rollover & Retention Review"
-                      className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                      className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] placeholder:text-[#BCBCBC] focus:outline-none transition-colors"
                     />
                   </div>
 
                   {/* Row 5: Observation */}
                   <div>
-                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                       Observation
                     </label>
                     <input
@@ -9026,13 +9040,13 @@ interface ReviewPropertyCard {
                       value={newInsightObservation}
                       onChange={(e) => setNewInsightObservation(e.target.value)}
                       placeholder="e.g. Fixed Rate Rollover & Retention Review"
-                      className="w-full h-[44px] px-3.5 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors"
+                      className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] placeholder:text-[#BCBCBC] focus:outline-none transition-colors"
                     />
                   </div>
 
                   {/* Row 6: Strategic Recommendation */}
                   <div>
-                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                       Strategic Recommendation
                     </label>
                     <textarea
@@ -9040,13 +9054,13 @@ interface ReviewPropertyCard {
                       value={newInsightRecommendation}
                       onChange={(e) => setNewInsightRecommendation(e.target.value)}
                       placeholder="e.g. Fixed Rate Rollover & Retention Review"
-                      className="w-full min-h-[76px] px-3.5 py-3 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors resize-none"
+                      className="w-full min-h-[76px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[1.4] tracking-[0] placeholder:text-[#BCBCBC] focus:outline-none transition-colors resize-none"
                     />
                   </div>
 
                   {/* Row 7: Potential Strategic Outcome */}
                   <div>
-                    <label className="block font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] mb-1.5">
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-[0] text-[#1A1C1E] mb-2">
                       Potential Strategic Outcome
                     </label>
                     <textarea
@@ -9054,7 +9068,7 @@ interface ReviewPropertyCard {
                       value={newInsightNotes}
                       onChange={(e) => setNewInsightNotes(e.target.value)}
                       placeholder="e.g. Fixed Rate Rollover & Retention Review"
-                      className="w-full min-h-[76px] px-3.5 py-3 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] focus:outline-none transition-colors resize-none"
+                      className="w-full min-h-[76px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[1.4] tracking-[0] placeholder:text-[#BCBCBC] focus:outline-none transition-colors resize-none"
                     />
                   </div>
                 </div>

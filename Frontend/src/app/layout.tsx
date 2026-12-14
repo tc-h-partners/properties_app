@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Familjen_Grotesk, Gantari } from "next/font/google";
+import { Poppins, Inter, Familjen_Grotesk, Gantari } from "next/font/google";
 import RouteProgressBar from "@/components/ui/RouteProgressBar";
 import "./globals.css";
 
@@ -7,6 +7,13 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -35,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable} ${familjenGrotesk.variable} ${gantari.variable}`}>
+    <html lang="en" className={`${poppins.variable} ${inter.variable} ${familjenGrotesk.variable} ${gantari.variable}`}>
       <body className={`${poppins.className} min-h-screen bg-slate-900 font-sans`}>
         <RouteProgressBar />
         {children}
