@@ -235,7 +235,7 @@ function ColumnHeader({
   return (
     <div className="flex items-center gap-[9px] min-h-[60px] py-[12px]">
       <span
-        className={`font-['Poppins',sans-serif] font-medium text-[#acb5bb] text-[14px] leading-[140%] tracking-[-0.02em] text-center ${multiline ? "whitespace-pre-line" : "whitespace-nowrap"
+        className={`font-['Poppins',sans-serif] font-medium text-[#acb5bb] text-[14px] leading-[140%] tracking-[-0.02em] text-left ${multiline ? "whitespace-pre-line" : "whitespace-nowrap"
           }`}
       >
         {label}
@@ -918,7 +918,7 @@ export default function SettingsPage() {
             <>
               {/* Top Super-Title (Figma 922:8247) */}
               <div className="mb-[9px]">
-                <p className="font-['Familjen_Grotesk',sans-serif] font-semibold text-[#1a1c1e] text-[16px] tracking-[0.08px] leading-normal">
+                <p className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[16px] tracking-[0.005em] leading-none">
                   Institutional Governance &amp; Parameters
                 </p>
               </div>
@@ -928,7 +928,7 @@ export default function SettingsPage() {
                 <h1 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[24px] leading-[33px] tracking-[-0.64px]">
                   System Settings
                 </h1>
-                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[33px] tracking-[-0.64px]">
+                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[33px] tracking-normal">
                   Central governance for annual benchmark values, metric charting
                   associations, and PICFO formula definitions.
                 </p>
@@ -1029,7 +1029,7 @@ export default function SettingsPage() {
                       <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – Benchmark / Metric Associations
                       </h2>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[30px] tracking-[-0.48px]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[1.4] tracking-normal">
                         Connect benchmark measures to the relevant PICFO metrics and
                         decide which benchmarks appear in the Financial Data Input –
                         Market Data screen.
@@ -1046,7 +1046,7 @@ export default function SettingsPage() {
                         setBmMultiDropdownOpen(false);
                         setShowAddBenchmarkModal(true);
                       }}
-                      className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-[20px] h-[40px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                      className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal px-[20px] min-w-[143px] h-[38px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                     >
                       +Add Benchmark
                     </button>
@@ -1119,15 +1119,15 @@ export default function SettingsPage() {
                                       );
                                     }
                                   }}
-                                  className="bg-white border border-[#ebebeb] rounded-[6.569px] pl-[9.85px] pr-[6.57px] py-[6.57px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] min-h-[50px] w-[172px] flex items-center justify-between gap-[6px] cursor-pointer hover:border-[#d0d5dd] transition-colors"
+                                  className="bg-white border-[0.82px] border-[#ebebeb] rounded-[6.57px] pl-[9px] pr-[6.57px] py-[6.57px] shadow-[0px_0.821px_1.642px_0px_rgba(10,13,20,0.03)] min-h-[50px] min-w-[151px] w-[151px] flex items-center justify-between gap-[6px] cursor-pointer hover:border-[#d0d5dd] transition-colors"
                                 >
                                   <div className="flex flex-col gap-[4px] items-start min-w-0 flex-1">
                                     {row.picfoMetrics.map((mName) => (
                                       <span
                                         key={mName}
-                                        className="bg-[#d9d9d9]/[0.69] rounded-[3.563px] px-[6px] py-[2px] inline-flex items-center justify-between gap-[5px] max-w-full"
+                                        className="bg-[#d9d9d9]/[0.69] rounded-[3.563px] px-[6px] h-[15.44px] min-w-[102.13px] w-full inline-flex items-center justify-between gap-[5px] max-w-full"
                                       >
-                                        <span className="font-['Poppins',sans-serif] font-normal text-[#423b3b] text-[8.5px] leading-[1.35] truncate">
+                                        <span className="font-['Poppins',sans-serif] font-normal text-[#423b3b] text-[8px] leading-none tracking-normal truncate">
                                           {mName}
                                         </span>
                                         <button
@@ -1142,23 +1142,23 @@ export default function SettingsPage() {
                                           <img
                                             src="/images/settings/chip-close.svg"
                                             alt="×"
-                                            width={9.5}
-                                            height={9.5}
-                                            className="w-[9.5px] h-[9.5px]"
+                                            width={10}
+                                            height={10}
+                                            className="w-[10px] h-[10px]"
                                           />
                                         </button>
                                       </span>
                                     ))}
-                                    <span className="bg-[#d9d9d9]/[0.69] rounded-[3.563px] px-[6px] py-[2px] inline-flex items-center justify-between gap-[5px] max-w-full">
-                                      <span className="font-['Poppins',sans-serif] font-normal text-[#423b3b] text-[8.5px] leading-[1.35] whitespace-nowrap">
+                                    <span className="bg-[#d9d9d9]/[0.69] rounded-[3.563px] px-[6px] h-[15.44px] min-w-[102.13px] w-full inline-flex items-center justify-between gap-[5px] max-w-full">
+                                      <span className="font-['Poppins',sans-serif] font-normal text-[#423b3b] text-[8px] leading-none tracking-normal whitespace-nowrap truncate">
                                         Select PICFO Metrics
                                       </span>
                                       <img
                                         src="/images/settings/chip-close.svg"
                                         alt=""
-                                        width={9.5}
-                                        height={9.5}
-                                        className="w-[9.5px] h-[9.5px] shrink-0 opacity-75"
+                                        width={10}
+                                        height={10}
+                                        className="w-[10px] h-[10px] shrink-0 opacity-75"
                                       />
                                     </span>
                                   </div>
@@ -1291,10 +1291,10 @@ export default function SettingsPage() {
                 <>
                   <div className="py-[10px] w-full">
                     <div className="max-w-[740px]">
-                      <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
+                      <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – Annual Benchmark Data
                       </h2>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[30px] tracking-[-0.48px]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[1.4] tracking-normal">
                         Manage annual benchmark values and their historical
                         financial-year data across equity indexes, property rental
                         yields, and compounding capital returns.
@@ -1370,11 +1370,11 @@ export default function SettingsPage() {
               {activeTab === "metrics" && (
                 <>
                   <div className="py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
-                    <div className="max-w-[780px]">
+                    <div className="max-w-[750px]">
                       <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – PICFO Metrics
                       </h2>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[30px] tracking-[-0.48px]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[1.35] tracking-normal">
                         Define standard Property Investor CFO metrics, strategic
                         definitions, and mathematical calculation formulas.
                       </p>
@@ -1390,7 +1390,7 @@ export default function SettingsPage() {
                         setMetricCategoryInput("Property Yield");
                         setShowAddMetricModal(true);
                       }}
-                      className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-[20px] h-[40px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                      className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal px-[15px] min-w-[143px] h-[38px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                     >
                       +Add PICFO Metric
                     </button>
@@ -1507,10 +1507,10 @@ export default function SettingsPage() {
                 <>
                   <div className="py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
                     <div className="max-w-[1100px]">
-                      <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
+                      <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – Adviser Management
                       </h2>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#7A8699] text-[14.5px] leading-[24px]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[1.4] tracking-normal">
                         Configure advisory practitioners and roles. The first adviser in this list automatically defaults as the assigned adviser on the Add New Household screen.
                       </p>
                     </div>
@@ -1741,7 +1741,7 @@ export default function SettingsPage() {
                       <div>
                         {/* Card Header & Number Badge */}
                         <div className="flex items-center justify-between gap-2 pt-[6px]">
-                          <h4 className="font-['Poppins',sans-serif] font-bold text-[#0f172a] text-[17px] leading-[22px]">
+                          <h4 className="font-['Poppins',sans-serif] font-bold text-[#0f172a] text-[17px] leading-[22px] tracking-normal">
                             {title}
                           </h4>
                           <span className="w-[22px] h-[22px] rounded-[4px] bg-[#f1f7ff] border border-[#bfd5ff] flex items-center justify-center font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[11px] shrink-0">
@@ -1789,7 +1789,7 @@ export default function SettingsPage() {
                                     className="flex-1 min-w-0 bg-white border border-[#07315b] rounded-[6px] px-2 py-0.5 font-['Poppins',sans-serif] text-[13.5px] text-[#112341] focus:outline-none"
                                   />
                                 ) : (
-                                  <span className="font-['Poppins',sans-serif] font-normal text-[#112341] text-[14px] leading-[18px] truncate">
+                                  <span className="font-['Poppins',sans-serif] font-normal text-[#112341] text-[14px] leading-[18px] tracking-normal truncate">
                                     {opt}
                                   </span>
                                 )}
@@ -1903,28 +1903,32 @@ export default function SettingsPage() {
 
                 return (
                   <div className="space-y-[26px] w-full">
-                    {/* Header with Uploaded 44x44 Navy Checklist Badge Icon */}
+                    {/* Header with 44x44 Navy Checklist Badge Icon */}
                     <div className="flex items-start gap-[14px]">
-                      <img
-                        src="/images/settings/future-outlook-badge.png"
-                        alt="Dropdown Selections"
-                        width={44}
-                        height={44}
-                        className="w-[44px] h-[44px] rounded-[13px] shrink-0 mt-[1px]"
-                      />
+                      <div className="w-[44px] h-[44px] rounded-[13px] bg-[#07315b] flex items-center justify-center shrink-0 mt-[1px]">
+                        <img
+                          src="/images/settings/list-icon.svg"
+                          alt="Dropdown Selections"
+                          width={23}
+                          height={23}
+                          className="w-[23px] h-[23px]"
+                        />
+                      </div>
                       <div>
-                        <h2 className="font-['Poppins',sans-serif] font-bold text-[22px] leading-[30px] text-[#07315b]">
+                        <h2 className="font-['Poppins',sans-serif] font-bold text-[22px] leading-[30px] tracking-normal text-[#07315b]">
                           Dropdown Selections
                         </h2>
-                        <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[20px] text-[#526984] mt-[2px]">
+                        <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[17px] tracking-normal text-[#526984] mt-[4px]">
                           Central governance for Property and Loan dropdown options.
-                          Any option added or updated here immediately
+                          Any option added or updated here immediately updates the
+                          corresponding forms across the application.
                         </p>
                       </div>
                     </div>
 
                     {/* Section 1: 1. Property (Figma 1405:12990) */}
-                    <div className="bg-[#fafdff] border border-[#bdd5ff] rounded-[18px] overflow-hidden w-full">
+                    <div className="bg-white rounded-[10px] py-[18px] w-full">
+                      <div className="bg-[#fafdff] border border-[#bdd5ff] rounded-[18px] overflow-hidden w-full">
                       <div className="bg-[#07315b] min-h-[80px] px-[27px] py-[16px] flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-[14px]">
                           <div className="w-[40px] h-[40px] rounded-[13px] bg-[#fafdff] flex items-center justify-center shrink-0">
@@ -1937,18 +1941,18 @@ export default function SettingsPage() {
                             />
                           </div>
                           <div>
-                            <h3 className="font-['Poppins',sans-serif] font-bold text-[21px] leading-[27px] text-white">
+                            <h3 className="font-[family-name:var(--font-source-sans-pro)] font-bold text-[21px] leading-[27px] tracking-normal text-white">
                               1. Property
                             </h3>
-                            <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[18px] text-white/95">
+                            <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[18px] tracking-normal text-white">
                               Dropdown options available across Property Data and
                               Property Setup forms in all households.
                             </p>
                           </div>
                         </div>
 
-                        <div className="bg-[#1b5188] border border-white/[0.08] rounded-[9px] h-[29px] px-[16px] inline-flex items-center justify-center shrink-0">
-                          <span className="font-['Poppins',sans-serif] font-medium text-[12px] text-white whitespace-nowrap">
+                        <div className="bg-[#1b5188] border border-white/[0.08] rounded-[9px] h-[29px] px-[15px] inline-flex items-center justify-center shrink-0">
+                          <span className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[17px] tracking-normal text-white whitespace-nowrap">
                             2 Dropdown Categories
                           </span>
                         </div>
@@ -1971,6 +1975,7 @@ export default function SettingsPage() {
                         )}
                       </div>
                     </div>
+                    </div>
 
                     {/* Section 2: 2. Loan (Figma 1405:13388) */}
                     <div className="bg-[#fffdf9] border border-[#ffd1aa]/60 rounded-[18px] overflow-hidden w-full">
@@ -1986,18 +1991,18 @@ export default function SettingsPage() {
                             />
                           </div>
                           <div>
-                            <h3 className="font-['Poppins',sans-serif] font-bold text-[21px] leading-[27px] text-white">
+                            <h3 className="font-[family-name:var(--font-source-sans-pro)] font-bold text-[21px] leading-[27px] tracking-normal text-white">
                               2. Loan
                             </h3>
-                            <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[18px] text-white/95">
+                            <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[18px] tracking-normal text-white">
                               Dropdown options available across Property Data and
                               Property Setup forms in all households.
                             </p>
                           </div>
                         </div>
 
-                        <div className="bg-[#f0aa39] border border-white/[0.27] rounded-[9px] h-[29px] px-[16px] inline-flex items-center justify-center shrink-0">
-                          <span className="font-['Poppins',sans-serif] font-medium text-[12px] text-white whitespace-nowrap">
+                        <div className="bg-[#f0aa39] border border-white/[0.27] rounded-[9px] h-[29px] px-[15px] inline-flex items-center justify-center shrink-0">
+                          <span className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[17px] tracking-normal text-white whitespace-nowrap">
                             6 Dropdown Categories
                           </span>
                         </div>
@@ -2057,6 +2062,18 @@ export default function SettingsPage() {
               {/* ========================================================================= */}
               {activeTab === "compliance" && (
                 <div className="w-full space-y-[20px]">
+                  <div className="py-[10px] w-full">
+                    <div className="max-w-[750px]">
+                      <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
+                        System Settings – Compliance &amp; Market Content
+                      </h2>
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[16px] leading-[1.35] tracking-normal">
+                        Configure Super Forecasts visibility and manage the master
+                        compliance disclaimer and client acknowledgment framework.
+                      </p>
+                    </div>
+                  </div>
+
                   {/* Super Forecasts Standalone Banner Card */}
                   <div className="bg-[#F0F6FC] rounded-[12px] px-[22px] py-[18px] border border-[#DCE8F5] flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
@@ -2068,17 +2085,17 @@ export default function SettingsPage() {
                         />
                       </div>
                       <div className="min-w-0 space-y-2">
-                        <h3 className="sf-banner-title text-[#07315b]">
+                        <h3 className="sf-banner-title text-[#071d3d]">
                           Super Forecasts
                         </h3>
-                        <p className="sf-banner-subtitle text-[#334155]">
+                        <p className="sf-banner-subtitle text-[#071d3d]">
                           Control whether Super Forecasts are included in financial projections and reports.
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3.5 shrink-0">
-                      <span className="font-['Poppins',sans-serif] font-bold text-[#07315b] text-[13.5px]">
+                      <span className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[16px] leading-none tracking-normal">
                         Enable Super Forecasts
                       </span>
                       <button
@@ -2120,7 +2137,7 @@ export default function SettingsPage() {
                         />
                       </button>
                       <span
-                        className={`inline-flex items-center justify-center w-[49px] h-[31px] rounded-[8px] font-['Poppins',sans-serif] font-bold text-[13px] select-none transition-colors ${
+                        className={`inline-flex items-center justify-center w-[49px] h-[31px] rounded-[8px] font-['Poppins',sans-serif] font-bold text-[13.5px] leading-none tracking-normal select-none transition-colors ${
                           complianceSettings.superForecastsEnabled !== false
                             ? "bg-[#CBEDDF] text-[#007740]"
                             : "bg-[#E2E8F0] text-[#475569]"
@@ -2138,10 +2155,10 @@ export default function SettingsPage() {
                   {/* Top Header Row */}
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <h2 className="font-['Poppins',sans-serif] font-bold text-[#07315b] text-[18px] leading-[1.7]">
+                      <h2 className="font-['Poppins',sans-serif] font-bold text-[#07315b] text-[18px] leading-[1.9] tracking-normal">
                         Master Compliance Framework &amp; Versioning
                       </h2>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#07315b] text-[12px] leading-[1.7]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#07315b] text-[12px] leading-[1.9] tracking-normal">
                         Governs the mandatory disclaimer and client acknowledgment
                         declaration presented across all Executive Reports.
                       </p>
@@ -2173,7 +2190,7 @@ export default function SettingsPage() {
                         );
                         setTimeout(() => setComplianceSaveMsg(""), 3000);
                       }}
-                      className="bg-[#07315b] hover:bg-[#0e2841] text-white font-['Poppins',sans-serif] font-medium text-[12px] h-[40px] px-[24px] rounded-[8px] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                      className="bg-[#07315b] hover:bg-[#0e2841] text-white font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal text-center w-[212px] h-[38px] rounded-[7px] py-[6px] px-[16px] flex items-center justify-center gap-[10px] shrink-0 cursor-pointer transition-colors whitespace-nowrap"
                     >
                       Update Compliance Version
                     </button>
@@ -2188,7 +2205,7 @@ export default function SettingsPage() {
                   {/* Compliance Content Card */}
                   <div className="bg-[#f0f4f8] rounded-[10px] px-[18px] pt-[18px] pb-[20px] space-y-[14px]">
                     {/* Version Number */}
-                    <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[14px] leading-normal">
+                    <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[14px] leading-none tracking-normal">
                       {complianceVersion}
                     </p>
 
@@ -2250,7 +2267,7 @@ export default function SettingsPage() {
                         className="w-full bg-white border border-[#dedede] rounded-[8px] p-3 font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-[1.6] focus:outline-none focus:border-[#07315b]"
                       />
                     ) : (
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#8b8585] text-[14px] leading-[1.6]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#8b8585] text-[14px] leading-[1.5] tracking-normal">
                         {complianceDisclaimer}
                       </p>
                     )}
@@ -2265,7 +2282,7 @@ export default function SettingsPage() {
                           className="w-full bg-[#0a3c6e] border border-white/25 rounded-[8px] p-3 font-['Poppins',sans-serif] font-medium text-white text-[14px] leading-[1.6] focus:outline-none focus:border-white"
                         />
                       ) : (
-                        <p className="font-['Poppins',sans-serif] font-normal text-[#e5ebf2] text-[13.5px] leading-[1.65]">
+                        <p className="font-['Poppins',sans-serif] font-medium text-[#bcbcbc] text-[14px] leading-[1.55] tracking-normal">
                           {complianceNotice}
                         </p>
                       )}
@@ -2283,7 +2300,7 @@ export default function SettingsPage() {
                         className="w-full bg-white border border-[#dedede] rounded-[8px] px-3 py-1.5 font-['Poppins',sans-serif] font-bold text-[#1a1c1e] text-[14px] focus:outline-none focus:border-[#07315b]"
                       />
                     ) : (
-                      <p className="font-['Poppins',sans-serif] font-bold text-[#8b8585] text-[14px] leading-normal">
+                      <p className="font-['Poppins',sans-serif] font-bold text-[#8b8585] text-[14px] leading-none tracking-normal">
                         {complianceFooterNote}
                       </p>
                     )}
@@ -2300,20 +2317,22 @@ export default function SettingsPage() {
                   onSubmit={handleSaveFutureOutlookAssumptions}
                   className="space-y-[30px] w-full"
                 >
-                  {/* Header with Uploaded 44x44 Navy Checklist Badge Icon */}
+                  {/* Header with 44x44 Navy Checklist Badge Icon */}
                   <div className="flex items-start gap-[14px]">
-                    <img
-                      src="/images/settings/future-outlook-badge.png"
-                      alt="Future Outlook Settings"
-                      width={44}
-                      height={44}
-                      className="w-[44px] h-[44px] rounded-[13px] shrink-0 mt-[1px]"
-                    />
+                    <div className="w-[44px] h-[44px] rounded-[13px] bg-[#07315b] flex items-center justify-center shrink-0 mt-[1px]">
+                      <img
+                        src="/images/settings/list-icon.svg"
+                        alt="Future Outlook Settings"
+                        width={23}
+                        height={23}
+                        className="w-[23px] h-[23px]"
+                      />
+                    </div>
                     <div>
-                      <h2 className="font-['Poppins',sans-serif] font-bold text-[22px] leading-[30px] text-[#07315b]">
+                      <h2 className="font-['Poppins',sans-serif] font-bold text-[22px] leading-[30px] tracking-normal text-[#07315b]">
                         Future Outlook Settings
                       </h2>
-                      <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[20px] text-[#526984] mt-[2px]">
+                      <p className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[17px] tracking-normal text-[#526984] mt-[4px]">
                         Centrally configure Interactive Future Outlook slider bounds,
                         taxation/CGT assumptions, and Superannuation projection
                         visibility.
@@ -2330,10 +2349,10 @@ export default function SettingsPage() {
                   {/* Section 1: Slider Ranges (Assumptions) (Figma 1407:14516) */}
                   <div className="bg-white rounded-[10px] py-[18px] w-full">
                     <div className="py-[10px] mb-[8px]">
-                      <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
+                      <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.02em]">
                         Slider Ranges (Assumptions)
                       </h3>
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[12px] leading-[1.9] tracking-[-0.36px]">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[12px] leading-[1.9] tracking-[-0.02em]">
                         Define minimum (Low) and maximum (High) bounds applied to
                         Interactive Future Outlook modelling sliders
                       </p>
@@ -2370,7 +2389,7 @@ export default function SettingsPage() {
                                     )
                                   )
                                 }
-                                className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12.5px] text-[#8c95a3] focus:text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
+                                className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal !text-[#bcbcbc] focus:!text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
                               />
                             </div>
                             <div>
@@ -2386,7 +2405,7 @@ export default function SettingsPage() {
                                     )
                                   )
                                 }
-                                className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12.5px] text-[#8c95a3] focus:text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
+                                className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal !text-[#bcbcbc] focus:!text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
                               />
                             </div>
                           </div>
@@ -2399,10 +2418,10 @@ export default function SettingsPage() {
                   <div className="bg-white rounded-[10px] py-[18px] w-full">
                     <div className="py-[10px] mb-[8px] flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.36px]">
+                        <h3 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[18px] leading-[1.9] tracking-[-0.02em]">
                           Other Assumptions
                         </h3>
-                        <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[12px] leading-[1.9] tracking-[-0.36px]">
+                        <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[12px] leading-[1.9] tracking-[-0.02em]">
                           Central asset return, taxation, and CGT discount parameters
                         </p>
                       </div>
@@ -2419,7 +2438,7 @@ export default function SettingsPage() {
                             },
                           ])
                         }
-                        className="bg-[#07315b] hover:bg-[#0e2841] text-white font-['Poppins',sans-serif] font-semibold text-[14px] h-[40px] px-[24px] min-w-[190px] rounded-[8px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="bg-[#07315b] hover:bg-[#0e2841] text-white font-['Poppins',sans-serif] font-semibold text-[14px] w-[202px] h-[38px] pt-[6px] pr-[13px] pb-[6px] pl-[29px] gap-[10px] rounded-[7px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       >
                         +Add Assumption
                       </button>
@@ -2469,7 +2488,7 @@ export default function SettingsPage() {
                                     )
                                   )
                                 }
-                                className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12.5px] text-[#8c95a3] focus:text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
+                                className="h-[40px] w-[136px] bg-[#f8f9fa] border border-[#e0e3e7] rounded-[8px] px-[12px] font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal !text-[#bcbcbc] focus:!text-[#1a1c1e] focus:bg-white focus:border-[#07315b] focus:outline-none transition-colors"
                               />
                             </div>
                             <div className="flex items-center justify-start pl-[4px]">
@@ -2906,7 +2925,7 @@ export default function SettingsPage() {
             <form onSubmit={handleSavePicfoMetric} className="space-y-[28px]">
               {/* Metric Name */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] leading-none tracking-normal mb-[10px]">
                   Metric Name
                 </label>
                 <input
@@ -2921,7 +2940,7 @@ export default function SettingsPage() {
 
               {/* Definition & Strategic Purpose */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] leading-none tracking-normal mb-[10px]">
                   Definition &amp; Strategic Purpose{" "}
                   <span className="text-[#bcbcbc] ml-1">*</span>
                 </label>
@@ -2937,7 +2956,7 @@ export default function SettingsPage() {
 
               {/* Calculation Formula */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] leading-none tracking-normal mb-[10px]">
                   Calculation Formula{" "}
                   <span className="text-[#bcbcbc] ml-1">*</span>
                 </label>
@@ -2953,13 +2972,19 @@ export default function SettingsPage() {
 
               {/* Category */}
               <div>
-                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] mb-[10px]">
+                <label className="block font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[15px] leading-none tracking-normal mb-[10px]">
                   Category <span className="text-[#bcbcbc] ml-1">*</span>
                 </label>
                 <div className="relative">
                   <select
                     value={metricCategoryInput}
                     onChange={(e) => setMetricCategoryInput(e.target.value)}
+                    style={{
+                      backgroundImage: 'url("/images/settings/select-chevron.svg")',
+                      backgroundRepeat: "no-repeat",
+                      backgroundPosition: "right 14px center",
+                      backgroundSize: "14px 7px",
+                    }}
                     className="w-full h-[48px] px-[12px] pr-[40px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] focus:outline-none appearance-none cursor-pointer"
                   >
                     <option value="Property Yield">Property Yield</option>

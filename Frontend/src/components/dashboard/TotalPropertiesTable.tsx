@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { updatePropertyApi } from "@/lib/api";
 
 export interface PropertyItem {
@@ -306,8 +306,13 @@ export default function TotalPropertiesTable({
                 />
                 <span className="truncate">{selectedFy}</span>
               </span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 text-[#0E2841] shrink-0 transition-transform ${
+              <img
+                src="/images/ui/dropdown-chevron.svg"
+                alt=""
+                aria-hidden="true"
+                width={12}
+                height={7}
+                className={`w-[12px] h-[7px] shrink-0 object-contain transition-transform ${
                   fyDropdownOpen ? "rotate-180" : ""
                 }`}
               />
@@ -471,6 +476,12 @@ export default function TotalPropertiesTable({
                       <select
                         value={row.financialYear || "FY 2026"}
                         onChange={(e) => handleYearChange(row.id, e.target.value)}
+                        style={{
+                          backgroundImage: 'url("/images/ui/dropdown-chevron.svg")',
+                          backgroundRepeat: "no-repeat",
+                          backgroundPosition: "right 12px center",
+                          backgroundSize: "12px 7px",
+                        }}
                         className="w-full appearance-none bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-[8px] h-[36px] px-3 pr-8 text-[12.5px] text-[#334155] font-normal focus:outline-none focus:border-[#0E2841] focus:bg-white cursor-pointer transition-colors"
                       >
                         {getFyOptionsForRow(row.financialYear).map((fy) => (
@@ -479,7 +490,6 @@ export default function TotalPropertiesTable({
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#64748B] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
                   </td>
 

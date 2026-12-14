@@ -530,10 +530,12 @@ export default function HouseholdPage() {
 
                   <div className="bg-[#F2F1F2] w-[231px] h-[41px] pl-[11px] pr-[20px] py-[12px] rounded-[8px] flex items-center gap-[9px] shrink-0">
                     <img
-                      src="/images/ui/search-icon.png"
+                      src="/images/ui/search-icon.svg"
                       alt=""
                       aria-hidden="true"
-                      className="w-[20px] h-[20px] object-contain shrink-0 pointer-events-none"
+                      width={24}
+                      height={24}
+                      className="w-[24px] h-[24px] object-contain shrink-0 pointer-events-none"
                     />
                     <input
                       type="text"

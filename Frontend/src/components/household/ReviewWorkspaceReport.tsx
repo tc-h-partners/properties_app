@@ -2627,7 +2627,7 @@ interface ReviewPropertyCard {
       const superAvailableMonthlyCash = Math.max(0, superPropMonthlyCashFlow + cS);
 
       // Monthly simulation across max(T, 20) years (and slightly beyond for smooth chart)
-      const maxSimYears = Math.max(T, 20);
+      const maxSimYears = Math.max(Math.ceil(T * 1.12), 23);
       let ooDebt = baseHomeLoans;
       let invDebt = baseInvLoans;
       let superPropVal = baseSuperPropVal;
@@ -2868,19 +2868,22 @@ interface ReviewPropertyCard {
         return d;
       };
 
-      const ptsTeal = tickYears.map((yr) => ({
+      const curveTailYr = chartMaxX * 1.11;
+      const curveYears = [...tickYears, curveTailYr];
+
+      const ptsTeal = curveYears.map((yr) => ({
         x: xForT(yr),
         y: yForVal(getSnapAt(yr).hEquity),
       }));
-      const ptsOrange = tickYears.map((yr) => ({
+      const ptsOrange = curveYears.map((yr) => ({
         x: xForT(yr),
         y: yForVal(getSnapAt(yr).iEquity),
       }));
-      const ptsPurple = tickYears.map((yr) => ({
+      const ptsPurple = curveYears.map((yr) => ({
         x: xForT(yr),
         y: yForVal(getSnapAt(yr).sNet),
       }));
-      const ptsTarget = tickYears.map((yr) => ({
+      const ptsTarget = curveYears.map((yr) => ({
         x: xForT(yr),
         y: yForVal(
           targetCapitalNeeded * (0.35 + 0.65 * (yr / Math.max(1, chartMaxX)))
@@ -7532,21 +7535,37 @@ interface ReviewPropertyCard {
                   <div className="w-full h-px bg-[#1E3B56] my-2" />
 
                   {/* 7. Legend Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#CBD5E1] mb-1 select-none">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-4 h-[2px] bg-[#28CBAD] rounded-full inline-block" />
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 font-['Poppins',sans-serif] text-[9.83px] font-normal leading-none tracking-normal text-white mt-2.5 mb-2 select-none">
+                    <div className="flex items-center gap-[8px]">
+                      <span className="w-[14.57px] h-[3.43px] bg-[#29CFAF] rounded-full inline-block shrink-0" />
                       <span>Home equity</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-4 h-[2px] bg-[#F5A623] rounded-full inline-block" />
+                    <div className="flex items-center gap-[8px]">
+                      <span className="w-[14.57px] h-[3.43px] bg-[#FFAA25] rounded-full inline-block shrink-0" />
                       <span>Investment net equity</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-4 h-[2px] bg-[#C061E8] rounded-full inline-block" />
+                    <div className="flex items-center gap-[8px]">
+                      <span className="w-[14.57px] h-[3.43px] bg-[#C961E7] rounded-full inline-block shrink-0" />
                       <span>Superannuation</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-4 h-0 border-t-[2px] border-dashed border-[#94A3B8] inline-block" />
+                    <div className="flex items-center gap-[8px]">
+                      <svg
+                        width="15"
+                        height="2"
+                        viewBox="0 0 15 2"
+                        className="shrink-0"
+                        aria-hidden="true"
+                      >
+                        <line
+                          x1="0"
+                          y1="1"
+                          x2="15"
+                          y2="1"
+                          stroke="#A9B5C3"
+                          strokeWidth="1.71"
+                          strokeDasharray="6 4"
+                        />
+                      </svg>
                       <span>Target income (goal)</span>
                     </div>
                   </div>
@@ -7562,11 +7581,12 @@ interface ReviewPropertyCard {
                     {futureOutlookData.yTicks.map((tick) => (
                       <g key={tick.val}>
                         <text
-                          x="72"
-                          y={tick.y + 5}
+                          x="74"
+                          y={tick.y + 6}
                           textAnchor="end"
-                          fontSize="16"
-                          fill="#94A3B8"
+                          fontSize="18.5"
+                          fontWeight="400"
+                          fill="#FFFFFF"
                           fontFamily="'Poppins', sans-serif"
                         >
                           {tick.val}
@@ -7576,8 +7596,12 @@ interface ReviewPropertyCard {
                           x2="890"
                           y1={tick.y}
                           y2={tick.y}
-                          stroke="#1D3A54"
-                          strokeWidth="1.2"
+                          stroke={
+                            tick.val === "$0"
+                              ? "rgba(255, 255, 255, 0.45)"
+                              : "rgba(255, 255, 255, 0.14)"
+                          }
+                          strokeWidth={tick.val === "$0" ? "1.4" : "1"}
                         />
                       </g>
                     ))}
@@ -7588,45 +7612,44 @@ interface ReviewPropertyCard {
                       x2="85"
                       y1="25"
                       y2="275"
-                      stroke="#244462"
-                      strokeWidth="1.5"
+                      stroke="rgba(255, 255, 255, 0.22)"
+                      strokeWidth="1.2"
                     />
 
-                    {/* 1. Target Income Dashed Line */}
+                    {/* 1. Target Income Dashed Line (#A9B5C3) */}
                     <path
                       d={futureOutlookData.pathTarget}
                       fill="none"
-                      stroke="#CBD5E1"
-                      strokeWidth="2.5"
-                      strokeDasharray="7 7"
-                      strokeOpacity="0.85"
-                      strokeLinecap="round"
+                      stroke="#A9B5C3"
+                      strokeWidth="2.8"
+                      strokeDasharray="10 7"
+                      strokeLinecap="butt"
                     />
 
-                    {/* 2. Superannuation Curve (Purple #C061E8) */}
+                    {/* 2. Superannuation Curve (Purple #C961E7) */}
                     <path
                       d={futureOutlookData.pathPurple}
                       fill="none"
-                      stroke="#C061E8"
-                      strokeWidth="3.5"
+                      stroke="#C961E7"
+                      strokeWidth="4"
                       strokeLinecap="round"
                     />
 
-                    {/* 3. Investment Net Equity Curve (Orange #F5A623) */}
+                    {/* 3. Investment Net Equity Curve (Orange #FFAA25) */}
                     <path
                       d={futureOutlookData.pathOrange}
                       fill="none"
-                      stroke="#F5A623"
-                      strokeWidth="3.5"
+                      stroke="#FFAA25"
+                      strokeWidth="4"
                       strokeLinecap="round"
                     />
 
-                    {/* 4. Home Equity Curve (Teal #28CBAD) */}
+                    {/* 4. Home Equity Curve (Teal #29CFAF) */}
                     <path
                       d={futureOutlookData.pathTeal}
                       fill="none"
-                      stroke="#28CBAD"
-                      strokeWidth="3.5"
+                      stroke="#29CFAF"
+                      strokeWidth="4"
                       strokeLinecap="round"
                     />
 
@@ -7637,9 +7660,9 @@ interface ReviewPropertyCard {
                       y1="25"
                       y2="275"
                       stroke="#FFFFFF"
-                      strokeDasharray="5 5"
-                      strokeWidth="1.8"
-                      strokeOpacity="0.85"
+                      strokeDasharray="7 6"
+                      strokeWidth="2"
+                      strokeOpacity="0.8"
                     />
 
                     {/* 4 Marker Dots with Solid Fills and Crisp White Borders */}
@@ -7647,33 +7670,33 @@ interface ReviewPropertyCard {
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTeal}
                       r="7.5"
-                      fill="#28CBAD"
+                      fill="#29CFAF"
                       stroke="#FFFFFF"
-                      strokeWidth="3"
+                      strokeWidth="2.8"
                     />
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYOrange}
                       r="7.5"
-                      fill="#F5A623"
+                      fill="#FFAA25"
                       stroke="#FFFFFF"
-                      strokeWidth="3"
+                      strokeWidth="2.8"
                     />
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYPurple}
                       r="7.5"
-                      fill="#C061E8"
+                      fill="#C961E7"
                       stroke="#FFFFFF"
-                      strokeWidth="3"
+                      strokeWidth="2.8"
                     />
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTarget}
                       r="7.5"
-                      fill="#94A3B8"
+                      fill="#A9B5C3"
                       stroke="#FFFFFF"
-                      strokeWidth="3"
+                      strokeWidth="2.8"
                     />
 
                     {/* X-axis Tick Labels */}
@@ -7681,20 +7704,22 @@ interface ReviewPropertyCard {
                       <g key={tick.l1}>
                         <text
                           x={tick.x}
-                          y="304"
+                          y="305"
                           textAnchor="middle"
-                          fontSize="16"
-                          fill="#94A3B8"
+                          fontSize="18.5"
+                          fontWeight="400"
+                          fill="#FFFFFF"
                           fontFamily="'Poppins', sans-serif"
                         >
                           {tick.l1}
                         </text>
                         <text
                           x={tick.x}
-                          y="327"
+                          y="330"
                           textAnchor="middle"
-                          fontSize="16"
-                          fill="#94A3B8"
+                          fontSize="18.5"
+                          fontWeight="400"
+                          fill="#FFFFFF"
                           fontFamily="'Poppins', sans-serif"
                         >
                           {tick.l2}
@@ -8352,7 +8377,7 @@ interface ReviewPropertyCard {
             <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-6 mb-6">
               {/* Left: Section Title & prominent Filter by Property */}
               <div className="flex flex-wrap items-center gap-4 shrink-0">
-                <h2 className="text-[18px] font-bold text-[#0e2841] whitespace-nowrap">
+                <h2 className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841] whitespace-nowrap">
                   Property Insights &amp; Recommendations (
                   {filteredInsights.length})
                 </h2>
@@ -8447,7 +8472,7 @@ interface ReviewPropertyCard {
                   <span className="text-[12.5px] text-[#8C9BA8] whitespace-nowrap">
                     Filter by:
                   </span>
-                  <div className="sub-tab-bar">
+                  <div className="inline-flex items-center gap-[6px] h-[56px] p-[10px] rounded-[12px] bg-[#F6F8F9] w-fit max-w-full overflow-x-auto">
                     {(["All", "High", "Medium", "Low"] as const).map(
                       (prio) => {
                         const isActive = priorityFilter === prio;
@@ -8464,11 +8489,11 @@ interface ReviewPropertyCard {
                             key={prio}
                             type="button"
                             onClick={() => setPriorityFilter(prio)}
-                            className={
+                            className={`inline-flex items-center justify-center gap-[10px] h-[36px] py-[8px] px-[20px] rounded-[12px] font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] text-center whitespace-nowrap cursor-pointer transition-colors ${
                               isActive
-                                ? "sub-tab-item-active"
-                                : "sub-tab-item"
-                            }
+                                ? "bg-white text-[#07315B] font-semibold"
+                                : "bg-transparent text-[#6B6B6B] font-medium hover:text-[#07315B]"
+                            }`}
                           >
                             {prio === "All"
                               ? `All Priorities (${count})`
@@ -8503,35 +8528,34 @@ interface ReviewPropertyCard {
                   <button
                     type="button"
                     onClick={() => openAddInsightModal()}
-                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] px-[16px] rounded-[8px] text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs ml-auto xl:ml-0 whitespace-nowrap"
+                    className="w-[177px] h-[40px] p-[15px] rounded-[8px] bg-[#0E2841] hover:bg-[#163859] font-['Poppins',sans-serif] text-[14px] font-medium leading-none tracking-normal text-white text-center flex items-center justify-center gap-[10px] transition-colors cursor-pointer ml-auto xl:ml-0 whitespace-nowrap shrink-0"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>+ Add Insight</span>
+                    + Add Insight
                   </button>
                 )}
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[1100px]">
+              <table className="w-full text-left border-collapse min-w-[1040px]">
                 <thead>
-                  <tr className="border-b border-[#F0F1F3] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                  <tr className="border-b border-[#F0F1F3] font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         FY <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Screen <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center relative whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left relative whitespace-nowrap">
                       <div className="relative inline-block">
                         <button
                           type="button"
                           onClick={() => setIsPropertyHeaderMenuOpen((prev) => !prev)}
-                          className="inline-flex items-center gap-1.5 select-none font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-[#0e2841] hover:text-[#163859] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 select-none font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#ACB5BB] hover:text-[#0E2841] transition-colors cursor-pointer"
                           title="Click to filter by property"
                         >
                           <span>Property</span>
@@ -8622,50 +8646,54 @@ interface ReviewPropertyCard {
                         )}
                       </div>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Maintenance insight <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Metric <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Heading <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Insight <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
-                        Recommendation <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
+                        RECOMMENDATION <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         PRIORITY <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Owner <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
                         Action <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                       </span>
                     </th>
-                    <th className="py-3.5 px-3 font-normal text-center whitespace-nowrap">Notes</th>
+                    <th className="py-3.5 px-3 font-medium text-left whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 select-none whitespace-nowrap">
+                        Notes <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
+                      </span>
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F6F7F9] text-[13px] text-[#1A1C1E]">
+                <tbody className="font-['Poppins',sans-serif] text-[12px] font-medium leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                   {filteredInsights.length === 0 ? (
                     <tr>
                       <td
@@ -8699,7 +8727,7 @@ interface ReviewPropertyCard {
                             <button
                               type="button"
                               onClick={() => openAddInsightModal()}
-                              className="bg-[#0e2841] hover:bg-[#163859] text-white px-3.5 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-colors cursor-pointer"
+                              className="w-[177px] h-[40px] p-[15px] rounded-[8px] bg-[#0E2841] hover:bg-[#163859] font-['Poppins',sans-serif] text-[14px] font-medium leading-none tracking-normal text-white text-center inline-flex items-center justify-center gap-[10px] transition-colors cursor-pointer whitespace-nowrap"
                             >
                               + Add Insight
                             </button>
@@ -8712,52 +8740,68 @@ interface ReviewPropertyCard {
                       <tr
                         key={item.id}
                         onClick={() => handleSelectRow(item)}
-                        className="transition-colors hover:bg-[#F4F7FA] cursor-pointer group"
+                        className="transition-colors hover:bg-[#F8FAFC] cursor-pointer group align-middle"
                         title="Click to review / edit this insight in popup"
                       >
-                        <td className="py-3.5 px-3 font-medium text-[#0e2841] whitespace-nowrap">
+                        <td className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                           {item.fy}
                         </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#475569]">
-                          {item.screen}
-                        </td>
-                        <td className="py-3.5 px-3 font-semibold text-[#0e2841] whitespace-nowrap">
-                          {item.property}
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#475569]">
-                          {item.maintenanceInsight}
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#475569]">
-                          {item.metric}
-                        </td>
-                        <td className="py-3.5 px-3 font-semibold text-[#0e2841] whitespace-nowrap group-hover:text-[#163859] group-hover:underline">
-                          {item.heading}
+                        <td
+                          className="py-4 px-3 font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[110px] max-w-[150px]"
+                          title={item.screen}
+                        >
+                          <div className="line-clamp-2">{item.screen}</div>
                         </td>
                         <td
-                          className="py-3.5 px-3 whitespace-nowrap text-[#475569]"
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[120px] max-w-[165px]"
+                          title={item.property}
+                        >
+                          <div className="line-clamp-2">{item.property}</div>
+                        </td>
+                        <td
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[110px] max-w-[150px]"
+                          title={item.maintenanceInsight}
+                        >
+                          <div className="line-clamp-2">{item.maintenanceInsight}</div>
+                        </td>
+                        <td
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[110px] max-w-[150px]"
+                          title={item.metric}
+                        >
+                          <div className="line-clamp-2">{item.metric}</div>
+                        </td>
+                        <td
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[120px] max-w-[165px] group-hover:text-[#07315B] group-hover:underline"
+                          title={item.heading}
+                        >
+                          <div className="line-clamp-2">{item.heading}</div>
+                        </td>
+                        <td
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[150px] max-w-[200px]"
                           title={item.insight}
                         >
-                          {item.insight}
+                          <div className="line-clamp-2">{item.insight}</div>
                         </td>
                         <td
-                          className="py-3.5 px-3 whitespace-nowrap text-[#475569]"
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[170px] max-w-[230px]"
                           title={item.recommendation}
                         >
-                          {item.recommendation}
+                          <div className="line-clamp-2">{item.recommendation}</div>
                         </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <span className="font-semibold text-[#1a1c1e] text-[13.5px]">
-                            {item.priority}
-                          </span>
+                        <td className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
+                          {item.priority}
                         </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#475569]">
+                        <td className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                           {item.owner}
                         </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#475569]">
+                        <td className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                           {item.action}
                         </td>
-                        <td className="py-3.5 px-3 text-[#8C9BA8] whitespace-nowrap">
-                          {item.notes}
+                        <td
+                          className="py-4 px-3 font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[110px] max-w-[160px]"
+                          title={item.notes}
+                        >
+                          <div className="line-clamp-2">{item.notes}</div>
                         </td>
                       </tr>
                     ))

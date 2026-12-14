@@ -3,7 +3,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
 
 interface ReviewCounts {
   totalHouseholds: number;
@@ -136,8 +135,13 @@ export default function ReviewStatus({
               />
               <span className="truncate">{selectedFy}</span>
             </span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-[#0E2841] shrink-0 transition-transform ${
+            <img
+              src="/images/ui/dropdown-chevron.svg"
+              alt=""
+              aria-hidden="true"
+              width={12}
+              height={7}
+              className={`w-[12px] h-[7px] shrink-0 object-contain transition-transform ${
                 dropdownOpen ? "rotate-180" : ""
               }`}
             />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Inter, Familjen_Grotesk, Gantari } from "next/font/google";
+import { Poppins, Inter, Familjen_Grotesk, Gantari, Source_Sans_3 } from "next/font/google";
 import RouteProgressBar from "@/components/ui/RouteProgressBar";
 import "./globals.css";
 
@@ -31,6 +31,13 @@ const gantari = Gantari({
   display: "swap",
 });
 
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-source-sans-pro",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Adviser Portal | Sign In",
   description: "Enter your login details to access the Adviser portal.",
@@ -42,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable} ${familjenGrotesk.variable} ${gantari.variable}`}>
+    <html lang="en" className={`${poppins.variable} ${inter.variable} ${familjenGrotesk.variable} ${gantari.variable} ${sourceSans.variable}`}>
       <body className={`${poppins.className} min-h-screen bg-slate-900 font-sans`}>
         <RouteProgressBar />
         {children}

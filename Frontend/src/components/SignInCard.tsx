@@ -100,10 +100,10 @@ export default function SignInCard() {
       <div className="bg-white rounded-[12px] shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.05),0px_8px_10px_-6px_rgba(0,0,0,0.05)] p-[33px] border border-[#E2E8F0]/60">
         {/* Header */}
         <div className="mb-[24px]">
-          <h1 className="text-[24px] font-bold tracking-[-0.6px] text-[#0F172A] leading-[32px]">
+          <h1 className="font-['Poppins',sans-serif] text-[24px] font-bold tracking-[-0.6px] text-[#0F172A] leading-[32px]">
             Welcome back
           </h1>
-          <p className="text-[14px] text-[#64748B] mt-[6px] leading-[20px]">
+          <p className="font-['Poppins',sans-serif] font-normal text-[14px] text-[#64748B] mt-[6px] leading-[20px] tracking-normal">
             Enter your login details to access the Adviser.
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function SignInCard() {
           <div>
             <label
               htmlFor="email"
-              className="block text-[14px] font-medium text-[#334155] mb-[6px]"
+              className="block font-['Poppins',sans-serif] text-[14px] font-medium leading-[20px] tracking-normal text-[#334155] mb-[6px]"
             >
               Email Address
             </label>
@@ -128,7 +128,7 @@ export default function SignInCard() {
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className={`w-full h-[44px] px-[17px] py-[12px] text-[15px] text-[#0F172A] placeholder-[#94A3B8] bg-white rounded-[8px] border transition-colors outline-none ${
+                className={`w-full h-[44px] px-[17px] py-[12px] font-[family-name:var(--font-inter)] font-normal text-[16px] leading-none tracking-normal text-[#0F172A] placeholder-[#94A3B8] bg-white rounded-[8px] border transition-colors outline-none ${
                   formik.touched.email && formik.errors.email
                     ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-200"
                     : "border-[#E2E8F0] hover:border-[#CBD5E1] focus:border-[#0E2841] focus:ring-1 focus:ring-[#0E2841]/20"
@@ -147,13 +147,13 @@ export default function SignInCard() {
             <div className="flex items-center justify-between mb-[6px]">
               <label
                 htmlFor="password"
-                className="text-[14px] font-medium text-[#334155]"
+                className="font-['Poppins',sans-serif] text-[14px] font-medium leading-[20px] tracking-normal text-[#334155]"
               >
                 Password
               </label>
               <Link
                 href="/forgot-password"
-                className="text-[14px] font-semibold text-[#191616] hover:underline cursor-pointer"
+                className="font-['Poppins',sans-serif] text-[14px] font-semibold leading-[20px] tracking-normal text-[#191616] hover:underline cursor-pointer"
               >
                 Forgot password?
               </Link>
@@ -168,7 +168,7 @@ export default function SignInCard() {
                 value={formik.values.password}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className={`w-full h-[44px] pl-[17px] pr-[44px] py-[12px] text-[15px] text-[#0F172A] placeholder-[#94A3B8] bg-white rounded-[8px] border transition-colors outline-none tracking-tight ${
+                className={`w-full h-[44px] pl-[17px] pr-[44px] py-[12px] font-[family-name:var(--font-inter)] font-normal text-[16px] leading-none tracking-normal text-[#0F172A] placeholder-[#94A3B8] bg-white rounded-[8px] border transition-colors outline-none ${
                   formik.touched.password && formik.errors.password
                     ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-200"
                     : "border-[#E2E8F0] hover:border-[#CBD5E1] focus:border-[#0E2841] focus:ring-1 focus:ring-[#0E2841]/20"
@@ -177,7 +177,7 @@ export default function SignInCard() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] transition-colors focus:outline-none flex items-center justify-center p-1"
+                className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] transition-colors focus:outline-none flex items-center justify-center p-1 cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -186,9 +186,9 @@ export default function SignInCard() {
                   <Image
                     src="/images/auth/eye.svg"
                     alt="Show password"
-                    width={18}
+                    width={19}
                     height={13}
-                    className="w-[18px] h-[13px] opacity-75 hover:opacity-100"
+                    className="w-[19px] h-[13px]"
                   />
                 )}
               </button>
@@ -212,7 +212,7 @@ export default function SignInCard() {
             />
             <label
               htmlFor="rememberMe"
-              className="text-[14px] text-[#475569] cursor-pointer select-none"
+              className="font-['Poppins',sans-serif] font-normal text-[14px] leading-[20px] tracking-normal text-[#475569] cursor-pointer select-none"
             >
               Keep me signed in
             </label>
@@ -222,7 +222,7 @@ export default function SignInCard() {
           <button
             type="submit"
             disabled={formik.isSubmitting}
-            className="w-full h-[44px] mt-[6px] bg-[#0E2841] hover:bg-[#163859] active:bg-[#091a2b] text-white font-semibold text-[16px] rounded-[8px] flex items-center justify-center gap-[8px] transition-colors duration-150 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed shadow-sm"
+            className="w-full h-[44px] mt-[6px] bg-[#0E2841] hover:bg-[#163859] active:bg-[#091a2b] text-white font-['Poppins',sans-serif] font-semibold text-[16px] leading-[24px] tracking-normal rounded-[8px] flex items-center justify-center gap-[8px] transition-colors duration-150 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed shadow-sm"
           >
             {formik.isSubmitting ? (
               <span className="flex items-center gap-2">
@@ -256,7 +256,7 @@ export default function SignInCard() {
                   alt=""
                   width={14}
                   height={14}
-                  className="w-[13.5px] h-[13.5px]"
+                  className="w-[14px] h-[14px]"
                 />
               </>
             )}

@@ -78,7 +78,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[230px] bg-[#0E2841] text-white flex flex-col justify-between py-[27px] px-[22px] transition-transform duration-200 select-none shrink-0 overflow-y-auto ${
+      className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-[230px] lg:w-[clamp(210px,16vw,260px)] bg-[#0E2841] shadow-[1px_0px_0px_0px_#DEE1EB] text-white flex flex-col justify-between py-[27px] px-[clamp(16px,1.5vw,22px)] transition-transform duration-200 select-none shrink-0 overflow-y-auto ${
         isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       }`}
     >
@@ -86,13 +86,13 @@ export default function Sidebar({
       <div className="flex flex-col gap-[42px]">
         {/* Top Logo */}
         <div className="flex items-center justify-center">
-          <Link href="/dashboard" className="block">
+          <Link href="/dashboard" className="block w-full max-w-[176px]">
             <img
               src="/images/logo-cfo.svg"
               alt="Property Investor CFO"
               width={176}
               height={37}
-              className="w-[176px] h-[37px] opacity-100 object-contain"
+              className="w-full h-auto max-h-[37px] opacity-100 object-contain"
             />
           </Link>
         </div>
@@ -114,7 +114,7 @@ export default function Sidebar({
               alt=""
               className="w-[24px] h-[24px] shrink-0 object-contain"
             />
-            <span className="font-[family-name:var(--font-inter),'Inter',sans-serif] font-medium text-[16px] leading-[1.4] tracking-normal text-white">
+            <span className="font-[family-name:var(--font-inter),'Inter',sans-serif] font-medium text-[15px] xl:text-[16px] leading-[1.4] tracking-normal text-white whitespace-nowrap">
               Dashboard
             </span>
           </Link>
@@ -138,7 +138,7 @@ export default function Sidebar({
                   alt=""
                   className="w-[24px] h-[24px] shrink-0 object-contain"
                 />
-                <span className="font-[family-name:var(--font-inter),'Inter',sans-serif] font-medium text-[16px] leading-[1.4] tracking-normal text-white">
+                <span className="font-[family-name:var(--font-inter),'Inter',sans-serif] font-medium text-[15px] xl:text-[16px] leading-[1.4] tracking-normal text-white whitespace-nowrap">
                   Household
                 </span>
               </Link>
@@ -194,7 +194,7 @@ export default function Sidebar({
               alt=""
               className="w-[24px] h-[24px] shrink-0 object-contain"
             />
-            <span className="font-[family-name:var(--font-inter),'Inter',sans-serif] font-medium text-[16px] leading-[1.4] tracking-normal text-white">
+            <span className="font-[family-name:var(--font-inter),'Inter',sans-serif] font-medium text-[15px] xl:text-[16px] leading-[1.4] tracking-normal text-white whitespace-nowrap">
               System Settings
             </span>
           </Link>
