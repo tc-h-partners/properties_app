@@ -406,8 +406,7 @@ export class ClientsService {
           dto.objectives ||
           dto.notes ||
           'Achieve $120,000 p.a. in net passive cash flow from unencumbered residential property assets while maintaining LVR below 50%.',
-        bottomLineText:
-          'Complete entity, property, and loan setup to generate portfolio performance insights.',
+        bottomLineText: '',
       },
     });
 

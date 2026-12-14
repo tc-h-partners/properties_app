@@ -137,7 +137,7 @@ export interface DateInputProps {
 export default function DateInput({
   value,
   onChange,
-  placeholder = "DD/MM/YYYY",
+  placeholder = "dd-mm-yyyy",
   required = false,
   maxToday = false,
   className = "",

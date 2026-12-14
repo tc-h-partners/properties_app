@@ -361,10 +361,10 @@ export default function AddPropertyModal({
 
         {/* Header */}
         <div className="text-center mb-6">
-          <h2 className="text-[22px] font-bold text-[#071E36] tracking-tight font-['Poppins',sans-serif]">
+          <h2 className="text-[20px] font-bold leading-none tracking-normal text-[#0E2841] font-['Poppins',sans-serif]">
             {initialData ? "Edit Property" : "Add Property"}
           </h2>
-          <p className="text-[13px] text-[#8C9BA8] font-normal mt-1 font-['Poppins',sans-serif]">
+          <p className="text-[16px] text-[#BCBCBC] font-normal leading-none tracking-normal mt-2.5 font-['Poppins',sans-serif]">
             {initialData
               ? "Update residential or investment property details for this household."
               : "Add a new residential or investment property to this household."}
@@ -501,7 +501,7 @@ export default function AddPropertyModal({
               <DateInput
                 value={purchaseDate}
                 onChange={setPurchaseDate}
-                placeholder="DD/MM/YYYY"
+                placeholder="dd-mm-yyyy"
                 className="w-full h-[46px] px-3.5 rounded-[8px] text-[13.5px] focus:outline-none"
               />
             </div>

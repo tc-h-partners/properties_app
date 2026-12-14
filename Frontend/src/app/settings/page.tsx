@@ -935,7 +935,7 @@ export default function SettingsPage() {
               </div>
 
               {/* System Settings Tab Switcher */}
-              <div className="mt-[26px] flex items-center gap-2 max-w-full">
+              <div className="mt-[26px] mb-[29px] flex items-center gap-2 max-w-full">
                 {canScrollTabsLeft && (
                   <button
                     type="button"
@@ -946,7 +946,7 @@ export default function SettingsPage() {
                         behavior: "smooth",
                       });
                     }}
-                    className="w-[32px] h-[40px] rounded-[8px] bg-[#f2f1f2] hover:bg-[#e7e6e7] text-[#0e2841] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    className="w-[36px] h-[53px] rounded-[8px] bg-[#eff3f7] hover:bg-[#e3ebf3] border border-[rgba(173,193,218,0.8)] shadow-[0_1px_13px_1px_rgba(0,0,0,0.08)] text-[#0e2841] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -965,7 +965,7 @@ export default function SettingsPage() {
                       tabsScrollRef.current.scrollLeft += e.deltaY;
                     }
                   }}
-                  className="views-tab-bar inline-flex max-w-full flex-nowrap overflow-x-auto items-center gap-[6px] h-[53px] px-[8px] py-[6.5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="views-tab-bar flex-nowrap"
                 >
                   {(
                     [
@@ -994,11 +994,7 @@ export default function SettingsPage() {
                             block: "nearest",
                           });
                         }}
-                        className={`h-[40px] px-[18px] rounded-[8px] whitespace-nowrap shrink-0 flex items-center justify-center transition-colors cursor-pointer ${
-                          isActive
-                            ? "views-tab-item-active shadow-xs"
-                            : "views-tab-item hover:text-[#0e2841]"
-                        }`}
+                        className={isActive ? "views-tab-item-active" : "views-tab-item"}
                       >
                         {tab.label}
                       </button>
@@ -1016,7 +1012,7 @@ export default function SettingsPage() {
                         behavior: "smooth",
                       });
                     }}
-                    className="w-[32px] h-[40px] rounded-[8px] bg-[#f2f1f2] hover:bg-[#e7e6e7] text-[#0e2841] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    className="w-[36px] h-[53px] rounded-[8px] bg-[#eff3f7] hover:bg-[#e3ebf3] border border-[rgba(173,193,218,0.8)] shadow-[0_1px_13px_1px_rgba(0,0,0,0.08)] text-[#0e2841] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -1028,7 +1024,7 @@ export default function SettingsPage() {
               {/* ========================================================================= */}
               {activeTab === "associations" && (
                 <>
-                  <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
+                  <div className="py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
                     <div className="max-w-[780px]">
                       <h2 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – Benchmark / Metric Associations
@@ -1293,7 +1289,7 @@ export default function SettingsPage() {
               {/* ========================================================================= */}
               {activeTab === "annual" && (
                 <>
-                  <div className="mt-[21px] py-[10px] w-full">
+                  <div className="py-[10px] w-full">
                     <div className="max-w-[740px]">
                       <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – Annual Benchmark Data
@@ -1373,7 +1369,7 @@ export default function SettingsPage() {
               {/* ========================================================================= */}
               {activeTab === "metrics" && (
                 <>
-                  <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
+                  <div className="py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
                     <div className="max-w-[780px]">
                       <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – PICFO Metrics
@@ -1509,7 +1505,7 @@ export default function SettingsPage() {
               {/* ========================================================================= */}
               {activeTab === "advisors" && (
                 <>
-                  <div className="mt-[21px] py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
+                  <div className="py-[10px] flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
                     <div className="max-w-[1100px]">
                       <h2 className="font-['Poppins',sans-serif] font-semibold text-[#1a1c1e] text-[18px] leading-[33px] tracking-[-0.64px]">
                         System Settings – Adviser Management
@@ -1906,7 +1902,7 @@ export default function SettingsPage() {
                 };
 
                 return (
-                  <div className="mt-[26px] space-y-[26px] w-full">
+                  <div className="space-y-[26px] w-full">
                     {/* Header with Uploaded 44x44 Navy Checklist Badge Icon */}
                     <div className="flex items-start gap-[14px]">
                       <img
@@ -2060,7 +2056,7 @@ export default function SettingsPage() {
               {/* TAB 5: COMPLIANCE & MARKET CONTENT                                        */}
               {/* ========================================================================= */}
               {activeTab === "compliance" && (
-                <div className="mt-[26px] w-full space-y-[20px]">
+                <div className="w-full space-y-[20px]">
                   {/* Super Forecasts Standalone Banner Card */}
                   <div className="bg-[#F0F6FC] rounded-[12px] px-[22px] py-[18px] border border-[#DCE8F5] flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
@@ -2302,7 +2298,7 @@ export default function SettingsPage() {
               {activeTab === "assumptions" && (
                 <form
                   onSubmit={handleSaveFutureOutlookAssumptions}
-                  className="mt-[26px] space-y-[30px] w-full"
+                  className="space-y-[30px] w-full"
                 >
                   {/* Header with Uploaded 44x44 Navy Checklist Badge Icon */}
                   <div className="flex items-start gap-[14px]">
@@ -2725,7 +2721,7 @@ export default function SettingsPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. 30/6/2025"
+                      placeholder="dd-mm-yyyy"
                       value={newFyDate}
                       onChange={(e) => setNewFyDate(e.target.value)}
                       className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"

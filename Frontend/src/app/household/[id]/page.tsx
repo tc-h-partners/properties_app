@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
-import { Plus, ChevronDown, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import {
   EditIcon,
   DeleteIcon,
@@ -20,10 +20,10 @@ import AddPropertyModal, {
 import AddLoanModal, {
   NewLoanFormPayload,
 } from "@/components/household/AddLoanModal";
+import AddReviewYearModal from "@/components/household/AddReviewYearModal";
 import FinancialDataInput from "@/components/household/FinancialDataInput";
 import ReviewWorkspaceReport from "@/components/household/ReviewWorkspaceReport";
 import ScreenLoader from "@/components/ui/ScreenLoader";
-import DateInput, { parseDmyDate } from "@/components/ui/DateInput";
 import {
   fetchHouseholdById,
   createEntityApi,
@@ -724,36 +724,11 @@ export default function HouseholdSingleViewPage() {
   const [editingProperty, setEditingProperty] = useState<PropertyRow | null>(null);
   const [isLoanModalOpen, setIsLoanModalOpen] = useState(false);
   const [editingLoan, setEditingLoan] = useState<LoanRow | null>(null);
-  const [isReviewYearDropdownOpen, setIsReviewYearDropdownOpen] = useState(false);
-  const reviewYearDropdownRef = useRef<HTMLDivElement>(null);
-  const [typedReviewDate, setTypedReviewDate] = useState<string>("");
-  const [customReviewYear, setCustomReviewYear] = useState<string>("");
+  const [isAddReviewYearModalOpen, setIsAddReviewYearModalOpen] = useState(false);
   const [addingReviewYear, setAddingReviewYear] = useState(false);
   const [addReviewError, setAddReviewError] = useState("");
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        reviewYearDropdownRef.current &&
-        !reviewYearDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsReviewYearDropdownOpen(false);
-      }
-    }
-    if (isReviewYearDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isReviewYearDropdownOpen]);
-
-  const superTitle = useMemo(() => {
-    if (activeTab === "report" || activeTab === "insights-recommendations") {
-      return "Household";
-    }
-    return "HOUSEHOLD HUB";
-  }, [activeTab]);
+  const superTitle = "Household";
 
   const pageTitle = useMemo(() => {
     if (activeTab === "report" || activeTab === "insights-recommendations") {
@@ -964,8 +939,7 @@ export default function HouseholdSingleViewPage() {
         financialYear: yearNum,
       });
       await loadHouseholdFromDb();
-      setIsReviewYearDropdownOpen(false);
-      setCustomReviewYear("");
+      setIsAddReviewYearModalOpen(false);
     } catch (err: any) {
       setAddReviewError(err.message || "Failed to create review year");
     } finally {
@@ -973,29 +947,8 @@ export default function HouseholdSingleViewPage() {
     }
   };
 
-  const handleCustomYearSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const yr = Number(customReviewYear.trim());
-    if (!yr || yr < 1990 || yr > 2100) {
-      setAddReviewError("Please enter a valid 4-digit year (e.g. 2024)");
-      return;
-    }
-    handleSelectReviewYear(yr);
-  };
-
-  const handleTypedReviewDateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = parseDmyDate(typedReviewDate);
-    if (!parsed) {
-      setAddReviewError("Please enter a valid date in DD/MM/YYYY format");
-      return;
-    }
-    setTypedReviewDate("");
-    handleSelectReviewYear(parsed.getFullYear());
-  };
-
   return (
-    <div className={`h-screen w-full flex overflow-hidden select-none font-['Inter',sans-serif] ${selectedReviewStatusRow ? "bg-white" : "bg-[#FBFBFC]"}`}>
+    <div className="h-screen w-full flex overflow-hidden select-none font-['Inter',sans-serif] bg-white">
       {/* Sidebar - fixed on left */}
       <Sidebar
         isOpen={sidebarOpen}
@@ -1015,7 +968,7 @@ export default function HouseholdSingleViewPage() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-screen overflow-y-auto min-w-0">
+      <div className="flex-1 flex flex-col h-screen overflow-y-auto min-w-0 bg-white">
         <TopNav
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           onBack={
@@ -1092,21 +1045,21 @@ export default function HouseholdSingleViewPage() {
           ) : (
             <>
               {/* Super-title / Breadcrumb */}
-              <div className="mb-2">
-                <span className="text-[13px] font-medium text-[#8C9BA8] tracking-normal font-['Poppins',sans-serif]">
+              <div className="mb-1.5">
+                <span className="font-heading font-semibold text-[16px] leading-none tracking-[0.005em] text-[#8B8585]">
                   {superTitle}
                 </span>
               </div>
 
               {/* Heading */}
               <div className="mb-6">
-                <h1 className="text-[26px] sm:text-[28px] font-bold text-[#071E36] tracking-tight font-['Poppins',sans-serif]">
+                <h1 className="font-['Poppins',sans-serif] font-semibold text-[24px] leading-[40px] tracking-[-0.64px] text-[#0E2841]">
                   {pageTitle}
                 </h1>
               </div>
 
               {/* Tab Navigation Pill Container */}
-              <div className="views-tab-bar px-[8px] py-[6.5px] inline-flex items-center gap-[6px] mb-8 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="views-tab-bar mb-[29px]">
                 {[
                   {
                     id: "client-entity" as HouseholdTab,
@@ -1130,15 +1083,12 @@ export default function HouseholdSingleViewPage() {
                   return (
                     <button
                       key={tab.id}
+                      type="button"
                       onClick={() => {
                         setActiveTab(tab.id);
                         setSelectedFinDataReview(null);
                       }}
-                      className={`h-[40px] px-[20px] rounded-[8px] transition-all whitespace-nowrap cursor-pointer flex items-center justify-center ${
-                        isActive
-                          ? "views-tab-item-active shadow-xs"
-                          : "views-tab-item hover:text-[#0E2841]"
-                      }`}
+                      className={isActive ? "views-tab-item-active" : "views-tab-item"}
                     >
                       {tab.label}
                     </button>
@@ -1157,18 +1107,18 @@ export default function HouseholdSingleViewPage() {
                         setEditingEntity(null);
                         setIsEntityModalOpen(true);
                       }}
-                      className="bg-[#071E36] hover:bg-[#122D4D] text-white h-[42px] px-[18px] rounded-[8px] text-[13.5px] font-medium flex items-center gap-[9px] transition-colors cursor-pointer shadow-xs"
+                      className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] px-[18px] rounded-[8px] text-[13.5px] font-medium inline-flex items-center gap-[8px] transition-colors cursor-pointer shadow-2xs font-['Poppins',sans-serif]"
                     >
                       <Plus className="w-4 h-4 stroke-[2.2]" />
                       <span>Add Client / Entity</span>
                     </button>
                   </div>
 
-                  <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] overflow-x-auto">
+                  <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[700px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleEntitySort("name")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -1188,7 +1138,7 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleEntitySort("age")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -1208,7 +1158,7 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleEntitySort("mobile")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -1228,7 +1178,7 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleEntitySort("email")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -1248,7 +1198,7 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleEntitySort("entityType")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -1268,7 +1218,7 @@ export default function HouseholdSingleViewPage() {
                               />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div className="flex items-center justify-end gap-1.5 cursor-pointer">
                               <span>Actions</span>
                               <img
@@ -1364,9 +1314,9 @@ export default function HouseholdSingleViewPage() {
               {activeTab === "properties-loans" && (
                 <div className="space-y-8">
                   {/* Card 1: Properties */}
-                  <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
+                  <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-[19px] font-bold text-[#071E36] font-['Poppins',sans-serif]">
+                      <h2 className="text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841] font-['Poppins',sans-serif]">
                         Properties
                       </h2>
                       <button
@@ -1374,7 +1324,7 @@ export default function HouseholdSingleViewPage() {
                           setEditingProperty(null);
                           setIsPropertyModalOpen(true);
                         }}
-                        className="bg-[#071E36] hover:bg-[#122D4D] text-white h-[40px] px-[18px] rounded-[8px] text-[13.5px] font-medium flex items-center gap-[8px] transition-colors cursor-pointer shadow-xs"
+                        className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] px-[18px] rounded-[8px] text-[13.5px] font-medium inline-flex items-center gap-[8px] transition-colors cursor-pointer shadow-2xs font-['Poppins',sans-serif]"
                       >
                         <Plus className="w-4 h-4 stroke-[2.2]" />
                         <span>Add Property</span>
@@ -1385,7 +1335,7 @@ export default function HouseholdSingleViewPage() {
                       <table className="w-full text-left border-collapse min-w-[1100px]">
                         <thead>
                           <tr className="border-b border-[#F0F1F3]">
-                            <th className="py-3 px-3 min-w-[210px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 min-w-[210px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("address")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1394,7 +1344,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("type")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1403,7 +1353,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("purpose")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1412,7 +1362,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() =>
                                   togglePropertySort("purchaseDate")
@@ -1423,7 +1373,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() =>
                                   togglePropertySort("purchasePrice")
@@ -1434,7 +1384,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() =>
                                   togglePropertySort("purchaseCost")
@@ -1445,7 +1395,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("size")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1454,7 +1404,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("livingArea")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1463,7 +1413,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("beds")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1472,7 +1422,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("baths")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1481,7 +1431,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("cars")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1490,7 +1440,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("owner1")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1499,7 +1449,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("owner1Pct")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1508,7 +1458,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("owner2")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1517,7 +1467,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => togglePropertySort("owner2Pct")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1625,9 +1575,9 @@ export default function HouseholdSingleViewPage() {
                   </div>
 
                   {/* Card 2: Loans */}
-                  <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
+                  <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-[19px] font-bold text-[#071E36] font-['Poppins',sans-serif]">
+                      <h2 className="text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841] font-['Poppins',sans-serif]">
                         Loans
                       </h2>
                       <button
@@ -1635,7 +1585,7 @@ export default function HouseholdSingleViewPage() {
                           setEditingLoan(null);
                           setIsLoanModalOpen(true);
                         }}
-                        className="bg-[#071E36] hover:bg-[#122D4D] text-white h-[40px] px-[18px] rounded-[8px] text-[13.5px] font-medium flex items-center gap-[8px] transition-colors cursor-pointer shadow-xs"
+                        className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] px-[18px] rounded-[8px] text-[13.5px] font-medium inline-flex items-center gap-[8px] transition-colors cursor-pointer shadow-2xs font-['Poppins',sans-serif]"
                       >
                         <Plus className="w-4 h-4 stroke-[2.2]" />
                         <span>Add Loan</span>
@@ -1646,7 +1596,7 @@ export default function HouseholdSingleViewPage() {
                       <table className="w-full text-left border-collapse min-w-[1100px]">
                         <thead>
                           <tr className="border-b border-[#F0F1F3]">
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("lender")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1655,7 +1605,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("loanReferences")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1664,7 +1614,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("tchLoan")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1673,7 +1623,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("loanAmount")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1682,7 +1632,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("purpose")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1691,7 +1641,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("repayment")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1700,7 +1650,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("rateType")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1709,7 +1659,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("settlementDate")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1718,7 +1668,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("ioExpiry")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1727,7 +1677,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("fixedExpiry")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1736,7 +1686,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("maturity")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1745,7 +1695,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 min-w-[210px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 min-w-[210px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("security1")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1754,7 +1704,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("security2")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1763,7 +1713,7 @@ export default function HouseholdSingleViewPage() {
                                 <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                               </div>
                             </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
                                 onClick={() => toggleLoanSort("security3")}
                                 className="flex items-center gap-1 cursor-pointer"
@@ -1873,117 +1823,26 @@ export default function HouseholdSingleViewPage() {
               {/* Tab 3 - Review Workspace */}
               {/* ========================================================== */}
               {activeTab === "review-workspace" && (
-                <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                  {/* Top: + ADD REVIEW YEAR button with Date/Year Selector */}
+                <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+                  {/* Top Row: Review History Heading (Left) + Add Review Year Button (Right) */}
                   <div className="mb-6">
-                    <div className="relative inline-block" ref={reviewYearDropdownRef}>
+                    <div className="flex items-center justify-between gap-4">
+                      <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[1.9] tracking-[-0.02em] text-[#0E2841]">
+                        Review History
+                      </h2>
+
                       <button
                         type="button"
                         onClick={() => {
                           setAddReviewError("");
-                          setIsReviewYearDropdownOpen((prev) => !prev);
+                          setIsAddReviewYearModalOpen(true);
                         }}
                         disabled={addingReviewYear}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E2841] hover:bg-[#163859] disabled:opacity-60 text-white text-[13.5px] font-semibold rounded-[8px] transition-colors shadow-2xs cursor-pointer tracking-wider font-['Poppins',sans-serif]"
+                        className="inline-flex items-center gap-[8px] h-[40px] px-[18px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-60 text-white text-[13.5px] font-medium rounded-[8px] transition-colors shadow-2xs cursor-pointer font-['Poppins',sans-serif]"
                       >
-                        <Plus className="w-4 h-4 stroke-[2.5]" />
-                        <span>{addingReviewYear ? "CREATING..." : "ADD REVIEW YEAR"}</span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform ${isReviewYearDropdownOpen ? "rotate-180" : ""
-                            }`}
-                        />
+                        <Plus className="w-4 h-4 stroke-[2.2]" />
+                        <span>{addingReviewYear ? "Creating..." : "Add Review Year"}</span>
                       </button>
-
-                      {/* Date Selector / Year Selector Popover */}
-                      {isReviewYearDropdownOpen && (
-                        <div className="absolute left-0 mt-2 w-[340px] bg-white rounded-[14px] shadow-2xl border border-[#E5E7EB] z-50 p-4 animate-in fade-in zoom-in-95 duration-100 font-['Poppins',sans-serif]">
-                          <div className="flex items-center justify-between pb-2 border-b border-[#F0F1F3] mb-3">
-                            <span className="text-[13px] font-semibold text-[#07315B]">
-                              Select Review Year
-                            </span>
-                            <span className="text-[11px] text-[#8C9BA8]">
-                              Date: Today
-                            </span>
-                          </div>
-
-                          {/* Quick Year Selection Grid */}
-                          <div className="grid grid-cols-4 gap-2 mb-3">
-                            {[2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020].map((yr) => {
-                              const isAdded = existingReviewYears.has(String(yr));
-                              return (
-                                <button
-                                  key={yr}
-                                  type="button"
-                                  disabled={isAdded || addingReviewYear}
-                                  onClick={() => handleSelectReviewYear(yr)}
-                                  className={`py-2 px-1 text-center rounded-[8px] text-[13px] font-semibold transition-all cursor-pointer ${isAdded
-                                    ? "bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed line-through"
-                                    : "bg-[#F8FAFC] hover:bg-[#0E2841] hover:text-white text-[#0E2841] border border-[#E2E8F0]"
-                                    }`}
-                                  title={isAdded ? `${yr} already added` : `Create review for ${yr}`}
-                                >
-                                  {yr}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          {/* Date Input (Typed DD/MM/YYYY) */}
-                          <div className="pt-2 border-t border-[#F0F1F3] mb-3">
-                            <label className="block text-[11.5px] font-medium text-[#4A5568] mb-1.5 flex items-center justify-between">
-                              <span>Enter Date (DD/MM/YYYY)</span>
-                              <span className="text-[10.5px] text-[#8C9BA8]">Picks Year</span>
-                            </label>
-                            <form onSubmit={handleTypedReviewDateSubmit} className="flex gap-2">
-                              <DateInput
-                                value={typedReviewDate}
-                                onChange={setTypedReviewDate}
-                                placeholder="DD/MM/YYYY"
-                                className="flex-1 h-[36px] px-3 bg-[#F9FAFB] border border-[#E2E8F0] rounded-[8px] text-[12.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
-                              />
-                              <button
-                                type="submit"
-                                disabled={!typedReviewDate.trim() || addingReviewYear}
-                                className="px-3 h-[36px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-50 text-white text-[12px] font-semibold rounded-[8px] transition-colors cursor-pointer shrink-0"
-                              >
-                                Go
-                              </button>
-                            </form>
-                          </div>
-
-                          {/* Custom Year Input */}
-                          <form onSubmit={handleCustomYearSubmit} className="pt-2 border-t border-[#F0F1F3] flex gap-2">
-                            <input
-                              type="number"
-                              min={1990}
-                              max={2100}
-                              value={customReviewYear}
-                              onChange={(e) => setCustomReviewYear(e.target.value)}
-                              placeholder="Other Year (e.g. 2019)"
-                              className="flex-1 h-[36px] px-3 bg-[#F9FAFB] border border-[#E2E8F0] rounded-[8px] text-[12.5px] text-[#1A1C1E] focus:outline-none focus:border-[#0E2841]"
-                            />
-                            <button
-                              type="submit"
-                              disabled={!customReviewYear.trim() || addingReviewYear}
-                              className="px-3 h-[36px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-50 text-white text-[12px] font-semibold rounded-[8px] transition-colors cursor-pointer shrink-0"
-                            >
-                              Create
-                            </button>
-                          </form>
-                        </div>
-                      )}
-                    </div>
-
-                    {addReviewError && (
-                      <div className="mt-3 p-2.5 rounded-[8px] bg-red-50 border border-red-200 text-red-600 text-[12.5px]">
-                        {addReviewError}
-                      </div>
-                    )}
-
-                    <div className="mt-5">
-                      <h2 className="text-[19px] font-bold text-[#071E36] font-['Poppins',sans-serif]">
-                        Review History
-                      </h2>
                     </div>
                   </div>
 
@@ -1991,7 +1850,7 @@ export default function HouseholdSingleViewPage() {
                     <table className="w-full text-left border-collapse min-w-[650px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReviewSort("fy")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2000,7 +1859,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReviewSort("finDataInput")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2009,7 +1868,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReviewSort("reviewStatus")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2018,10 +1877,10 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-right text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReviewSort("reviewDate")}
-                              className="flex items-center gap-1.5 cursor-pointer"
+                              className="flex items-center justify-end gap-1.5 cursor-pointer"
                             >
                               <span>Review Date</span>
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
@@ -2034,9 +1893,9 @@ export default function HouseholdSingleViewPage() {
                           <tr>
                             <td
                               colSpan={4}
-                              className="py-8 text-center text-[14px] text-[#8C9BA8]"
+                              className="py-8 text-center text-[14px] text-[#ACB5BB]"
                             >
-                              No review workspaces created yet. Click &quot; ADD REVIEW YEAR&quot; above to select a year.
+                              No review workspaces created yet. Click &quot;+ Add Review Year&quot; above to select a year.
                             </td>
                           </tr>
                         ) : (
@@ -2045,35 +1904,35 @@ export default function HouseholdSingleViewPage() {
                               key={r.id}
                               className="hover:bg-[#FBFBFC] transition-colors"
                             >
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                                 {r.fy}
                               </td>
-                              <td className="py-4 px-3 text-[14px]">
+                              <td className="py-4 px-3">
                                 <span
                                   onClick={() => setSelectedFinDataReview(r)}
-                                  className={`underline cursor-pointer font-medium hover:opacity-80 transition-opacity ${r.finDataInput === "Completed"
-                                    ? "text-[#0B7B3E]"
-                                    : "text-[#C66900]"
+                                  className={`font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] underline decoration-solid cursor-pointer hover:opacity-80 transition-opacity ${r.finDataInput === "Completed"
+                                    ? "font-semibold text-[#1F6B04] decoration-[#1F6B04] [text-underline-offset:14.5%] [text-decoration-thickness:7%]"
+                                    : "font-medium text-[#D79730] decoration-[#D79730] capitalize"
                                     }`}
                                 >
                                   {r.finDataInput}
                                 </span>
                               </td>
-                              <td className="py-4 px-3 text-[14px]">
+                              <td className="py-4 px-3">
                                 <span
                                   onClick={() => {
                                     setIsReportReadOnly(false);
                                     setSelectedReviewStatusRow(r);
                                   }}
-                                  className={`underline cursor-pointer font-medium hover:opacity-80 transition-opacity ${r.reviewStatus === "Completed"
-                                    ? "text-[#0B7B3E]"
-                                    : "text-[#C66900]"
+                                  className={`font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] underline decoration-solid cursor-pointer hover:opacity-80 transition-opacity ${r.reviewStatus === "Completed"
+                                    ? "font-semibold text-[#1F6B04] decoration-[#1F6B04] [text-underline-offset:16.5%] [text-decoration-thickness:8%]"
+                                    : "font-medium text-[#D79730] decoration-[#D79730] capitalize"
                                     }`}
                                 >
                                   {r.reviewStatus}
                                 </span>
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 text-right font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                                 {r.reviewDate}
                               </td>
                             </tr>
@@ -2089,8 +1948,8 @@ export default function HouseholdSingleViewPage() {
               {/* Tab 4 - Report */}
               {/* ========================================================== */}
               {activeTab === "report" && (
-                <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                  <h2 className="text-[19px] font-bold text-[#071E36] mb-6 font-['Poppins',sans-serif]">
+                <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+                  <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[1.9] tracking-[-0.02em] text-[#0E2841] mb-6">
                     Report
                   </h2>
 
@@ -2098,7 +1957,7 @@ export default function HouseholdSingleViewPage() {
                     <table className="w-full text-left border-collapse min-w-[700px]">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReportSort("fy")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2107,7 +1966,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReportSort("reportStatus")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2116,7 +1975,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReportSort("share")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2125,7 +1984,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleReportSort("shareDate")}
                               className="flex items-center gap-1.5 cursor-pointer"
@@ -2134,7 +1993,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() =>
                                 toggleReportSort("complianceAcknowledged")
@@ -2153,23 +2012,23 @@ export default function HouseholdSingleViewPage() {
                             key={rep.id}
                             className="hover:bg-[#FBFBFC] transition-colors"
                           >
-                            <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
+                            <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                               {rep.fy}
                             </td>
-                            <td className="py-4 px-3 text-[14px]">
+                            <td className="py-4 px-3">
                               <span
-                                className={`font-semibold underline underline-offset-2 ${
+                                className={`font-['Poppins',sans-serif] text-[14px] leading-[1.4] tracking-[-0.02em] underline decoration-solid [text-underline-offset:14.5%] [text-decoration-thickness:7%] ${
                                   rep.reportStatus === "Completed"
-                                    ? "text-[#0B7B3E]"
+                                    ? "font-semibold text-[#1F6B04] decoration-[#1F6B04]"
                                     : rep.reportStatus === "In Progress"
-                                      ? "text-[#D99B26]"
-                                      : "text-[#DC2626]"
+                                      ? "font-medium text-[#D79730] decoration-[#D79730] capitalize"
+                                      : "font-medium text-[#DC2626] decoration-[#DC2626]"
                                 }`}
                               >
                                 {rep.reportStatus}
                               </span>
                             </td>
-                            <td className="py-4 px-3 text-[14px]">
+                            <td className="py-4 px-3">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -2194,15 +2053,15 @@ export default function HouseholdSingleViewPage() {
                                       matchingReview?.reviewDate || rep.shareDate,
                                   });
                                 }}
-                                className="text-[#07315b] underline underline-offset-2 cursor-pointer font-semibold hover:text-[#1A56DB] transition-colors"
+                                className="font-['Poppins',sans-serif] font-semibold text-[14px] leading-[1.4] tracking-[-0.02em] text-[#07315B] underline decoration-solid decoration-[#07315B] [text-underline-offset:18%] [text-decoration-thickness:8%] cursor-pointer hover:text-[#1A56DB] hover:decoration-[#1A56DB] transition-colors"
                               >
                                 {rep.share || "Launch"}
                               </button>
                             </td>
-                            <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
+                            <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                               {rep.shareDate}
                             </td>
-                            <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
+                            <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                               {rep.complianceAcknowledged}
                             </td>
                           </tr>
@@ -2217,16 +2076,16 @@ export default function HouseholdSingleViewPage() {
               {/* Tab 5 - Insights & Recommendations */}
               {/* ========================================================== */}
               {activeTab === "insights-recommendations" && (
-                <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                  <h2 className="text-[19px] font-bold text-[#071E36] mb-6 font-['Poppins',sans-serif]">
+                <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
+                  <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[1.9] tracking-[-0.02em] text-[#0E2841] mb-6">
                     Insights &amp; Recommendations
                   </h2>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[1200px]">
+                    <table className="w-max min-w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-[#F0F1F3]">
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("fy")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2235,7 +2094,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("screen")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2244,7 +2103,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("property")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2253,7 +2112,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() =>
                                 toggleInsightSort("maintenanceInsight")
@@ -2264,7 +2123,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("metric")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2273,7 +2132,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("heading")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2282,7 +2141,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("insight")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2291,7 +2150,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() =>
                                 toggleInsightSort("recommendation")
@@ -2302,7 +2161,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("priority")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2311,7 +2170,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("owner")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2320,7 +2179,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("action")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2329,7 +2188,7 @@ export default function HouseholdSingleViewPage() {
                               <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
                             </div>
                           </th>
-                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                          <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                             <div
                               onClick={() => toggleInsightSort("notes")}
                               className="flex items-center gap-1 cursor-pointer"
@@ -2357,40 +2216,40 @@ export default function HouseholdSingleViewPage() {
                               key={item.id}
                               className="hover:bg-[#FBFBFC] transition-colors"
                             >
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                                 {item.fy}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[100px] max-w-[140px]">
                                 {item.screen}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                                 {item.property}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[160px] max-w-[240px]">
                                 {item.maintenanceInsight}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[120px] max-w-[160px]">
                                 {item.metric}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                                 {item.heading}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[220px] max-w-[300px]">
                                 {item.insight}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[240px] max-w-[320px]">
                                 {item.recommendation}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] font-medium">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                                 {item.priority}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                                 {item.owner}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[150px] max-w-[220px]">
                                 {item.action}
                               </td>
-                              <td className="py-4 px-3 text-[14px] text-[#1A1C1E] whitespace-nowrap">
+                              <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] min-w-[220px] max-w-[300px]">
                                 {item.notes}
                               </td>
                             </tr>
@@ -2444,6 +2303,18 @@ export default function HouseholdSingleViewPage() {
         onAddLoan={handleAddLoan}
         onUpdateLoan={handleUpdateLoan}
         availableProperties={properties.map((p) => p.address)}
+      />
+
+      <AddReviewYearModal
+        isOpen={isAddReviewYearModalOpen}
+        onClose={() => {
+          setIsAddReviewYearModalOpen(false);
+          setAddReviewError("");
+        }}
+        existingYears={existingReviewYears}
+        submitting={addingReviewYear}
+        errorMsg={addReviewError}
+        onAddYear={handleSelectReviewYear}
       />
     </div>
   );

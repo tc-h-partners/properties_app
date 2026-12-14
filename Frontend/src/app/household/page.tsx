@@ -511,7 +511,7 @@ export default function HouseholdPage() {
             <>
               {/* Page Heading */}
               <div className="mb-5">
-                <h1 className="text-page-title">
+                <h1 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                   Households
                 </h1>
               </div>
@@ -522,25 +522,25 @@ export default function HouseholdPage() {
                 <div className="flex items-center gap-3.5 flex-wrap">
                   <button
                     onClick={() => setIsModalOpen(true)}
-                    className="bg-[#0E2841] hover:bg-[#183654] text-white h-[40px] px-4 rounded-[8px] font-['Poppins',sans-serif] text-[13.5px] font-medium flex items-center gap-2 transition-colors cursor-pointer shadow-sm shrink-0"
+                    className="bg-[#0E2841] hover:bg-[#183654] text-white w-[197px] h-[45px] rounded-[8px] font-['Poppins',sans-serif] text-[14px] leading-none tracking-normal font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm shrink-0"
                   >
                     <Plus className="w-4 h-4 stroke-[2.2]" />
                     <span>Add New Household</span>
                   </button>
 
-                  <div className="bg-[#F2F1F2] h-[40px] px-3.5 rounded-[8px] flex items-center gap-2.5 w-[210px] shrink-0">
+                  <div className="bg-[#F2F1F2] w-[231px] h-[41px] pl-[11px] pr-[20px] py-[12px] rounded-[8px] flex items-center gap-[9px] shrink-0">
                     <img
                       src="/images/ui/search-icon.png"
                       alt=""
                       aria-hidden="true"
-                      className="w-[25px] h-[25px] object-contain shrink-0 pointer-events-none"
+                      className="w-[20px] h-[20px] object-contain shrink-0 pointer-events-none"
                     />
                     <input
                       type="text"
                       placeholder="Search..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-transparent font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E] placeholder:text-[#A3A3A3] focus:outline-none"
+                      className="w-full bg-transparent font-['Inter',sans-serif] font-normal text-[14px] leading-[24px] tracking-normal text-[#1A1C1E] placeholder:text-[#A3A3A3] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -559,17 +559,19 @@ export default function HouseholdPage() {
                     </button>
                   )}
 
-                  <div className="bg-[#F2F1F2] rounded-[8px] p-[3px] flex items-center gap-1 shrink-0">
+                  <div className="views-tab-bar shrink-0">
                     {(
-                      ["All", "Completed", "In Progress", "Not Started"] as const
+                      ["All", "In Progress", "Completed", "Not Started"] as const
                     ).map((tab) => (
                       <button
                         key={tab}
+                        type="button"
                         onClick={() => setSelectedTab(tab)}
-                        className={`px-3 py-1 rounded-[6px] text-[13px] font-['Poppins',sans-serif] transition-all cursor-pointer ${selectedTab === tab
-                            ? "bg-white text-[#0E2841] shadow-[0px_2px_4px_rgba(0,0,0,0.12)] font-semibold"
-                            : "text-[#8C8C8C] font-medium hover:text-[#1A1C1E]"
-                          }`}
+                        className={
+                          selectedTab === tab
+                            ? "views-tab-item-active"
+                            : "views-tab-item"
+                        }
                       >
                         {tab}
                       </button>
@@ -592,13 +594,13 @@ export default function HouseholdPage() {
                               : "descending"
                             : "none"
                         }
-                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSort("name")}
-                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "name"
-                              ? "text-[#0E2841] font-medium"
+                          className={`inline-flex items-center gap-1.5 cursor-pointer select-none uppercase hover:text-[#0E2841] transition-colors ${sortField === "name"
+                              ? "text-[#0E2841] font-semibold"
                               : ""
                             }`}
                         >
@@ -628,17 +630,17 @@ export default function HouseholdPage() {
                               : "descending"
                             : "none"
                         }
-                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSort("reviewYear")}
                           className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "reviewYear"
-                              ? "text-[#0E2841] font-medium"
+                              ? "text-[#0E2841] font-semibold"
                               : ""
                             }`}
                         >
-                          <div className="flex flex-col text-center">
+                          <div className="flex flex-col text-left">
                             <span>Latest</span>
                             <span>Review Year</span>
                           </div>
@@ -667,13 +669,13 @@ export default function HouseholdPage() {
                               : "descending"
                             : "none"
                         }
-                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSort("reviewStatus")}
                           className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "reviewStatus"
-                              ? "text-[#0E2841] font-medium"
+                              ? "text-[#0E2841] font-semibold"
                               : ""
                             }`}
                         >
@@ -703,13 +705,13 @@ export default function HouseholdPage() {
                               : "descending"
                             : "none"
                         }
-                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSort("executiveReport")}
                           className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "executiveReport"
-                              ? "text-[#0E2841] font-medium"
+                              ? "text-[#0E2841] font-semibold"
                               : ""
                             }`}
                         >
@@ -739,13 +741,13 @@ export default function HouseholdPage() {
                               : "descending"
                             : "none"
                         }
-                        className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#8C9BA8]"
+                        className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSort("workflowStatus")}
                           className={`inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-[#0E2841] transition-colors ${sortField === "workflowStatus"
-                              ? "text-[#0E2841] font-medium"
+                              ? "text-[#0E2841] font-semibold"
                               : ""
                             }`}
                         >
@@ -767,9 +769,17 @@ export default function HouseholdPage() {
                       </th>
 
                       {/* Actions */}
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-right text-[#8C9BA8]">
-                        <div className="flex items-center justify-end select-none">
+                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-right text-[#ACB5BB]">
+                        <div className="flex items-center justify-end gap-1.5 select-none">
                           <span>Actions</span>
+                          <img
+                            src="/images/household/Vector.png"
+                            alt=""
+                            aria-hidden="true"
+                            width={7}
+                            height={4}
+                            className="w-[7px] h-[4px] shrink-0 object-contain opacity-45"
+                          />
                         </div>
                       </th>
                     </tr>
@@ -780,7 +790,7 @@ export default function HouseholdPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className="py-12 text-center text-[14px] text-[#8C9BA8] font-['Poppins',sans-serif]"
+                          className="py-12 text-center text-[14px] text-[#ACB5BB] font-['Poppins',sans-serif]"
                         >
                           No households found matching your criteria.
                         </td>
@@ -792,7 +802,7 @@ export default function HouseholdPage() {
                           className="hover:bg-[#FBFDFE] transition-colors"
                         >
                           {/* Household Name */}
-                          <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[13.5px] text-[#1A1C1E] tracking-tight uppercase">
+                          <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E] uppercase">
                             <Link
                               href={`/household/${row.id}`}
                               onClick={() => setActiveHouseholdInfo(row.id, row.name)}
@@ -803,26 +813,26 @@ export default function HouseholdPage() {
                           </td>
 
                           {/* Latest Review Year */}
-                          <td className="py-4 px-3 font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E]">
+                          <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                             {row.reviewYear}
                           </td>
 
                           {/* Review Status & Date */}
                           <td className="py-4 px-3">
                             <div className="flex flex-col">
-                              <span className="font-['Poppins',sans-serif] font-medium text-[13px] text-[#1A1C1E]">
+                              <span className="font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                                 {row.reviewStatus}
                               </span>
-                              <span className="font-['Poppins',sans-serif] text-[11px] text-[#8C9BA8]">
+                              <span className="font-['Poppins',sans-serif] font-normal text-[11px] leading-[1.4] text-[#475569]">
                                 Review Date: {row.reviewDate}
                               </span>
                             </div>
                           </td>
 
                           {/* Executive Report (Multi-line support for Locked / Available) */}
-                          <td className="py-4 px-3 font-['Poppins',sans-serif] text-[13.5px] text-[#1A1C1E]">
+                          <td className="py-4 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                             {row.executiveReport.includes("(") ? (
-                              <div className="flex flex-col leading-snug">
+                              <div className="flex flex-col leading-[1.4]">
                                 <span>{row.executiveReport.split("(")[0].trim()}</span>
                                 <span>({row.executiveReport.split("(")[1]}</span>
                               </div>
@@ -831,15 +841,15 @@ export default function HouseholdPage() {
                             )}
                           </td>
 
-                          {/* Workflow Status Badge matching exact screenshot palette */}
+                          {/* Workflow Status Badge matching exact Figma specs */}
                           <td className="py-4 px-3">
                             <span
-                              className={`inline-flex items-center justify-center px-3.5 py-1 rounded-full text-[11px] font-['Poppins',sans-serif] font-semibold tracking-wide uppercase ${
+                              className={`inline-flex items-center justify-center min-w-[122px] h-[27px] rounded-[18px] text-[12px] leading-[1.4] tracking-[-0.02em] font-['Poppins',sans-serif] font-medium uppercase ${
                                 row.workflowStatus === "COMPLETED"
-                                  ? "bg-[#DEF3E9] text-[#2D6A4F]"
+                                  ? "px-[27px] py-[6px] bg-[#9FFFD2]/[0.28] text-[#3A5E3D]"
                                   : row.workflowStatus === "IN PROGRESS"
-                                    ? "bg-[#FEF3C7] text-[#A16207]"
-                                    : "bg-[#F1F5F9] text-[#64748B]"
+                                    ? "px-[12px] py-[6px] bg-[#FAF3BD]/90 text-[#AA8C11]"
+                                    : "px-[12px] py-[6px] bg-[#F1F5F9] text-[#64748B]"
                               }`}
                             >
                               {row.workflowStatus}

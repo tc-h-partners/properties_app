@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { ChevronDown } from "lucide-react";
 import DateInput, { normalizeToDmy } from "@/components/ui/DateInput";
 import {
   DEFAULT_DROPDOWN_SETTINGS,
@@ -248,24 +247,24 @@ export default function AddEntityModal({
         </button>
 
         {/* Modal Header */}
-        <div className="text-center mb-5">
-          <h2 className="text-[22px] sm:text-[24px] font-bold text-[#07315B] tracking-tight mb-1 font-['Poppins',sans-serif]">
+        <div className="text-center mb-6 pt-1">
+          <h2 className="text-[24px] font-bold text-[#0E2841] leading-none tracking-normal mb-2.5 font-['Poppins',sans-serif]">
             {titleText}
           </h2>
-          <p className="text-[14px] text-[#8C9BA8] font-medium font-['Poppins',sans-serif]">
+          <p className="text-[16px] text-[#BCBCBC] font-normal leading-none tracking-normal font-['Poppins',sans-serif]">
             {subtitleText}
           </p>
         </div>
 
         {/* Category Switcher: Individual (default) | Entity */}
-        <div className="bg-[#F4F4F6] p-1 rounded-[10px] flex items-center mb-4">
+        <div className="mx-auto w-full sm:w-fit bg-[#F7F8FA] p-[6px] rounded-[14px] flex items-center gap-[10px] mb-6">
           <button
             type="button"
             onClick={() => setCategory("Individual")}
-            className={`flex-1 py-2 text-[14px] font-['Poppins',sans-serif] rounded-[8px] transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-none sm:w-[213px] h-[37px] px-[20px] py-[8px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[1.4] tracking-[-0.02em] text-center flex items-center justify-center gap-[10px] transition-all cursor-pointer ${
               isIndividual
-                ? "bg-white font-semibold text-[#0E2841] shadow-xs"
-                : "font-medium text-[#6B7280] hover:text-[#0E2841]"
+                ? "bg-white text-[#07315B] shadow-[0px_1px_3px_rgba(14,40,65,0.06)]"
+                : "text-[#1A1C1E] hover:text-[#07315B]"
             }`}
           >
             Individual
@@ -273,10 +272,10 @@ export default function AddEntityModal({
           <button
             type="button"
             onClick={() => setCategory("Entity")}
-            className={`flex-1 py-2 text-[14px] font-['Poppins',sans-serif] rounded-[8px] transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-none sm:w-[213px] h-[37px] px-[20px] py-[8px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[1.4] tracking-[-0.02em] text-center flex items-center justify-center gap-[10px] transition-all cursor-pointer ${
               !isIndividual
-                ? "bg-white font-semibold text-[#0E2841] shadow-xs"
-                : "font-medium text-[#6B7280] hover:text-[#0E2841]"
+                ? "bg-white text-[#07315B] shadow-[0px_1px_3px_rgba(14,40,65,0.06)]"
+                : "text-[#1A1C1E] hover:text-[#07315B]"
             }`}
           >
             Entity
@@ -284,18 +283,18 @@ export default function AddEntityModal({
         </div>
 
         {/* Section Title */}
-        <div className="mb-2">
-          <h3 className="text-[16px] font-semibold text-[#07315B] font-['Poppins',sans-serif]">
+        <div className="mb-4 flex items-center gap-[5px]">
+          <h3 className="text-[20px] font-semibold text-[#0E2841] leading-none tracking-normal font-['Poppins',sans-serif]">
             {isIndividual ? "Individual Details" : "Entity Details"}
           </h3>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between gap-6">
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             <div>
-              <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                Name <span className="text-red-500">*</span>
+              <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                Name *
               </label>
               <input
                 type="text"
@@ -303,22 +302,22 @@ export default function AddEntityModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Abel Summers"
-                className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
               />
             </div>
 
             {!isIndividual && (
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                    Entity Type <span className="text-red-500">*</span>
+                  <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                    Entity Type *
                   </label>
                   <div className="relative">
                     <select
                       required
                       value={type}
                       onChange={(e) => setType(e.target.value)}
-                      className="w-full h-[46px] px-3.5 pr-9 rounded-[10px] text-[14px] focus:outline-none appearance-none cursor-pointer"
+                      className="w-full h-[48px] px-[12px] py-[10px] pr-10 rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all appearance-none cursor-pointer"
                     >
                       {entityTypeOptions.map((option) => (
                         <option key={option} value={option}>
@@ -326,20 +325,19 @@ export default function AddEntityModal({
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                    ABN / ACN <span className="text-red-500">*</span>
+                  <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                    ABN / ACN *
                   </label>
                   <input
                     type="text"
                     value={abn}
                     onChange={(e) => setAbn(e.target.value)}
                     placeholder="e.g. 64 901 823 441"
-                    className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                    className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
                   />
                 </div>
               </div>
@@ -348,8 +346,8 @@ export default function AddEntityModal({
             {isIndividual && (
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                    Email Address <span className="text-red-500">*</span>
+                  <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                    Email Address *
                   </label>
                   <input
                     type="email"
@@ -357,13 +355,13 @@ export default function AddEntityModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter email address"
-                    className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                    className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                    Phone Number <span className="text-red-500">*</span>
+                  <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                    Phone Number *
                   </label>
                   <input
                     type="text"
@@ -371,24 +369,23 @@ export default function AddEntityModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="5985554445"
-                    className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                    className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-[13.5px] font-medium text-[#1A1C1E] mb-1.5 font-['Poppins',sans-serif]">
-                {isIndividual ? "DOB" : "Registration Date"}{" "}
-                <span className="text-red-500">*</span>
+              <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                {isIndividual ? "DOB" : "Registration Date"} *
               </label>
               <DateInput
                 required
                 maxToday
                 value={regDate}
                 onChange={setRegDate}
-                placeholder="DD/MM/YYYY"
-                className="w-full h-[46px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20"
+                placeholder="dd-mm-yyyy"
+                className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
               />
             </div>
           </div>
@@ -397,7 +394,7 @@ export default function AddEntityModal({
             <button
               type="submit"
               disabled={submitting}
-              className="w-[335px] max-w-full h-[52px] bg-[#0E2841] hover:bg-[#153B5E] disabled:opacity-60 text-white font-['Poppins',sans-serif] font-semibold text-[14px] leading-[100%] tracking-[0px] rounded-[8px] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+              className="w-[335px] max-w-full h-[52px] bg-[#0E2841] hover:bg-[#153B5E] disabled:opacity-60 text-white font-['Poppins',sans-serif] font-semibold text-[14px] leading-none tracking-normal rounded-[8px] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
             >
               {buttonText}
             </button>

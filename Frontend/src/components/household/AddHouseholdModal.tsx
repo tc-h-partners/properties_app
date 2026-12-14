@@ -114,11 +114,11 @@ export default function AddHouseholdModal({
         </button>
 
         {/* Modal Header */}
-        <div className="text-center mb-6">
-          <h2 className="text-[22px] sm:text-[24px] font-bold text-[#07315B] tracking-tight mb-1 font-['Poppins',sans-serif]">
+        <div className="text-center mb-6 pt-1">
+          <h2 className="text-[24px] font-bold text-[#07315B] leading-none tracking-normal mb-2.5 font-['Poppins',sans-serif]">
             Add New Household
           </h2>
-          <p className="text-[14px] sm:text-[15px] text-[#8C9BA8] font-medium font-['Poppins',sans-serif]">
+          <p className="text-[16px] text-[#BCBCBC] font-normal leading-none tracking-normal font-['Poppins',sans-serif]">
             Create a new client/family profile and begin setup.
           </p>
         </div>
@@ -134,8 +134,8 @@ export default function AddHouseholdModal({
           <div className="space-y-4">
             {/* Household Name */}
             <div>
-              <label className="block text-[14px] font-medium text-[#1A1C1E] mb-2 font-['Poppins',sans-serif]">
-                Household Name <span className="text-red-500">*</span>
+              <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
+                Household Name *
               </label>
               <input
                 type="text"
@@ -143,14 +143,14 @@ export default function AddHouseholdModal({
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
                 placeholder="e.g. The Harrison Family"
-                className="w-full h-[48px] px-3.5 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
+                className="w-full h-[48px] px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all"
               />
             </div>
 
             {/* Adviser Assigned */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-[14px] font-medium text-[#1A1C1E] font-['Poppins',sans-serif]">
+              <div className="flex items-center justify-between mb-2.5">
+                <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] font-['Poppins',sans-serif]">
                   Adviser Assigned
                 </label>
                 <Link
@@ -165,7 +165,7 @@ export default function AddHouseholdModal({
                 <select
                   value={adviser}
                   onChange={(e) => setAdviser(e.target.value)}
-                  className="w-full h-[48px] px-3.5 pr-10 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all appearance-none cursor-pointer"
+                  className="w-full h-[48px] px-[12px] py-[10px] pr-10 rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all appearance-none cursor-pointer"
                 >
                   {advisors.map((adv) => {
                     const label = formatAdvisorLabel(adv);
@@ -181,15 +181,15 @@ export default function AddHouseholdModal({
 
             {/* Advisory Context / Objectives */}
             <div>
-              <label className="block text-[14px] font-medium text-[#1A1C1E] mb-2 font-['Poppins',sans-serif]">
+              <label className="block text-[15px] font-medium leading-none tracking-normal text-[#1A1C1E] mb-2.5 font-['Poppins',sans-serif]">
                 Advisory Context / Objectives
               </label>
               <textarea
-                rows={3}
+                rows={4}
                 value={objectives}
                 onChange={(e) => setObjectives(e.target.value)}
                 placeholder="Key portfolio expansion goals, tax planning requirements, or debt reduction targets..."
-                className="w-full p-3 rounded-[10px] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all resize-none"
+                className="w-full px-[12px] py-[10px] rounded-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] font-['Poppins',sans-serif] font-medium text-[15px] leading-[1.4] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:ring-2 focus:ring-[#0E2841]/20 transition-all resize-none"
               />
             </div>
           </div>
@@ -199,7 +199,7 @@ export default function AddHouseholdModal({
             <button
               type="submit"
               disabled={submitting}
-              className="w-[335px] max-w-full h-[52px] bg-[#0E2841] hover:bg-[#153B5E] disabled:opacity-60 text-white font-['Poppins',sans-serif] font-semibold text-[14px] leading-[100%] tracking-[0px] rounded-[8px] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+              className="w-[335px] max-w-full h-[52px] bg-[#0E2841] hover:bg-[#153B5E] disabled:opacity-60 text-white font-['Poppins',sans-serif] font-semibold text-[14px] leading-none tracking-normal rounded-[8px] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
             >
               {submitting ? "Creating Household..." : "Create & Proceed to Setup"}
             </button>

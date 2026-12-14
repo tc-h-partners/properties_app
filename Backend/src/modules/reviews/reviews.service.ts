@@ -120,8 +120,7 @@ export class ReviewsService {
         verdictText: `The ${household.householdName} property portfolio review for FY${dto.financialYear} is currently in setup.`,
         objectiveText:
           'Achieve $120,000 p.a. in net passive cash flow from unencumbered residential property assets while maintaining LVR below 50%.',
-        bottomLineText:
-          'Complete entity, property, and loan setup to generate portfolio performance insights.',
+        bottomLineText: '',
         finDataStatus: WorkflowStatus.IN_PROGRESS,
         tchReviewStatus: WorkflowStatus.NOT_STARTED,
       },

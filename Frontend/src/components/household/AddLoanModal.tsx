@@ -105,7 +105,7 @@ function DatePickerField({
   required,
   value,
   onChange,
-  placeholder = "DD/MM/YYYY",
+  placeholder = "dd-mm-yyyy",
 }: {
   label: string;
   required?: boolean;
@@ -441,10 +441,10 @@ export default function AddLoanModal({
 
         {/* Header */}
         <div className="text-center mb-[22px]">
-          <h2 className="text-[20px] font-bold text-[#071E36] tracking-tight font-['Poppins',sans-serif]">
+          <h2 className="text-[20px] font-bold leading-none tracking-normal text-[#0E2841] font-['Poppins',sans-serif]">
             {initialData ? "Edit Loan Facility" : "Add Loan Facility"}
           </h2>
-          <p className="text-[13px] text-[#9E9E9E] font-normal mt-[4px] font-['Poppins',sans-serif]">
+          <p className="text-[16px] text-[#BCBCBC] font-normal leading-none tracking-normal mt-2.5 font-['Poppins',sans-serif]">
             {initialData
               ? "Update mortgage or investment loan facility details for this household."
               : "Create a new client/family profile and begin setup."}
@@ -620,14 +620,14 @@ export default function AddLoanModal({
               required
               value={settlementDate}
               onChange={handleSettlementDateChange}
-              placeholder="DD/MM/YYYY"
+              placeholder="dd-mm-yyyy"
             />
             <DatePickerField
               label="IO Expiry"
               required
               value={ioExpiry}
               onChange={setIoExpiry}
-              placeholder="DD/MM/YYYY"
+              placeholder="dd-mm-yyyy"
             />
           </div>
 
@@ -637,13 +637,13 @@ export default function AddLoanModal({
               label="Fixed Expiry"
               value={fixedExpiry}
               onChange={setFixedExpiry}
-              placeholder="DD/MM/YYYY"
+              placeholder="dd-mm-yyyy"
             />
             <DatePickerField
               label="Maturity Date"
               value={maturityDate}
               onChange={handleMaturityDateChange}
-              placeholder="DD/MM/YYYY"
+              placeholder="dd-mm-yyyy"
             />
           </div>
 

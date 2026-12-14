@@ -151,34 +151,87 @@ table,
   text-box-edge: cap alphabetic;
 }
 
-.views-tab-bar {
-  background: #eff3f7;
-  border: 1px solid rgba(173, 193, 218, 0.8);
-  border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(14, 40, 65, 0.06);
-}
+@layer components {
+  /* Unified Primary Tab Bar (Matched to Figma Views component) */
+  .views-tab-bar {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 53px;
+    padding: 5.5px 10px;
+    background: #eff3f7;
+    border: 1px solid rgba(173, 193, 218, 0.8);
+    border-radius: 8px;
+    box-shadow: 0 1px 13px 1px rgba(0, 0, 0, 0.08);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 
-.views-tab-item {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 140%;
-  letter-spacing: -0.02em;
-  text-align: center;
-  text-transform: capitalize;
-  color: #6e7174;
-}
+  /* Secondary Sub-Tab Bar (Matched to Figma Views sub-tab bar: white surface, no border, 53px height) */
+  .sub-tab-bar {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    height: 53px;
+    padding: 6.5px 10px;
+    background: #ffffff;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 1px 13px 1px rgba(0, 0, 0, 0.08);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 
-.views-tab-item-active {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 140%;
-  letter-spacing: -0.02em;
-  text-align: center;
-  text-transform: capitalize;
-  background: #0e2841;
-  color: #ffffff;
+  .views-tab-bar::-webkit-scrollbar,
+  .sub-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .views-tab-item,
+  .views-tab-item-active,
+  .sub-tab-item,
+  .sub-tab-item-active {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 40px;
+    padding: 10px 20px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    line-height: 140%;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-transform: capitalize;
+  }
+
+  .views-tab-item,
+  .sub-tab-item {
+    font-weight: 500;
+    background: transparent;
+    color: #6e7174;
+  }
+
+  .views-tab-item:hover,
+  .sub-tab-item:hover {
+    color: #0e2841;
+  }
+
+  .views-tab-item-active,
+  .sub-tab-item-active {
+    font-weight: 600;
+    background: #0e2841;
+    color: #ffffff;
+  }
 }
 
 .fo-card-slider {

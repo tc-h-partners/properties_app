@@ -441,9 +441,9 @@ export default function FinancialDataInput({
   reviewId = "",
   dbHousehold,
   onDataChanged,
-  year = "2025",
+  year = "",
   status = "Not Started",
-  householdName = "Harrison family",
+  householdName = "",
   onBackToWorkspace,
 }: FinancialDataInputProps) {
   const [activeTab, setActiveTab] = useState<FinDataTab>("household-income");
@@ -570,15 +570,7 @@ export default function FinancialDataInput({
     val: string,
     setter: (v: string) => void
   ) => {
-    if (
-      val === "$0" ||
-      val === "0" ||
-      val === "$" ||
-      val === "$800,000" ||
-      val === "$47,000" ||
-      val === "$4,500" ||
-      val === "$4500"
-    ) {
+    if (val === "$0" || val === "0" || val === "$") {
       setter("");
     } else {
       e.target.select();
@@ -626,7 +618,7 @@ export default function FinancialDataInput({
     );
 
     const expNum = parseNum(dbHousehold.householdExpenditure, 0);
-    setHouseholdExpenditure(expNum > 0 && expNum !== 4500 ? fmtMoney(expNum) : "");
+    setHouseholdExpenditure(expNum > 0 ? fmtMoney(expNum) : "");
 
     const ccNum = parseNum(dbHousehold.creditCardLimit, 0);
     setCreditCardLimit(ccNum > 0 ? fmtMoney(ccNum) : "");
@@ -638,12 +630,10 @@ export default function FinancialDataInput({
     setMonthlyPayments(payNum > 0 ? fmtMoney(payNum) : "");
 
     const borrowNum = parseNum(dbHousehold.borrowingCapacity, 0);
-    setBorrowingCapacity(
-      borrowNum > 0 && borrowNum !== 800000 ? fmtMoney(borrowNum) : ""
-    );
+    setBorrowingCapacity(borrowNum > 0 ? fmtMoney(borrowNum) : "");
 
     const cashNum = parseNum(dbHousehold.cashSavings, 0);
-    setCash(cashNum > 0 && cashNum !== 47000 ? fmtMoney(cashNum) : "");
+    setCash(cashNum > 0 ? fmtMoney(cashNum) : "");
 
     // 2. Properties
     const propSnaps = Array.isArray(activeReview?.propertySnapshots)
@@ -1565,7 +1555,7 @@ export default function FinancialDataInput({
           <button
             type="button"
             onClick={onBackToWorkspace}
-            className="flex items-center gap-1.5 text-[13px] text-[#8C9BA8] hover:text-[#071E36] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
             <span>Back to Household Hub - Review Workspace</span>
@@ -1578,7 +1568,7 @@ export default function FinancialDataInput({
               <button
                 type="button"
                 onClick={() => setPropertyViewMode("list")}
-                className="flex items-center gap-1.5 text-[13px] text-[#64748B] hover:text-[#071E36] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
                 <span>BACK to Fin Data Input - Property Data.</span>
@@ -1587,7 +1577,7 @@ export default function FinancialDataInput({
               <button
                 type="button"
                 onClick={onBackToWorkspace}
-                className="flex items-center gap-1.5 text-[13px] text-[#8C9BA8] hover:text-[#071E36] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
                 <span>Back to Household Hub - Review Workspace</span>
@@ -1602,7 +1592,7 @@ export default function FinancialDataInput({
               <button
                 type="button"
                 onClick={() => setLoanViewMode("list")}
-                className="flex items-center gap-1.5 text-[13px] text-[#8C9BA8] hover:text-[#071E36] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
                 <span>Back to Loan Data</span>
@@ -1611,7 +1601,7 @@ export default function FinancialDataInput({
               <button
                 type="button"
                 onClick={onBackToWorkspace}
-                className="flex items-center gap-1.5 text-[13px] text-[#8C9BA8] hover:text-[#071E36] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
                 <span>Back to Household Hub</span>
@@ -1624,7 +1614,7 @@ export default function FinancialDataInput({
           <button
             type="button"
             onClick={onBackToWorkspace}
-            className="flex items-center gap-1.5 text-[13px] text-[#8C9BA8] hover:text-[#071E36] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
             <span>Back to Household Hub</span>
@@ -1633,12 +1623,12 @@ export default function FinancialDataInput({
       </div>
 
       {/* ========================================================================= */}
-      {/* Main Title matching Figma Frames (width="507" height="25", 20px font)     */}
+      {/* Main Title matching Figma (Poppins 700, 18px, 140%, -2%, #0E2841)         */}
       {/* ========================================================================= */}
       <div className="mb-5">
-        <h1 className="text-[19px] sm:text-[20px] leading-[26px] text-[#071E36] tracking-tight">
-          <span className="font-bold">Financial data input,</span>{" "}
-          <span className="font-normal">{householdName} &nbsp;-- {year}</span>{" "}
+        <h1 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[140%] tracking-[-0.02em] text-[#0E2841]">
+          <span>Financial data input,</span>{" "}
+          <span>{householdName} &nbsp;-- {year}</span>{" "}
           {activeTab === "property-data" && propertyViewMode === "detail" ? (
             <span
               className={
@@ -1689,7 +1679,7 @@ export default function FinancialDataInput({
       {/* 4 Pill Sub-tabs (Figma Views component 515:10725 / 740:7800 / 741:11006)  */}
       {/* ========================================================================= */}
       {showPillTabs && (
-        <div className="bg-[#F2F1F3] p-[5px] rounded-[10px] inline-flex items-center gap-[4px] mb-6 max-w-full overflow-x-auto">
+        <div className="views-tab-bar mb-[29px]">
           {[
             { id: "household-income" as FinDataTab, label: "Household Income" },
             { id: "property-data" as FinDataTab, label: "Property Data" },
@@ -1700,6 +1690,7 @@ export default function FinancialDataInput({
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => {
                   setActiveTab(tab.id);
                   if (tab.id === "property-data") setPropertyViewMode("list");
@@ -1709,11 +1700,7 @@ export default function FinancialDataInput({
                     setIsAddingMarketRow(false);
                   }
                 }}
-                className={`px-[18px] py-[8px] rounded-[7px] text-[13.5px] transition-all whitespace-nowrap cursor-pointer ${
-                  isActive
-                    ? "bg-white text-[#071E36] shadow-[0px_2px_6px_rgba(0,0,0,0.06)] font-semibold"
-                    : "text-[#9AA5B1] hover:text-[#071E36] font-medium"
-                }`}
+                className={isActive ? "views-tab-item-active" : "views-tab-item"}
               >
                 {tab.label}
               </button>
@@ -1726,353 +1713,366 @@ export default function FinancialDataInput({
       {/* TAB 1: Household Income (Figma Frame 513:9950 & Reference Screenshot)      */}
       {/* ========================================================================= */}
       {activeTab === "household-income" && (
-        <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-          {/* Section Heading INSIDE the outer white card matching Figma Frame 617:5699 */}
-          <div className="mb-6">
-            <h2 className="text-[18px] font-bold text-[#071E36]">
-              1. Household Income &amp; Liquidity
-            </h2>
-            <p className="text-[12px] text-[#071E36] font-normal mt-0.5">
-              Annual earned remuneration, superannuation, and distributions for
-              household entities in FY2026
-            </p>
-          </div>
+        <div className="space-y-6">
+          <div>
+            {/* Section Heading matching Figma Frame 617:5699 */}
+            <div className="mb-6">
+              <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
+                1. Household Income &amp; Liquidity
+              </h2>
+              <p className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
+                Annual earned remuneration, superannuation, and distributions for
+                household entities{year ? ` in FY${year}` : ""}
+              </p>
+            </div>
 
-          {/* Remuneration Table (Figma Frame 617:5704) */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[780px]">
-              <thead>
-                <tr>
-                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[22%]">
-                    <div className="flex items-center gap-2 cursor-pointer">
-                      <span>Client</span>
-                      <TableSortArrow />
-                    </div>
-                  </th>
-                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[22%]">
-                    <div className="flex items-center gap-2 cursor-pointer">
-                      <span>Entity</span>
-                      <TableSortArrow />
-                    </div>
-                  </th>
-                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[21%]">
-                    <div className="flex items-center gap-2 cursor-pointer">
-                      <span>Salary ($)</span>
-                      <TableSortArrow />
-                    </div>
-                  </th>
-                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[21%]">
-                    <div className="flex items-center gap-2 cursor-pointer">
-                      <span>Marginal Tax Rate</span>
-                      <TableSortArrow />
-                    </div>
-                  </th>
-                  <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[14%]">
-                    <div className="flex items-center gap-2 cursor-pointer">
-                      <span>Super Balance</span>
-                      <TableSortArrow />
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {salaryRows.map((row) => (
-                  <tr key={row.id} className="h-[60px]">
-                    <td className="py-2.5 px-2 text-[13.5px] text-[#1A1C1E] font-normal">
-                      {row.client}
-                    </td>
-                    <td className="py-2.5 px-2 text-[13.5px] text-[#1A1C1E] font-normal">
-                      {row.entity}
-                    </td>
-                    <td className="py-2.5 px-2">
-                      <input
-                        type="text"
-                        value={row.salary}
-                        onFocus={(e) => {
-                          if (row.salary === "$0" || row.salary === "0") {
-                            setSalaryRows((prev) =>
-                              prev.map((r) =>
-                                r.id === row.id ? { ...r, salary: "" } : r
-                              )
-                            );
-                          } else {
-                            e.target.select();
-                          }
-                        }}
-                        onChange={(e) => {
-                          const val = cleanMoneyInput(e.target.value);
-                          setSalaryRows((prev) =>
-                            prev.map((r) =>
-                              r.id === row.id ? { ...r, salary: val } : r
-                            )
-                          );
-                        }}
-                        placeholder="$ Enter amount"
-                        className="h-[40px] px-3 bg-[#F7F8FA] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[134px] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
-                      />
-                    </td>
-                    <td className="py-2.5 px-2">
-                      <input
-                        type="text"
-                        value={row.taxRate}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setSalaryRows((prev) =>
-                            prev.map((r) =>
-                              r.id === row.id ? { ...r, taxRate: val } : r
-                            )
-                          );
-                        }}
-                        placeholder="37%"
-                        className="h-[40px] px-3 bg-[#F7F8FA] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[110px] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
-                      />
-                    </td>
-                    <td className="py-2.5 px-2">
-                      <input
-                        type="text"
-                        value={row.superAmount}
-                        onFocus={(e) => {
-                          if (row.superAmount === "$0" || row.superAmount === "0") {
-                            setSalaryRows((prev) =>
-                              prev.map((r) =>
-                                r.id === row.id ? { ...r, superAmount: "" } : r
-                              )
-                            );
-                          } else {
-                            e.target.select();
-                          }
-                        }}
-                        onChange={(e) => {
-                          const val = cleanMoneyInput(e.target.value);
-                          setSalaryRows((prev) =>
-                            prev.map((r) =>
-                              r.id === row.id ? { ...r, superAmount: val } : r
-                            )
-                          );
-                        }}
-                        placeholder="$ Enter amount"
-                        className="h-[40px] px-3 bg-[#F7F8FA] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[136px] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
-                      />
-                    </td>
+            {/* Remuneration Table (Figma Frame 617:5704) */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr>
+                    <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize w-[22%]">
+                      <div className="flex items-center gap-2 cursor-pointer">
+                        <span>Client</span>
+                        <TableSortArrow />
+                      </div>
+                    </th>
+                    <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize w-[22%]">
+                      <div className="flex items-center gap-2 cursor-pointer">
+                        <span>Entity</span>
+                        <TableSortArrow />
+                      </div>
+                    </th>
+                    <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize w-[21%]">
+                      <div className="flex items-center gap-2 cursor-pointer">
+                        <span>Salary ($)</span>
+                        <TableSortArrow />
+                      </div>
+                    </th>
+                    <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize w-[21%]">
+                      <div className="flex items-center gap-2 cursor-pointer">
+                        <span>Marginal Tax Rate</span>
+                        <TableSortArrow />
+                      </div>
+                    </th>
+                    <th className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize w-[14%]">
+                      <div className="flex items-center gap-2 cursor-pointer">
+                        <span>Super Balance</span>
+                        <TableSortArrow />
+                      </div>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {salaryRows.map((row) => (
+                    <tr key={row.id} className="h-[60px]">
+                      <td className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
+                        {row.client}
+                      </td>
+                      <td className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
+                        {row.entity}
+                      </td>
+                      <td className="py-2.5 px-2">
+                        <input
+                          type="text"
+                          value={row.salary}
+                          onFocus={(e) => {
+                            if (row.salary === "$0" || row.salary === "0") {
+                              setSalaryRows((prev) =>
+                                prev.map((r) =>
+                                  r.id === row.id ? { ...r, salary: "" } : r
+                                )
+                              );
+                            } else {
+                              e.target.select();
+                            }
+                          }}
+                          onChange={(e) => {
+                            const val = cleanMoneyInput(e.target.value);
+                            setSalaryRows((prev) =>
+                              prev.map((r) =>
+                                r.id === row.id ? { ...r, salary: val } : r
+                              )
+                            );
+                          }}
+                          placeholder="$ Enter amount"
+                          className="h-[40px] px-3 bg-[#F9F9F9] border-[0.82px] border-[#DEDEDE] rounded-[8.28px] font-['Poppins',sans-serif] font-medium text-[12px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[134px] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                        />
+                      </td>
+                      <td className="py-2.5 px-2">
+                        <input
+                          type="text"
+                          value={row.taxRate}
+                          onFocus={(e) => e.target.select()}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setSalaryRows((prev) =>
+                              prev.map((r) =>
+                                r.id === row.id ? { ...r, taxRate: val } : r
+                              )
+                            );
+                          }}
+                          placeholder="Enter %"
+                          className="h-[40px] px-3 bg-[#F9F9F9] border-[0.82px] border-[#DEDEDE] rounded-[8.28px] font-['Poppins',sans-serif] font-medium text-[12px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[110px] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                        />
+                      </td>
+                      <td className="py-2.5 px-2">
+                        <input
+                          type="text"
+                          value={row.superAmount}
+                          onFocus={(e) => {
+                            if (row.superAmount === "$0" || row.superAmount === "0") {
+                              setSalaryRows((prev) =>
+                                prev.map((r) =>
+                                  r.id === row.id ? { ...r, superAmount: "" } : r
+                                )
+                              );
+                            } else {
+                              e.target.select();
+                            }
+                          }}
+                          onChange={(e) => {
+                            const val = cleanMoneyInput(e.target.value);
+                            setSalaryRows((prev) =>
+                              prev.map((r) =>
+                                r.id === row.id ? { ...r, superAmount: val } : r
+                              )
+                            );
+                          }}
+                          placeholder="$ Enter amount"
+                          className="h-[40px] px-3 bg-[#F9F9F9] border-[0.82px] border-[#DEDEDE] rounded-[8.28px] font-['Poppins',sans-serif] font-medium text-[12px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[136px] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          {/* Line 93 & Total Row */}
-          <div className="mt-4 pt-5 border-t border-[#EDEDF0] grid grid-cols-1 sm:grid-cols-12 items-center gap-4">
-            <div className="sm:col-span-5 font-bold text-[#071E36] text-[16px]">
-              Total
+            {/* Line 93 & Total Row */}
+            <div className="mt-4 pt-5 border-t border-[#EDEDF0] grid grid-cols-1 sm:grid-cols-12 items-center gap-4">
+              <div className="sm:col-span-5 font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
+                Total
+              </div>
+              <div className="sm:col-span-4 font-['Poppins',sans-serif] font-bold text-[14px] leading-[190%] tracking-[-0.02em] text-[#1A1C1E]">
+                Combined Salary: {fmtMoney(combinedSalaryTotal)}
+              </div>
+              <div className="sm:col-span-3 font-['Poppins',sans-serif] font-bold text-[14px] leading-[190%] tracking-[-0.02em] text-[#1A1C1E] sm:text-right pr-2">
+                Total Super: {fmtMoney(totalSuperSum)}
+              </div>
             </div>
-            <div className="sm:col-span-4 font-bold text-[#071E36] text-[14px]">
-              Combined Salary: {fmtMoney(combinedSalaryTotal)}
-            </div>
-            <div className="sm:col-span-3 font-bold text-[#071E36] text-[14px] sm:text-right pr-2">
-              Total Super: {fmtMoney(totalSuperSum)}
-            </div>
-          </div>
 
-          {/* Inner Card 2: Combined Salary & Liquidity */}
-          <div className="mt-7 bg-[#F9FAFB]/70 rounded-[16px] p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[18px] font-bold text-[#071E36]">
+            {/* Inner Card 2: Combined Salary & Liquidity (Figma Frame 2147240856) */}
+            <div className="mt-7 bg-[#F9F9F9] rounded-[12px] pt-[24px] pr-[32px] pb-[30px] pl-[32px] border-[1.19px] border-[#DEDEDE] flex flex-col gap-[19px]">
+              <h3 className="font-['Poppins',sans-serif] font-bold text-[20px] leading-[100%] tracking-[-0.02em] text-[#0E2841]">
                 Combined Salary: {fmtMoney(combinedSalaryTotal)}
               </h3>
-              <div className="flex items-center gap-3">
-                {savingMsg && (
-                  <span className="text-[13px] text-[#18794E] font-medium">
-                    {savingMsg}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={handleSaveHouseholdIncome}
-                  className="h-[40px] px-5 rounded-[8px] bg-[#071E36] hover:bg-[#122D4D] text-white text-[13.5px] font-medium transition-colors cursor-pointer"
-                >
-                  Save Income &amp; Liquidity
-                </button>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-[43px] gap-y-[19px]">
+                {/* Row 1 Left: Household Expenditure (Figma 651:2516) */}
+                <div className="flex flex-col gap-[9.55px]">
+                  <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E]">
+                    Household Expenditure
+                  </label>
+                  <input
+                    type="text"
+                    value={householdExpenditure}
+                    onFocus={(e) =>
+                      handleMoneyFocus(e, householdExpenditure, setHouseholdExpenditure)
+                    }
+                    onClick={() => {
+                      if (householdExpenditure === "$0" || householdExpenditure === "0") {
+                        setHouseholdExpenditure("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "$" && (householdExpenditure === "$0" || householdExpenditure === "0")) {
+                        e.preventDefault();
+                        setHouseholdExpenditure("$");
+                      }
+                    }}
+                    onChange={(e) =>
+                      setHouseholdExpenditure(cleanMoneyInput(e.target.value))
+                    }
+                    placeholder="$ Enter amount"
+                    className="w-full h-[48px] py-[10px] px-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                  />
+                </div>
+
+                {/* Row 1 Right: Credit Card Limit (Figma 619:5956) */}
+                <div className="flex flex-col gap-[9.55px]">
+                  <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E]">
+                    Credit Card Limit
+                  </label>
+                  <input
+                    type="text"
+                    value={creditCardLimit}
+                    onFocus={(e) =>
+                      handleMoneyFocus(e, creditCardLimit, setCreditCardLimit)
+                    }
+                    onClick={() => {
+                      if (creditCardLimit === "$0" || creditCardLimit === "0") {
+                        setCreditCardLimit("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "$" && (creditCardLimit === "$0" || creditCardLimit === "0")) {
+                        e.preventDefault();
+                        setCreditCardLimit("$");
+                      }
+                    }}
+                    onChange={(e) =>
+                      setCreditCardLimit(cleanMoneyInput(e.target.value))
+                    }
+                    placeholder="$ Enter amount"
+                    className="w-full h-[48px] py-[10px] px-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                  />
+                </div>
+
+                {/* Row 2 Left: Other Liabilities (Figma 799:9562) */}
+                <div className="flex flex-col gap-[9.55px]">
+                  <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E]">
+                    Other Liabilities
+                  </label>
+                  <input
+                    type="text"
+                    value={otherLiabilities}
+                    onFocus={(e) =>
+                      handleMoneyFocus(e, otherLiabilities, setOtherLiabilities)
+                    }
+                    onClick={() => {
+                      if (otherLiabilities === "$0" || otherLiabilities === "0") {
+                        setOtherLiabilities("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "$" && (otherLiabilities === "$0" || otherLiabilities === "0")) {
+                        e.preventDefault();
+                        setOtherLiabilities("$");
+                      }
+                    }}
+                    onChange={(e) =>
+                      setOtherLiabilities(cleanMoneyInput(e.target.value))
+                    }
+                    placeholder="$ Enter amount"
+                    className="w-full h-[48px] py-[10px] px-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                  />
+                </div>
+
+                {/* Row 2 Right: Monthly Payments (Figma 799:9553) */}
+                <div className="flex flex-col gap-[9.55px]">
+                  <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E]">
+                    Monthly Payments
+                  </label>
+                  <input
+                    type="text"
+                    value={monthlyPayments}
+                    onFocus={(e) =>
+                      handleMoneyFocus(e, monthlyPayments, setMonthlyPayments)
+                    }
+                    onClick={() => {
+                      if (monthlyPayments === "$0" || monthlyPayments === "0") {
+                        setMonthlyPayments("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "$" && (monthlyPayments === "$0" || monthlyPayments === "0")) {
+                        e.preventDefault();
+                        setMonthlyPayments("$");
+                      }
+                    }}
+                    onChange={(e) =>
+                      setMonthlyPayments(cleanMoneyInput(e.target.value))
+                    }
+                    placeholder="$ Enter amount"
+                    className="w-full h-[48px] py-[10px] px-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                  />
+                </div>
+
+                {/* Row 3 Left: Borrowing Capacity (Figma 799:9581) */}
+                <div className="flex flex-col gap-[9.55px]">
+                  <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E]">
+                    Borrowing Capacity
+                  </label>
+                  <input
+                    type="text"
+                    value={borrowingCapacity}
+                    onFocus={(e) =>
+                      handleMoneyFocus(e, borrowingCapacity, setBorrowingCapacity)
+                    }
+                    onClick={() => {
+                      if (borrowingCapacity === "$0" || borrowingCapacity === "0") {
+                        setBorrowingCapacity("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "$" && (borrowingCapacity === "$0" || borrowingCapacity === "0")) {
+                        e.preventDefault();
+                        setBorrowingCapacity("$");
+                      }
+                    }}
+                    onChange={(e) =>
+                      setBorrowingCapacity(cleanMoneyInput(e.target.value))
+                    }
+                    placeholder="$ Enter amount"
+                    className="w-full h-[48px] py-[10px] px-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                  />
+                </div>
+
+                {/* Row 3 Right: Cash (Figma 799:9572) */}
+                <div className="flex flex-col gap-[9.55px]">
+                  <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E]">
+                    Cash
+                  </label>
+                  <input
+                    type="text"
+                    value={cash}
+                    onFocus={(e) => handleMoneyFocus(e, cash, setCash)}
+                    onClick={() => {
+                      if (cash === "$0" || cash === "0") {
+                        setCash("");
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "$" && (cash === "$0" || cash === "0")) {
+                        e.preventDefault();
+                        setCash("$");
+                      }
+                    }}
+                    onChange={(e) => setCash(cleanMoneyInput(e.target.value))}
+                    placeholder="$ Enter amount"
+                    className="w-full h-[48px] py-[10px] px-[12px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-[100%] tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
+                  />
+                </div>
               </div>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
-              {/* Row 1 Left: Household Expenditure (Figma 651:2516) */}
-              <div>
-                <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2">
-                  Household Expenditure
-                </label>
-                <input
-                  type="text"
-                  value={householdExpenditure}
-                  onFocus={(e) =>
-                    handleMoneyFocus(e, householdExpenditure, setHouseholdExpenditure)
-                  }
-                  onClick={() => {
-                    if (householdExpenditure === "$0" || householdExpenditure === "0") {
-                      setHouseholdExpenditure("");
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "$" && (householdExpenditure === "$0" || householdExpenditure === "0")) {
-                      e.preventDefault();
-                      setHouseholdExpenditure("$");
-                    }
-                  }}
-                  onChange={(e) =>
-                    setHouseholdExpenditure(cleanMoneyInput(e.target.value))
-                  }
-                  placeholder="$ Enter amount"
-                  className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
-                />
-              </div>
-
-              {/* Row 1 Right: Credit Card Limit (Figma 619:5956) */}
-              <div>
-                <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2">
-                  Credit Card Limit
-                </label>
-                <input
-                  type="text"
-                  value={creditCardLimit}
-                  onFocus={(e) =>
-                    handleMoneyFocus(e, creditCardLimit, setCreditCardLimit)
-                  }
-                  onClick={() => {
-                    if (creditCardLimit === "$0" || creditCardLimit === "0") {
-                      setCreditCardLimit("");
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "$" && (creditCardLimit === "$0" || creditCardLimit === "0")) {
-                      e.preventDefault();
-                      setCreditCardLimit("$");
-                    }
-                  }}
-                  onChange={(e) =>
-                    setCreditCardLimit(cleanMoneyInput(e.target.value))
-                  }
-                  placeholder="$ Enter amount"
-                  className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
-                />
-              </div>
-
-              {/* Row 2 Left: Other Liabilities (Figma 799:9562) */}
-              <div>
-                <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2">
-                  Other Liabilities
-                </label>
-                <input
-                  type="text"
-                  value={otherLiabilities}
-                  onFocus={(e) =>
-                    handleMoneyFocus(e, otherLiabilities, setOtherLiabilities)
-                  }
-                  onClick={() => {
-                    if (otherLiabilities === "$0" || otherLiabilities === "0") {
-                      setOtherLiabilities("");
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "$" && (otherLiabilities === "$0" || otherLiabilities === "0")) {
-                      e.preventDefault();
-                      setOtherLiabilities("$");
-                    }
-                  }}
-                  onChange={(e) =>
-                    setOtherLiabilities(cleanMoneyInput(e.target.value))
-                  }
-                  placeholder="$ Enter amount"
-                  className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
-                />
-              </div>
-
-              {/* Row 2 Right: Monthly Payments (Figma 799:9553) */}
-              <div>
-                <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2">
-                  Monthly Payments
-                </label>
-                <input
-                  type="text"
-                  value={monthlyPayments}
-                  onFocus={(e) =>
-                    handleMoneyFocus(e, monthlyPayments, setMonthlyPayments)
-                  }
-                  onClick={() => {
-                    if (monthlyPayments === "$0" || monthlyPayments === "0") {
-                      setMonthlyPayments("");
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "$" && (monthlyPayments === "$0" || monthlyPayments === "0")) {
-                      e.preventDefault();
-                      setMonthlyPayments("$");
-                    }
-                  }}
-                  onChange={(e) =>
-                    setMonthlyPayments(cleanMoneyInput(e.target.value))
-                  }
-                  placeholder="$ Enter amount"
-                  className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
-                />
-              </div>
-
-              {/* Row 3 Left: Borrowing Capacity (Figma 799:9581) */}
-              <div>
-                <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2">
-                  Borrowing Capacity
-                </label>
-                <input
-                  type="text"
-                  value={borrowingCapacity}
-                  onFocus={(e) =>
-                    handleMoneyFocus(e, borrowingCapacity, setBorrowingCapacity)
-                  }
-                  onClick={() => {
-                    if (borrowingCapacity === "$0" || borrowingCapacity === "0") {
-                      setBorrowingCapacity("");
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "$" && (borrowingCapacity === "$0" || borrowingCapacity === "0")) {
-                      e.preventDefault();
-                      setBorrowingCapacity("$");
-                    }
-                  }}
-                  onChange={(e) =>
-                    setBorrowingCapacity(cleanMoneyInput(e.target.value))
-                  }
-                  placeholder="$ Enter amount"
-                  className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
-                />
-              </div>
-
-              {/* Row 3 Right: Cash (Figma 799:9572) */}
-              <div>
-                <label className="block text-[13.5px] font-normal text-[#1A1C1E] mb-2">
-                  Cash
-                </label>
-                <input
-                  type="text"
-                  value={cash}
-                  onFocus={(e) => handleMoneyFocus(e, cash, setCash)}
-                  onClick={() => {
-                    if (cash === "$0" || cash === "0") {
-                      setCash("");
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "$" && (cash === "$0" || cash === "0")) {
-                      e.preventDefault();
-                      setCash("$");
-                    }
-                  }}
-                  onChange={(e) => setCash(cleanMoneyInput(e.target.value))}
-                  placeholder="$ Enter amount"
-                  className="w-full h-[48px] px-3.5 bg-[#F7F8FA] border border-[#D8E0E8] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
-                />
-              </div>
-            </div>
+          {/* Bottom-right Actions matching Figma Frame 2147240850 */}
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {savingMsg && (
+              <span className="font-['Poppins',sans-serif] text-[13px] text-[#18794E] font-medium">
+                {savingMsg}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleSaveHouseholdIncome}
+              className="h-[40px] px-5 rounded-[8px] border border-[#0E2841] bg-white hover:bg-[#EFF3F7] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] tracking-normal text-[#0E2841] text-center inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              Save Income &amp; Liquidity
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await handleSaveHouseholdIncome();
+                setActiveTab("property-data");
+                setPropertyViewMode("list");
+              }}
+              className="h-[40px] min-w-[216px] px-5 rounded-[8px] bg-[#0E2841] hover:bg-[#163859] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] tracking-normal text-white text-center inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              Proceed to Property Data
+            </button>
           </div>
         </div>
       )}
@@ -2168,7 +2168,7 @@ export default function FinancialDataInput({
                       <DateInput
                         value={soldDate}
                         onChange={setSoldDate}
-                        placeholder="DD/MM/YYYY"
+                        placeholder="dd-mm-yyyy"
                         className="h-[44px] w-[170px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
                       />
                     </div>
@@ -2458,59 +2458,59 @@ export default function FinancialDataInput({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-[18px] font-bold text-[#071E36]">
+                  <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                     Property Data
                   </h2>
-                  <p className="text-[12px] text-[#071E36] font-normal mt-0.5">
-                    Valuations, weekly rent, and expenses for FY2026
+                  <p className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
+                    Valuations, weekly rent, and expenses{year ? ` for FY${year}` : ""}
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setIsPropertyModalOpen(true)}
-                  className="bg-[#071E36] hover:bg-[#122D4D] text-white h-[45px] px-[18px] rounded-[8px] text-[13.5px] font-medium flex items-center gap-[8px] transition-colors cursor-pointer shadow-xs"
+                  className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] px-[18px] rounded-[8px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] flex items-center gap-[8px] transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4 stroke-[2.2]" />
                   <span>ADD NEW PROPERTY</span>
                 </button>
               </div>
 
-              <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] overflow-x-auto">
+              <div className="bg-white rounded-[12px] py-[16px] pl-[10px] pr-[16px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[850px]">
                   <thead>
                     <tr>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
-                          <span>property name</span>
+                          <span>Property Name</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Type</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Purpose</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Rent</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Review Valuation</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Status</span>
                           <TableSortArrow />
@@ -2528,26 +2528,26 @@ export default function FinancialDataInput({
                         }}
                         className="hover:bg-[#FBFBFC] cursor-pointer transition-colors h-[60px]"
                       >
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {p.listName || p.address}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {p.listType || p.type}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {p.purpose}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {p.rentWeekly}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {p.reviewValuation}
                         </td>
                         <td className="py-3.5 px-3">
                           <span
-                            className={`underline font-medium text-[13.5px] ${
+                            className={`underline font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] capitalize ${
                               p.status === "Completed"
-                                ? "text-[#18794E]"
+                                ? "text-[#1F6B04]"
                                 : "text-[#C66900]"
                             }`}
                           >
@@ -2573,13 +2573,13 @@ export default function FinancialDataInput({
           {loanViewMode === "detail" ? (
             <div className="space-y-6">
               {/* Card 1: Top Loan Header Card (Figma 625:6980) */}
-              <div className="bg-white rounded-[14px] px-6 py-5 shadow-[0px_4px_24px_rgba(0,0,0,0.04)] border border-[#F2F4F7]">
+              <div className="bg-white rounded-[12px] py-[16px] pl-[16px] pr-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div className="text-[15.5px] font-bold text-[#071E36] mb-3 leading-snug">
+                    <div className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                       Loan Reference
                     </div>
-                    <div className="relative">
+                    <div className="relative mt-1">
                       <button
                         type="button"
                         onClick={() =>
@@ -2587,7 +2587,7 @@ export default function FinancialDataInput({
                         }
                         className="text-left hover:opacity-80 transition-opacity cursor-pointer"
                       >
-                        <h2 className="text-[15.5px] font-bold text-[#071E36] leading-snug">
+                        <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841] capitalize">
                           {selectedLoan.title}
                         </h2>
                       </button>
@@ -2607,7 +2607,7 @@ export default function FinancialDataInput({
                               }}
                               className={`w-full text-left px-3 py-2 rounded-lg text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
                                 l.id === selectedLoan.id
-                                  ? "bg-[#071E36] text-white font-medium"
+                                  ? "bg-[#0E2841] text-white font-medium"
                                   : "text-[#1A1C1E] hover:bg-gray-50"
                               }`}
                             >
@@ -2622,45 +2622,48 @@ export default function FinancialDataInput({
                     </div>
                   </div>
                   <div className="flex flex-col sm:items-end gap-1 shrink-0">
-                    <span className="text-[12px] text-[#8C9BA8] font-normal whitespace-nowrap">
+                    <span className="font-['Gantari',sans-serif] font-medium text-[14px] leading-[20px] tracking-normal text-[#8B8585] whitespace-nowrap">
                       Facility ID: {selectedLoan.facilityId}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Card 2: Facility Master Specification (Figma 625:7108) */}
-              <div className="bg-white rounded-[14px] px-6 py-6 shadow-[0px_4px_24px_rgba(0,0,0,0.04)] border border-[#F2F4F7] space-y-6">
+              {/* Card 2: Facility Master Specification (Figma Frame 48096540) */}
+              <div className="bg-white rounded-[12px] py-[16px] pl-[16px] pr-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-[15.5px] font-bold text-[#071E36]">
+                  <h3 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                     Facility Master Specification
                   </h3>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-[14px]">
                     <div
                       onClick={() => setIsLoanClosed(!isLoanClosed)}
-                      className="flex items-center gap-2 cursor-pointer select-none"
+                      className="flex items-center gap-2.5 cursor-pointer select-none"
                     >
-                      <div
-                        className={`w-[16px] h-[16px] rounded-[4px] border flex items-center justify-center transition-colors ${
+                      <button
+                        type="button"
+                        aria-label="Toggle loan closed"
+                        className={`w-[16px] h-[16px] rounded-[4px] border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                           isLoanClosed
-                            ? "bg-[#111827] border-[#111827] text-white"
+                            ? "bg-[#1A1C1E] border-[#1A1C1E] text-white"
                             : "border-[#D1D5DB] bg-white"
                         }`}
                       >
                         {isLoanClosed && (
                           <Check className="w-3 h-3 stroke-[3]" />
                         )}
-                      </div>
-                      <span className="text-[13px] text-[#1A1C1E] font-medium">
+                      </button>
+                      <span className="font-['Poppins',sans-serif] font-medium text-[14px] leading-[20px] tracking-normal text-[#1A1C1E] whitespace-nowrap">
                         Loan closed:
                       </span>
                     </div>
+
                     <DateInput
                       value={loanClosedDate}
                       onChange={setLoanClosedDate}
-                      placeholder="DD/MM/YYYY"
-                      className="h-[40px] w-[148px] px-3 bg-white border border-[#E5E7EB] rounded-[8px] text-[13px] text-[#1A1C1E] placeholder-[#4B5563] focus:outline-none focus:border-[#0E2841]"
+                      placeholder="dd-mm-yyyy"
+                      className="h-[44px] w-[156px] py-[10px] pl-[12px] !pr-[36px] !bg-white !border !border-[#EBEBEB] rounded-[10px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[20px] tracking-normal text-[#1A1C1E] placeholder:!text-[#1A1C1E] shadow-[0px_1px_2px_rgba(10,13,20,0.03)] ![background-image:url('/images/ui/calendar-03-dark.svg')] ![background-size:18px_18px] focus:outline-none focus:!border-[#0E2841] transition-colors"
                     />
                   </div>
                 </div>
@@ -2670,55 +2673,55 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse min-w-[820px]">
                     <thead>
                       <tr>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Lender</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>TC&amp;H Loan</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Purpose</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Repayment</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Rate Type</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>IO Expiry</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Fixed Expiry</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Maturity</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Security 1</span>
                             <TableSortArrow />
@@ -2728,39 +2731,39 @@ export default function FinancialDataInput({
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] whitespace-nowrap">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                           {selectedLoan.lender}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {selectedLoan.isTchLoan ?? "yes"}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] whitespace-nowrap">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                           {selectedLoan.purpose}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] max-w-[100px] leading-[18px]">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] max-w-[115px]">
                           {selectedLoan.repayment}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {selectedLoan.rateType}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {!selectedLoan.ioExpiry ||
                           selectedLoan.ioExpiry === "----" ||
                           selectedLoan.ioExpiry === "-"
                             ? "N/A"
                             : selectedLoan.ioExpiry}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {!selectedLoan.fixedExpiry ||
                           selectedLoan.fixedExpiry === "----" ||
                           selectedLoan.fixedExpiry === "-"
                             ? "N/A"
                             : selectedLoan.fixedExpiry}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] whitespace-nowrap">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] whitespace-nowrap">
                           {selectedLoan.maturity}
                         </td>
-                        <td className="py-3.5 px-2 text-[13px] text-[#1A1C1E] max-w-[165px] leading-[18px]">
+                        <td className="py-3.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] max-w-[175px]">
                           <div className="line-clamp-2" title={selectedLoan.security1}>
                             {selectedLoan.security1}
                           </div>
@@ -2771,13 +2774,13 @@ export default function FinancialDataInput({
                 </div>
               </div>
 
-              {/* Card 3: Annual Financial Metrics (Figma 630:5847) */}
-              <div className="bg-white rounded-[14px] px-6 py-6 shadow-[0px_4px_24px_rgba(0,0,0,0.04)] border border-[#F2F4F7] space-y-5">
+              {/* Card 3: Annual Financial Metrics (Figma Frame 48096541) */}
+              <div className="bg-white rounded-[12px] py-[16px] pl-[16px] pr-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
                 <div>
-                  <h3 className="text-[15.5px] font-bold text-[#071E36]">
+                  <h3 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                     Annual Financial Metrics
                   </h3>
-                  <p className="text-[11.5px] text-[#334155] font-normal mt-1">
+                  <p className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                     Input EOFY values, review date status, and market benchmark
                     comparison
                   </p>
@@ -2787,25 +2790,25 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse min-w-[680px]">
                     <thead>
                       <tr>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[30%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] w-[30%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>Description</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[26%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] w-[26%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>EOFY</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[28%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] w-[28%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>REVIEW DATE</span>
                             <TableSortArrow />
                           </div>
                         </th>
-                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[16%] whitespace-nowrap">
+                        <th className="py-2.5 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] w-[16%] whitespace-nowrap">
                           <div className="flex items-center gap-1.5 cursor-pointer">
                             <span>CURRENT MARKET RATE</span>
                             <TableSortArrow />
@@ -2815,7 +2818,7 @@ export default function FinancialDataInput({
                     </thead>
                     <tbody>
                       <tr className="h-[52px]">
-                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           Loan Balance
                         </td>
                         <td className="py-3 px-2">
@@ -2831,7 +2834,7 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setLoanBalanceEofy(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[150px] px-0 focus:bg-[#F9F9F9] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                         <td className="py-3 px-2">
@@ -2847,16 +2850,16 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setLoanBalanceReview(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[150px] px-0 focus:bg-[#F9F9F9] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
-                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           N/A
                         </td>
                       </tr>
 
                       <tr className="h-[52px]">
-                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           Interest rate
                         </td>
                         <td className="py-3 px-2">
@@ -2881,9 +2884,9 @@ export default function FinancialDataInput({
                               onBlur={() =>
                                 setInterestRateEofy((prev) => formatPercentInput(prev))
                               }
-                              className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-full px-0 focus:bg-[#F7F8FA] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                              className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-full px-0 focus:bg-[#F9F9F9] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                             />
-                            <span className="pointer-events-none absolute right-2 text-[13px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
+                            <span className="pointer-events-none absolute right-2 text-[14px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
                               %
                             </span>
                           </div>
@@ -2910,9 +2913,9 @@ export default function FinancialDataInput({
                               onBlur={() =>
                                 setInterestRateReview((prev) => formatPercentInput(prev))
                               }
-                              className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-full px-0 focus:bg-[#F7F8FA] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                              className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-full px-0 focus:bg-[#F9F9F9] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                             />
-                            <span className="pointer-events-none absolute right-2 text-[13px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
+                            <span className="pointer-events-none absolute right-2 text-[14px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
                               %
                             </span>
                           </div>
@@ -2939,9 +2942,9 @@ export default function FinancialDataInput({
                               onBlur={() =>
                                 setInterestRateMarket((prev) => formatPercentInput(prev))
                               }
-                              className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-full px-0 focus:bg-[#F7F8FA] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                              className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-full px-0 focus:bg-[#F9F9F9] focus:pl-2 focus:pr-6 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                             />
-                            <span className="pointer-events-none absolute right-2 text-[13px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
+                            <span className="pointer-events-none absolute right-2 text-[14px] text-[#8C9BA8] opacity-0 group-focus-within:opacity-100 transition-opacity">
                               %
                             </span>
                           </div>
@@ -2949,7 +2952,7 @@ export default function FinancialDataInput({
                       </tr>
 
                       <tr className="h-[52px]">
-                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           Offset Cash
                         </td>
                         <td className="py-3 px-2">
@@ -2965,7 +2968,7 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setOffsetEofy(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[150px] px-0 focus:bg-[#F9F9F9] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
                         <td className="py-3 px-2">
@@ -2981,10 +2984,10 @@ export default function FinancialDataInput({
                               }
                             }}
                             onChange={(e) => setOffsetReview(cleanMoneyInput(e.target.value))}
-                            className="bg-transparent text-[13px] text-[#1A1C1E] placeholder-[#9AA5B1] w-[150px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                            className="bg-transparent font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E] placeholder:text-[#BCBCBC] w-[150px] px-0 focus:bg-[#F9F9F9] focus:px-2 py-1.5 rounded-[6px] border border-transparent hover:border-[#DEDEDE] focus:border-[#0E2841] focus:outline-none transition-all"
                           />
                         </td>
-                        <td className="py-3 px-2 text-[13px] text-[#1A1C1E]">
+                        <td className="py-3 px-2 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           N/A
                         </td>
                       </tr>
@@ -2998,27 +3001,27 @@ export default function FinancialDataInput({
                 <button
                   type="button"
                   onClick={() => setLoanViewMode("list")}
-                  className="h-[40px] min-w-[82px] px-6 rounded-[8px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium transition-colors cursor-pointer shadow-xs"
+                  className="h-[40px] min-w-[82px] px-6 rounded-[8px] bg-[#0E2841] hover:bg-[#163859] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] tracking-normal text-white transition-colors cursor-pointer"
                 >
                   Back
                 </button>
                 <div className="flex items-center gap-4">
                   {savingMsg && (
-                    <span className="text-[13px] text-[#18794E] font-medium">
+                    <span className="font-['Poppins',sans-serif] text-[13px] text-[#18794E] font-medium">
                       {savingMsg}
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => handleSaveLoanSnapshots(false)}
-                    className="h-[40px] min-w-[78px] px-5 rounded-[8px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium transition-colors cursor-pointer shadow-xs"
+                    className="h-[40px] min-w-[78px] px-5 rounded-[8px] bg-[#0E2841] hover:bg-[#163859] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] tracking-normal text-white transition-colors cursor-pointer"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSaveLoanSnapshots(true)}
-                    className="h-[40px] min-w-[116px] px-6 rounded-[8px] bg-[#0E2841] hover:bg-[#163656] text-white text-[13px] font-medium transition-colors cursor-pointer shadow-xs"
+                    className="h-[40px] min-w-[116px] px-6 rounded-[8px] bg-[#0E2841] hover:bg-[#163859] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] tracking-normal text-white transition-colors cursor-pointer"
                   >
                     Completed
                   </button>
@@ -3030,10 +3033,10 @@ export default function FinancialDataInput({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-[18px] font-bold text-[#071E36]">
+                  <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                     Loan Data
                   </h2>
-                  <p className="text-[12px] text-[#071E36] font-normal mt-0.5">
+                  <p className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                     EOFY vs review balances, interest pricing, and offset cash
                   </p>
                 </div>
@@ -3041,60 +3044,60 @@ export default function FinancialDataInput({
                 <button
                   type="button"
                   onClick={() => setIsLoanModalOpen(true)}
-                  className="bg-[#071E36] hover:bg-[#122D4D] text-white h-[45px] px-[18px] rounded-[8px] text-[13.5px] font-medium flex items-center gap-[8px] transition-colors cursor-pointer shadow-xs"
+                  className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] px-[18px] rounded-[8px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[100%] flex items-center gap-[8px] transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4 stroke-[2.2]" />
                   <span>Add New Loan</span>
                 </button>
               </div>
 
-              <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0] overflow-x-auto">
+              <div className="bg-white rounded-[12px] py-[16px] pl-[10px] pr-[16px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[950px]">
                   <thead>
                     <tr>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Lender</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Loan Reference</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Purpose</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Interest Rate</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Repayment</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Offset</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Review Balance</span>
                           <TableSortArrow />
                         </div>
                       </th>
-                      <th className="py-3 px-3 font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                      <th className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#ACB5BB] capitalize">
                         <div className="flex items-center gap-1.5">
                           <span>Status</span>
                           <TableSortArrow />
@@ -3112,32 +3115,32 @@ export default function FinancialDataInput({
                         }}
                         className="hover:bg-[#FBFBFC] cursor-pointer transition-colors h-[60px]"
                       >
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.lender}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.facilityId}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.purpose}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.interestReview}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.repayment}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.offsetReview}
                         </td>
-                        <td className="py-3.5 px-3 text-[13.5px] text-[#1A1C1E]">
+                        <td className="py-3.5 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                           {l.reviewBalance}
                         </td>
                         <td className="py-3.5 px-3">
                           <span
-                            className={`underline font-medium text-[13.5px] ${
+                            className={`underline font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] capitalize ${
                               l.status === "Completed"
-                                ? "text-[#18794E]"
+                                ? "text-[#1F6B04]"
                                 : "text-[#C66900]"
                             }`}
                           >
@@ -3163,18 +3166,18 @@ export default function FinancialDataInput({
             <div className="space-y-5">
               {/* Top Heading above card (Figma 1167:4820) */}
               <div className="py-[4px]">
-                <h2 className="text-[18px] font-bold text-[#0E2841] leading-[1.6] tracking-[-0.36px]">
+                <h2 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                   Market Data
                 </h2>
-                <p className="text-[12px] font-medium text-[#0E2841] leading-[1.6] tracking-[-0.24px]">
+                <p className="font-['Poppins',sans-serif] font-medium text-[12px] leading-[190%] tracking-[-0.02em] text-[#0E2841]">
                   Economic and market benchmark rates applied to advisory models
-                  for FY{year}
+                  {year ? ` for FY${year}` : ""}
                 </p>
               </div>
 
-              {/* Property/ Suburb data Card (Figma 1167:4825) */}
-              <div className="bg-white rounded-[12px] px-[24px] py-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F3F4F6] max-w-[820px] w-full">
-                <h3 className="text-[18px] font-bold text-[#0E2841] leading-[1.6] tracking-[-0.36px] mb-4">
+              {/* Property/ Suburb data Card (Figma Frame 1410109128) */}
+              <div className="bg-white rounded-[12px] py-[16px] px-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] max-w-[804px] w-full">
+                <h3 className="font-['Poppins',sans-serif] font-bold text-[18px] leading-[190%] tracking-[-0.02em] text-[#0E2841] mb-4">
                   Property/ Suburb data
                 </h3>
 
@@ -3182,10 +3185,10 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="h-[52px]">
-                        <th className="py-[12px] px-[10px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8]">
+                        <th className="py-[12px] px-[10px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] capitalize">
                           Property
                         </th>
-                        <th className="py-[12px] px-[10px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] w-[155px]">
+                        <th className="py-[12px] px-[10px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] capitalize w-[155px]">
                           Status
                         </th>
                       </tr>
@@ -3195,7 +3198,7 @@ export default function FinancialDataInput({
                         <tr className="h-[60px]">
                           <td
                             colSpan={2}
-                            className="py-[16px] px-[10px] text-[14px] text-[#8B8585]"
+                            className="py-[16px] px-[10px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-[#8B8585]"
                           >
                             No properties added to this household yet.
                           </td>
@@ -3234,7 +3237,7 @@ export default function FinancialDataInput({
                               }}
                               className="h-[60px] hover:bg-[#FBFBFC] transition-colors cursor-pointer"
                             >
-                              <td className="py-[16px] px-[10px] text-[14px] text-[#1A1C1E] tracking-[-0.28px]">
+                              <td className="py-[16px] px-[10px] font-['Poppins',sans-serif] text-[14px] leading-[140%] tracking-[-0.02em] text-[#1A1C1E]">
                                 <span className="font-medium">{addrPrefix}</span>
                                 {addrPostcode ? (
                                   <>
@@ -3254,10 +3257,10 @@ export default function FinancialDataInput({
                                     setIsAddingMarketRow(false);
                                     setMarketViewMode("detail");
                                   }}
-                                  className={`inline-flex items-center justify-center h-[27px] w-[119px] px-[12px] py-[6px] rounded-[18px] text-[12px] font-medium tracking-[-0.24px] transition-opacity hover:opacity-85 cursor-pointer ${
+                                  className={`inline-flex items-center justify-center h-[27px] w-[119px] px-[12px] py-[6px] rounded-[18px] font-['Poppins',sans-serif] font-medium text-[12px] leading-[140%] tracking-[-0.02em] text-center transition-opacity hover:opacity-85 cursor-pointer ${
                                     isUpdated
                                       ? "bg-[#DEF3E9] text-[#2D6A4F]"
-                                      : "bg-[rgba(168,154,45,0.39)] text-[#AC8E18]"
+                                      : "bg-[#A89A2D]/[0.39] text-[#AC8E18]"
                                   }`}
                                 >
                                   {isUpdated ? "Updated" : "Update"}
@@ -3367,11 +3370,11 @@ export default function FinancialDataInput({
               };
 
               return (
-                <div className="space-y-6">
-                  {/* Card 1: Property Summary Banner (Figma 1167:5185) */}
-                  <div className="bg-white rounded-[12px] px-[26px] py-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F3F4F6] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="space-y-6 max-w-[1166px] w-full">
+                  {/* Card 1: Property Summary Banner (Figma Frame 48096540) */}
+                  <div className="bg-white rounded-[12px] px-[24px] py-[28px] min-h-[163px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                     <div className="flex items-center gap-[18px] min-w-0">
-                      <div className="w-[88px] h-[88px] rounded-[2px] overflow-hidden shrink-0 bg-[#F4F5F7]">
+                      <div className="w-[88px] h-[88px] rounded-[1px] overflow-hidden shrink-0 bg-[#F4F5F7]">
                         <img
                           src="/images/review/4898a.png"
                           alt={activeMarketProp?.address || "Property"}
@@ -3380,17 +3383,17 @@ export default function FinancialDataInput({
                       </div>
 
                       <div className="flex flex-col gap-[8px] min-w-0">
-                        <h2 className="text-[18px] font-bold text-[#0E2841] leading-[1.35] tracking-[-0.36px] capitalize">
+                        <h2 className="font-['Poppins',sans-serif] text-[18px] font-bold text-[#0E2841] leading-[1.35] tracking-[-0.02em] capitalize">
                           {activeMarketProp?.address || "Selected Property"}
                         </h2>
-                        <div className="flex items-center gap-[6px] text-[12px] font-semibold text-[#1A1C1E] tracking-[-0.24px] capitalize">
+                        <div className="flex items-center gap-[6px] font-['Poppins',sans-serif] text-[12px] font-semibold text-[#1A1C1E] leading-[1.35] tracking-[-0.02em] capitalize">
                           <span>{propType}</span>
                           <span>| Post Code {propPostcode}</span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-[28px] gap-y-2 pt-0.5">
                           {/* Bedrooms */}
-                          <div className="flex flex-col gap-[6px]">
+                          <div className="flex flex-col gap-[4px]">
                             <div className="flex items-center gap-[7px]">
                               <img
                                 src="/images/household/bedrooms-icon.svg"
@@ -3399,17 +3402,17 @@ export default function FinancialDataInput({
                                 height={20}
                                 className="shrink-0"
                               />
-                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                              <span className="font-['Poppins',sans-serif] text-[14px] font-semibold leading-[16.4px] tracking-normal text-[#1A1C1E]">
                                 {propBeds}
                               </span>
                             </div>
-                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                            <span className="font-['Gantari',sans-serif] text-[11.48px] font-medium leading-[16.4px] tracking-normal text-[#1A1C1E]">
                               Bedrooms
                             </span>
                           </div>
 
                           {/* Bathrooms */}
-                          <div className="flex flex-col gap-[6px]">
+                          <div className="flex flex-col gap-[4px]">
                             <div className="flex items-center gap-[7px]">
                               <img
                                 src="/images/household/bathrooms-icon.svg"
@@ -3418,17 +3421,17 @@ export default function FinancialDataInput({
                                 height={20}
                                 className="shrink-0"
                               />
-                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                              <span className="font-['Poppins',sans-serif] text-[14px] font-semibold leading-[16.4px] tracking-normal text-[#1A1C1E]">
                                 {propBaths}
                               </span>
                             </div>
-                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                            <span className="font-['Gantari',sans-serif] text-[11.48px] font-medium leading-[16.4px] tracking-normal text-[#1A1C1E]">
                               Bathrooms
                             </span>
                           </div>
 
                           {/* Total area */}
-                          <div className="flex flex-col gap-[6px]">
+                          <div className="flex flex-col gap-[4px]">
                             <div className="flex items-center gap-[7px]">
                               <span className="w-[20px] h-[20px] inline-flex items-center justify-center shrink-0">
                                 <img
@@ -3439,17 +3442,17 @@ export default function FinancialDataInput({
                                   className="shrink-0"
                                 />
                               </span>
-                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                              <span className="font-['Poppins',sans-serif] text-[14px] font-semibold leading-[16.4px] tracking-normal text-[#1A1C1E]">
                                 {propArea}
                               </span>
                             </div>
-                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                            <span className="font-['Gantari',sans-serif] text-[11.48px] font-medium leading-[16.4px] tracking-normal text-[#1A1C1E]">
                               Total area
                             </span>
                           </div>
 
                           {/* Garages */}
-                          <div className="flex flex-col gap-[6px]">
+                          <div className="flex flex-col gap-[4px]">
                             <div className="flex items-center gap-[7px]">
                               <span className="w-[20px] h-[20px] inline-flex items-center justify-center shrink-0">
                                 <img
@@ -3460,11 +3463,11 @@ export default function FinancialDataInput({
                                   className="shrink-0"
                                 />
                               </span>
-                              <span className="text-[13px] font-medium text-[#1A1C1E]">
+                              <span className="font-['Poppins',sans-serif] text-[14px] font-semibold leading-[16.4px] tracking-normal text-[#1A1C1E]">
                                 {propCars}
                               </span>
                             </div>
-                            <span className="text-[11.5px] font-medium text-[#1A1C1E]">
+                            <span className="font-['Gantari',sans-serif] text-[11.48px] font-medium leading-[16.4px] tracking-normal text-[#1A1C1E]">
                               Garages
                             </span>
                           </div>
@@ -3480,19 +3483,19 @@ export default function FinancialDataInput({
                         setNewMarketDate(`30/06/${year}`);
                         setIsAddingMarketRow(true);
                       }}
-                      className="bg-[#0E2841] hover:bg-[#163656] text-white px-[16px] py-[13px] rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 self-start lg:self-center"
+                      className="inline-flex items-center justify-center gap-[12px] bg-[#0E2841] hover:bg-[#163656] text-white h-[40px] px-[15px] rounded-[8px] font-['Poppins',sans-serif] text-[14px] font-medium leading-none tracking-normal text-center whitespace-nowrap transition-colors cursor-pointer shrink-0 self-start lg:self-center"
                     >
-                      + Add Property/Suburb Benchmark Data
+                      + Add property/suburb benchmark data
                     </button>
                   </div>
 
-                  {/* Card 2: Market Data Table (Figma 1168:5249) */}
-                  <div className="bg-white rounded-[12px] px-[24px] py-[22px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border border-[#F3F4F6] space-y-5">
-                    <div>
-                      <h3 className="text-[18px] font-bold text-[#0E2841] leading-[1.6] tracking-[-0.36px]">
+                  {/* Card 2: Market Data Table (Figma Frame 1410109128) */}
+                  <div className="bg-white rounded-[12px] px-[20px] py-[20px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] space-y-5">
+                    <div className="space-y-[2px]">
+                      <h3 className="font-['Poppins',sans-serif] text-[18px] font-bold text-[#0E2841] leading-[1.35] tracking-[-0.02em]">
                         Market Data
                       </h3>
-                      <p className="text-[12px] font-medium text-[#0E2841] leading-[1.6] tracking-[-0.24px]">
+                      <p className="font-['Poppins',sans-serif] text-[12px] font-medium text-[#0E2841] leading-[1.45] tracking-[-0.02em]">
                         Economic and market benchmark rates applied to advisory
                         models for FY{year}
                       </p>
@@ -3559,19 +3562,19 @@ export default function FinancialDataInput({
                       <table className="w-full text-left border-collapse min-w-[780px]">
                         <thead>
                           <tr className="h-[52px]">
-                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                            <th className="py-[12px] pl-0 pr-[12px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] whitespace-nowrap">
                               Category
                             </th>
-                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] whitespace-nowrap">
                               Metric
                             </th>
-                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] whitespace-nowrap">
                               Purchase Date
                             </th>
-                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] whitespace-nowrap">
                               {shortFy}
                             </th>
-                            <th className="py-[12px] px-[12px] font-['Poppins',sans-serif] font-normal text-[14px] leading-[140%] tracking-[-0.02em] text-center text-[#8C9BA8] whitespace-nowrap">
+                            <th className="py-[12px] pl-[12px] pr-0 font-['Poppins',sans-serif] font-medium text-[14px] leading-[140%] tracking-[-0.02em] text-left text-[#ACB5BB] whitespace-nowrap">
                               Assessment Dates
                             </th>
                           </tr>
@@ -3579,19 +3582,19 @@ export default function FinancialDataInput({
                         <tbody>
                           {globalRows.map((row) => (
                             <tr key={row.id} className="h-[52px]">
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] pl-0 pr-[12px] font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.category}
                               </td>
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] px-[12px] font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.metric}
                               </td>
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] px-[12px] font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.purchaseDate}
                               </td>
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] px-[12px] font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.fyValue}
                               </td>
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] pl-[12px] pr-0 font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.assessmentDate}
                               </td>
                             </tr>
@@ -3599,7 +3602,7 @@ export default function FinancialDataInput({
 
                           {propertySuburbRows.map((row) => (
                             <tr key={row.id} className="h-[52px]">
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] pl-0 pr-[12px] font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.category}
                               </td>
                               <td className="py-[12px] px-[12px]">
@@ -3613,10 +3616,10 @@ export default function FinancialDataInput({
                                       e.target.value
                                     )
                                   }
-                                  className="bg-transparent text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] w-[210px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                                  className="font-['Poppins',sans-serif] bg-transparent text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] w-[210px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                                 />
                               </td>
-                              <td className="py-[12px] px-[12px] text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] whitespace-nowrap">
+                              <td className="py-[12px] px-[12px] font-['Poppins',sans-serif] text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] whitespace-nowrap">
                                 {row.purchaseDate}
                               </td>
                               <td className="py-[12px] px-[12px]">
@@ -3630,10 +3633,10 @@ export default function FinancialDataInput({
                                       e.target.value
                                     )
                                   }
-                                  className="bg-transparent text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] w-[140px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                                  className="font-['Poppins',sans-serif] bg-transparent text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] w-[140px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                                 />
                               </td>
-                              <td className="py-[12px] px-[12px]">
+                              <td className="py-[12px] pl-[12px] pr-0">
                                 <input
                                   type="text"
                                   value={row.assessmentDate}
@@ -3644,7 +3647,7 @@ export default function FinancialDataInput({
                                       e.target.value
                                     )
                                   }
-                                  className="bg-transparent text-[14px] font-medium text-[#1A1C1E] tracking-[-0.28px] w-[120px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
+                                  className="font-['Poppins',sans-serif] bg-transparent text-[14px] font-medium leading-[140%] text-[#1A1C1E] tracking-[-0.02em] w-[120px] px-0 focus:bg-[#F7F8FA] focus:px-2 py-1 rounded-[6px] border border-transparent hover:border-[#D8E0E8] focus:border-[#0E2841] focus:outline-none transition-all"
                                 />
                               </td>
                             </tr>
@@ -3662,7 +3665,7 @@ export default function FinancialDataInput({
                         setIsAddingMarketRow(false);
                         setMarketViewMode("list");
                       }}
-                      className="bg-[#0E2841] hover:bg-[#163656] text-white px-[18px] py-[12px] min-w-[74px] rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center bg-[#0E2841] hover:bg-[#163656] text-white h-[40px] px-[15px] min-w-[68px] rounded-[8px] font-['Poppins',sans-serif] text-[14px] font-medium leading-none tracking-normal transition-colors cursor-pointer"
                     >
                       Back
                     </button>
@@ -3678,7 +3681,7 @@ export default function FinancialDataInput({
                         onClick={() =>
                           handleSaveMarketPropertyData(activeMarketProp)
                         }
-                        className="bg-[#0E2841] hover:bg-[#163656] text-white px-[18px] py-[12px] rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center bg-[#0E2841] hover:bg-[#163656] text-white h-[40px] px-[15px] rounded-[8px] font-['Poppins',sans-serif] text-[14px] font-medium leading-none tracking-normal transition-colors cursor-pointer"
                       >
                         Save changes
                       </button>
