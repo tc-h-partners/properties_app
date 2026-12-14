@@ -1503,7 +1503,6 @@ interface ReviewPropertyCard {
     !complianceDismissed;
 
   const handleAcknowledgeCompliance = async () => {
-    if (!complianceChecked) return;
     setIsSavingCompliance(true);
     try {
       if (effectiveReviewId) {
@@ -9180,74 +9179,99 @@ interface ReviewPropertyCard {
       })()}
 
       {/* ================================================================= */}
-      {/* COMPLIANCE DISCLOSURE & ACKNOWLEDGEMENT POP-UP MODAL              */}
+      {/* CUSTOMER ACKNOWLEDGMENT POP-UP MODAL                              */}
       {/* ================================================================= */}
       {showComplianceModal && (
         <div className="fixed inset-0 z-[100] bg-[#0B233A]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[14px] max-w-[780px] w-full shadow-2xl border border-[#E2E8F0] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            {/* Top Acknowledgement Checkbox Header */}
-            <div className="px-6 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4 bg-[#F8FAFC]">
-              <label className="flex items-center gap-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={complianceChecked}
-                  onChange={(e) => setComplianceChecked(e.target.checked)}
-                  className="w-5 h-5 rounded border-2 border-[#07315b] text-[#07315b] focus:ring-[#07315b] cursor-pointer accent-[#07315b]"
-                />
-                <span className="font-['Poppins',sans-serif] text-[18px] font-bold text-[#07315b]">
-                  Acknowledged
-                </span>
-              </label>
-              <span className="text-[12px] font-medium text-[#64748B]">
-                Please review and acknowledge before viewing this report
-              </span>
+          <div className="relative bg-white rounded-[16px] w-full max-w-[588px] sm:w-[588px] shadow-[0px_1px_11px_-1px_rgba(11,99,96,0.13)] border border-[#E9E9E9] px-[28px] pt-[34px] pb-[28px] animate-in fade-in zoom-in-95 duration-200">
+            {/* Top-Right Close Button */}
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Close modal"
+              className="absolute top-[16px] right-[16px] w-[34px] h-[34px] rounded-full flex items-center justify-center cursor-pointer transition-opacity hover:opacity-90"
+            >
+              <img
+                src="/images/ui/modal-close.svg"
+                alt="Close"
+                width={34}
+                height={34}
+                className="w-[34px] h-[34px]"
+              />
+            </button>
+
+            {/* Header */}
+            <div className="text-center mb-[24px] px-6">
+              <h2 className="font-['Poppins',sans-serif] font-bold text-[20px] leading-none tracking-normal text-[#0E2841] capitalize">
+                Customer Acknowledgment
+              </h2>
+              <p className="font-['Poppins',sans-serif] font-medium text-[12px] leading-none tracking-normal text-[#4F5458] capitalize mt-[12px]">
+                Must be formally presented to {householdName || "The Harrison Family"} prior to advice execution.
+              </p>
             </div>
 
-            {/* Master Compliance Framework Content */}
-            <div className="p-6 max-h-[65vh] overflow-y-auto">
-              <div className="bg-[#f0f4f8] rounded-[10px] px-5 pt-4 pb-5 space-y-3.5">
-                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13px]">
-                  {complianceSettings.version}
-                </p>
-                <h3 className="font-['Poppins',sans-serif] font-semibold text-[#07315b] text-[17px] leading-snug">
-                  {complianceSettings.title}
-                </h3>
-                <p className="font-['Poppins',sans-serif] text-[#475569] text-[12.5px] leading-relaxed">
-                  {complianceSettings.disclaimer}
-                </p>
-                <div className="bg-[#07315b] rounded-[10px] px-5 py-4 text-white font-['Poppins',sans-serif] text-[12px] leading-relaxed">
-                  {complianceSettings.notice}
+            {/* Report Summary Card (#F0F4F8) */}
+            <div className="w-full bg-[#F0F4F8] rounded-[8.24px] px-[12px] py-[10px] space-y-[10px] mb-[24px]">
+              <div className="flex items-center gap-[14px]">
+                <div className="w-[42px] h-[42px] rounded-full bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
+                  <img
+                    src="/images/ui/report-cycle-green.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="w-[24px] h-[24px]"
+                  />
                 </div>
-                {complianceSettings.footerNote && (
-                  <p className="font-['Poppins',sans-serif] text-[#475569] text-[12px] font-medium pt-1">
-                    {complianceSettings.footerNote}
-                  </p>
-                )}
+                <p className="font-['Poppins',sans-serif] text-[18px] leading-[1.9] tracking-[-0.02em] text-[#0E2841] truncate">
+                  <span className="font-bold">Report: </span>
+                  <span className="font-semibold text-[#07315B]">
+                    FY {String(reviewYear || "2026").replace(/^FY\s*/i, "")} Annual Report
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex items-center gap-[14px]">
+                <div className="w-[42px] h-[42px] rounded-full bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
+                  <img
+                    src="/images/ui/report-value-purple.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="w-[24px] h-[24px]"
+                  />
+                </div>
+                <p className="font-['Poppins',sans-serif] text-[18px] leading-[1.9] tracking-[-0.02em] text-[#0E2841] truncate">
+                  <span className="font-bold">Report Value : </span>
+                  <span className="font-semibold text-[#07315B]">
+                    ${Math.round(portfolioStats.totalVal || 0).toLocaleString()}
+                  </span>
+                </p>
               </div>
             </div>
 
-            {/* Footer Action Bar */}
-            <div className="px-6 py-4 border-t border-[#E2E8F0] bg-white flex flex-wrap items-center justify-between gap-3">
+            {/* Navy Important Notice Container (#07315B) */}
+            <div className="w-full bg-[#07315B] border-[1.19px] border-[#DEDEDE] rounded-[12px] px-[18px] py-[18px] max-h-[280px] overflow-y-auto mb-[24px]">
+              <p className="font-['Poppins',sans-serif] font-medium text-[15px] leading-[1.55] tracking-normal text-[#E2E8F0]">
+                {complianceSettings.notice}
+              </p>
+            </div>
+
+            {/* Footer Action Buttons */}
+            <div className="flex items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={onBack}
-                className="px-4 py-2 rounded-[8px] border border-[#CBD5E1] text-[#334155] text-[13px] font-medium hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                className="w-[149px] h-[50px] rounded-[8px] bg-[#F30000] hover:bg-[#d90000] font-['Poppins',sans-serif] font-semibold text-[14px] leading-none tracking-normal text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
               >
-                Back to Reports
+                Cancel
               </button>
               <button
                 type="button"
-                disabled={!complianceChecked || isSavingCompliance}
+                disabled={isSavingCompliance}
                 onClick={handleAcknowledgeCompliance}
-                className={`px-6 py-2.5 rounded-[8px] text-[13px] font-semibold transition-all ${
-                  complianceChecked && !isSavingCompliance
-                    ? "bg-[#07315b] hover:bg-[#0e2841] text-white cursor-pointer shadow-sm"
-                    : "bg-[#CBD5E1] text-[#64748B] cursor-not-allowed"
-                }`}
+                className="w-full sm:w-[278px] h-[50px] rounded-[8px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-60 disabled:cursor-not-allowed font-['Poppins',sans-serif] font-semibold text-[14px] leading-none tracking-normal text-white flex items-center justify-center cursor-pointer transition-colors"
               >
-                {isSavingCompliance
-                  ? "Saving Acknowledgement..."
-                  : "Acknowledge & View Report"}
+                {isSavingCompliance ? "Loading Report..." : "Access Full Report"}
               </button>
             </div>
           </div>

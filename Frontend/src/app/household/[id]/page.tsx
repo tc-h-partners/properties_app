@@ -1406,15 +1406,6 @@ export default function HouseholdSingleViewPage() {
                             </th>
                             <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
-                                onClick={() => togglePropertySort("livingArea")}
-                                className="flex items-center gap-1 cursor-pointer"
-                              >
-                                <span>Living Area</span>
-                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
-                              </div>
-                            </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
-                              <div
                                 onClick={() => togglePropertySort("beds")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
@@ -1483,7 +1474,7 @@ export default function HouseholdSingleViewPage() {
                           {sortedProperties.length === 0 ? (
                             <tr>
                               <td
-                                colSpan={16}
+                                colSpan={15}
                                 className="py-6 text-center text-[14px] text-[#8C9BA8]"
                               >
                                 No properties in database for this household.
@@ -1518,9 +1509,6 @@ export default function HouseholdSingleViewPage() {
                                 </td>
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.size}
-                                </td>
-                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
-                                  {p.livingArea}
                                 </td>
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {p.beds}
@@ -1661,15 +1649,6 @@ export default function HouseholdSingleViewPage() {
                             </th>
                             <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
                               <div
-                                onClick={() => toggleLoanSort("settlementDate")}
-                                className="flex items-center gap-1 cursor-pointer"
-                              >
-                                <span>Settlement Date</span>
-                                <img src="/images/household/Vector.png" alt="" aria-hidden="true" width={7} height={4} className="w-[7px] h-[4px] shrink-0 object-contain" />
-                              </div>
-                            </th>
-                            <th className="py-3 px-3 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-left text-[#ACB5BB]">
-                              <div
                                 onClick={() => toggleLoanSort("ioExpiry")}
                                 className="flex items-center gap-1 cursor-pointer"
                               >
@@ -1729,7 +1708,7 @@ export default function HouseholdSingleViewPage() {
                           {sortedLoans.length === 0 ? (
                             <tr>
                               <td
-                                colSpan={15}
+                                colSpan={14}
                                 className="py-6 text-center text-[14px] text-[#8C9BA8]"
                               >
                                 No loans in database for this household. Click
@@ -1762,9 +1741,6 @@ export default function HouseholdSingleViewPage() {
                                 </td>
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.rateType}
-                                </td>
-                                <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
-                                  {l.settlementDate}
                                 </td>
                                 <td className="py-4 px-3 text-[14px] text-[#1A1C1E]">
                                   {l.ioExpiry}

@@ -1494,12 +1494,13 @@ export default function FinancialDataInput({
     required: boolean = false,
     placeholder: string = "$ Enter amount",
     disabled: boolean = false,
-    disabledTitle?: string
+    disabledTitle?: string,
+    whiteBg: boolean = false
   ) => (
     <div>
-      <label className="flex items-center gap-1.5 text-[13.5px] font-normal text-[#1A1C1E] mb-2 font-['Poppins',sans-serif]">
+      <label className="flex items-center gap-1.5 font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] mb-[10px]">
         <span>
-          {label} {required && <span className="text-[#9AA5B1] ml-0.5">*</span>}
+          {label} {required && <span className="text-[#BCBCBC] ml-0.5">*</span>}
         </span>
         {disabled && (
           <Lock
@@ -1527,10 +1528,10 @@ export default function FinancialDataInput({
           onChange(cleanMoneyInput(e.target.value));
         }}
         placeholder={disabled ? "N/A (Owner Occ)" : placeholder}
-        className={`w-full h-[48px] px-3.5 rounded-[8px] text-[13.5px] transition-colors font-['Poppins',sans-serif] ${
+        className={`w-full h-[48px] px-[12px] py-[10px] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal transition-colors ${
           disabled
-            ? "bg-[#EEF1F5] border border-[#E2E8F0] text-[#94A3B8] placeholder-[#94A3B8] cursor-not-allowed"
-            : "bg-[#F7F8FA] border border-[#D8E0E8] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841]"
+            ? "bg-[#EEF1F5] border-[1.19px] border-[#E2E8F0] text-[#94A3B8] placeholder:text-[#94A3B8] cursor-not-allowed"
+            : `${whiteBg ? "bg-white" : "bg-[#F9F9F9]"} border-[1.19px] border-[#DEDEDE] text-[#423B3B] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841]`
         }`}
       />
     </div>
@@ -1568,7 +1569,7 @@ export default function FinancialDataInput({
               <button
                 type="button"
                 onClick={() => setPropertyViewMode("list")}
-                className="flex items-center gap-1.5 font-['Inter',sans-serif] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#8B8585] hover:text-[#0E2841] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 font-[family-name:var(--font-inter)] font-medium text-[14px] leading-[20px] tracking-[-0.006em] text-[#1A1C1E] hover:text-[#0E2841] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
                 <span>BACK to Fin Data Input - Property Data.</span>
@@ -1633,7 +1634,7 @@ export default function FinancialDataInput({
             <span
               className={
                 selectedPropertyStatus === "Completed"
-                  ? "text-[#18794E] font-bold"
+                  ? "text-[#1F6B04] font-bold"
                   : selectedPropertyStatus === "In Progress"
                   ? "text-[#C66900] font-bold"
                   : "text-[#8C9BA8] font-bold"
@@ -2086,11 +2087,11 @@ export default function FinancialDataInput({
           {propertyViewMode === "detail" ? (
             <div className="space-y-6">
               {/* Card 1: Property Header Card (Figma 630:6045, height=175) */}
-              <div className="bg-white rounded-[16px] px-7 py-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="bg-white rounded-[12px] px-7 py-8 min-h-[175px] flex items-center shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border-b-[3px] border-[#EDEDF0]">
+                <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   {/* Left: Property Title + Single-line Address */}
                   <div className="min-w-0">
-                    <div className="text-[18px] font-bold text-[#071E36] mb-3">
+                    <div className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841] mb-1">
                       Property
                     </div>
                     <div className="relative">
@@ -2138,13 +2139,13 @@ export default function FinancialDataInput({
 
                   {/* Right: Stacked Status/Purpose/Type column + Sold Date input (Figma 630:6447) */}
                   <div className="flex flex-wrap sm:flex-nowrap items-center gap-8 lg:gap-12 shrink-0">
-                    <div className="text-[13px] leading-[20px] text-[#1A1C1E] space-y-0.5">
+                    <div className="font-[family-name:var(--font-gantari)] font-medium text-[14px] leading-[20px] tracking-normal text-[#1A1C1E] space-y-0.5">
                       <div>
                         <span>Status: </span>
                         <span
                           className={`font-bold ${
                             selectedProperty.status === "Completed"
-                              ? "text-[#18794E]"
+                              ? "text-[#1F6B04]"
                               : "text-[#C66900]"
                           }`}
                         >
@@ -2162,14 +2163,14 @@ export default function FinancialDataInput({
                     </div>
 
                     <div className="flex items-center gap-3.5">
-                      <span className="text-[13.5px] font-medium text-[#1A1C1E] whitespace-nowrap">
+                      <span className="font-['Poppins',sans-serif] text-[14px] font-medium leading-[20px] tracking-normal text-[#1A1C1E] whitespace-nowrap">
                         Sold Date
                       </span>
                       <DateInput
                         value={soldDate}
                         onChange={setSoldDate}
                         placeholder="dd-mm-yyyy"
-                        className="h-[44px] w-[170px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
+                        className="h-[48px] w-[152px] pl-[10px] !pr-[36px] !bg-[#F9FBFF] !border-[0.8px] !border-[#A9B6CA] rounded-[10px] font-['Poppins',sans-serif] font-medium text-[14px] leading-[20px] tracking-normal text-[#1A1C1E] placeholder:!text-[#A0A0A0] ![background-image:url('/images/ui/calendar-03-dark.svg')] ![background-size:18px_20px] focus:outline-none focus:!border-[#0E2841] transition-colors"
                       />
                     </div>
                   </div>
@@ -2177,12 +2178,12 @@ export default function FinancialDataInput({
               </div>
 
               {/* Cards 2 & 3: Two Comparison Cards (Figma 630:6473 & 630:6568) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 {/* Left Card: Valuation & Rents */}
-                <div className="bg-white rounded-[16px] p-6 sm:p-7 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                  <div className="pb-4 border-b border-[#F2F3F5] flex flex-wrap items-center justify-between gap-2">
+                <div className="bg-white rounded-[12px] p-6 sm:p-7 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border-b-[3px] border-[#EDEDF0]">
+                  <div className="pb-4 border-b border-[#BCBCBC]/[0.28] flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-[18px] font-bold text-[#071E36]">
+                      <h3 className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841]">
                         Valuation &amp; Rents
                       </h3>
                       {isOwnerOccupied && (
@@ -2192,38 +2193,10 @@ export default function FinancialDataInput({
                         </span>
                       )}
                     </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11.5px] text-[#64748B] font-medium">
-                        Rent Freq:
-                      </span>
-                      <div className="relative">
-                        <select
-                          value={rentFrequency}
-                          disabled={isOwnerOccupied}
-                          onChange={(e) =>
-                            handleRentFrequencyChange(
-                              e.target.value as RentFrequency
-                            )
-                          }
-                          aria-label="Rent Frequency"
-                          className={`h-[30px] pl-2.5 pr-7 rounded-[6px] border text-[12px] font-medium appearance-none transition-colors font-['Poppins',sans-serif] ${
-                            isOwnerOccupied
-                              ? "bg-[#EEF1F5] border-[#E2E8F0] text-[#94A3B8] cursor-not-allowed"
-                              : "bg-[#F8FAFC] border-[#D8E0E8] text-[#0E2841] hover:border-[#0E2841] cursor-pointer focus:outline-none"
-                          }`}
-                        >
-                          <option value="weekly">Per Week</option>
-                          <option value="fortnightly">Per Fortnight</option>
-                          <option value="monthly">Per Month</option>
-                        </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-[#64748B] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      </div>
-                    </div>
                   </div>
 
-                  <div className="mt-4">
-                    <p className="text-[13.5px] font-bold text-[#1A1C1E] mb-2">
+                  <div className="mt-5">
+                    <p className="font-['Poppins',sans-serif] font-bold text-[16px] leading-none tracking-normal text-[#1A1C1E] mb-3">
                       EOFY Data
                     </p>
                     {renderPropertyField(
@@ -2231,8 +2204,47 @@ export default function FinancialDataInput({
                       eofyValuation,
                       setEofyValuation,
                       false,
-                      "$ Enter amount"
+                      "$840000",
+                      false,
+                      undefined,
+                      true
                     )}
+                  </div>
+
+                  {/* Rent Period Dropdown inside card (Figma) */}
+                  <div className="mt-5">
+                    <label className="block font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] mb-[10px]">
+                      Rent Period
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={rentFrequency}
+                        disabled={isOwnerOccupied}
+                        onChange={(e) =>
+                          handleRentFrequencyChange(
+                            e.target.value as RentFrequency
+                          )
+                        }
+                        aria-label="Rent Period"
+                        className={`w-full h-[48px] pl-[12px] pr-[36px] py-[10px] rounded-[12px] border-[1.19px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal appearance-none ![background-image:none] transition-colors ${
+                          isOwnerOccupied
+                            ? "bg-[#EEF1F5] border-[#E2E8F0] text-[#94A3B8] cursor-not-allowed"
+                            : "bg-[#F9F9F9] border-[#DEDEDE] text-[#423B3B] hover:border-[#0E2841] cursor-pointer focus:outline-none focus:bg-white focus:border-[#0E2841]"
+                        }`}
+                      >
+                        <option value="weekly">Per Week</option>
+                        <option value="fortnightly">Per Fortnight</option>
+                        <option value="monthly">Per Month</option>
+                      </select>
+                      <img
+                        src="/images/ui/select-chevron-muted.svg"
+                        alt=""
+                        aria-hidden="true"
+                        width={15}
+                        height={8}
+                        className="w-[15px] h-[8px] absolute right-[14px] top-1/2 -translate-y-1/2 pointer-events-none"
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-5 mt-5">
@@ -2241,7 +2253,7 @@ export default function FinancialDataInput({
                       eofyRent,
                       setEofyRent,
                       false,
-                      "$ Enter amount",
+                      "Enter rent amount",
                       isOwnerOccupied,
                       "Rent editing is locked for Owner Occupied properties"
                     )}
@@ -2250,7 +2262,7 @@ export default function FinancialDataInput({
                       eofyMarketRent,
                       setEofyMarketRent,
                       !isOwnerOccupied,
-                      "$ Enter amount",
+                      "Enter market rent",
                       isOwnerOccupied,
                       "Rent editing is locked for Owner Occupied properties"
                     )}
@@ -2258,23 +2270,23 @@ export default function FinancialDataInput({
                 </div>
 
                 {/* Right Card: Review Date Data */}
-                <div className="bg-white rounded-[16px] p-6 sm:p-7 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                  <div className="pb-4 border-b border-[#F2F3F5] flex items-center justify-between">
-                    <h3 className="text-[18px] font-bold text-[#071E36]">
+                <div className="bg-white rounded-[12px] p-6 sm:p-7 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border-b-[3px] border-[#EDEDF0]">
+                  <div className="pb-4 border-b border-[#BCBCBC]/[0.28] flex items-center justify-between gap-2">
+                    <h3 className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#1A1C1E]">
                       Review Date Data
                     </h3>
-                    <span className="text-[12px] text-[#1A1C1E] font-normal">
+                    <span className="font-['Poppins',sans-serif] text-[12px] font-medium leading-[1.9] tracking-[-0.02em] text-[#1A1C1E]">
                       Current Review Comparison
                     </span>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-5">
                     {renderPropertyField(
                       "Valuation ($)",
                       reviewValuation,
                       setReviewValuation,
                       false,
-                      "$ Enter amount"
+                      "$840000"
                     )}
                   </div>
 
@@ -2284,7 +2296,7 @@ export default function FinancialDataInput({
                       reviewRent,
                       setReviewRent,
                       false,
-                      "$ Enter amount",
+                      "Enter rent amount",
                       isOwnerOccupied,
                       "Rent editing is locked for Owner Occupied properties"
                     )}
@@ -2293,7 +2305,7 @@ export default function FinancialDataInput({
                       reviewMarketRent,
                       setReviewMarketRent,
                       !isOwnerOccupied,
-                      "$ Enter amount",
+                      "Enter market rent",
                       isOwnerOccupied,
                       "Rent editing is locked for Owner Occupied properties"
                     )}
@@ -2302,16 +2314,16 @@ export default function FinancialDataInput({
               </div>
 
               {/* Card 4: Tax Return Summary & Expenses (Figma Frame 632:6724 - Separate Card!) */}
-              <div className="bg-white rounded-[16px] p-6 sm:p-7 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                <div className="flex items-center justify-between border-b border-[#F2F3F5] pb-4">
-                  <h3 className="text-[18px] font-bold text-[#071E36]">
+              <div className="bg-white rounded-[12px] p-6 sm:p-7 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border-b-[3px] border-[#EDEDF0]">
+                <div className="flex items-center justify-between border-b border-[#BCBCBC]/[0.28] pb-4">
+                  <h3 className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#1A1C1E]">
                     Tax Return Summary &amp; Expenses
                   </h3>
-                  <div className="text-left leading-[18px]">
-                    <div className="text-[12px] text-[#1A1C1E]">
+                  <div className="text-left leading-[18px] font-['Poppins',sans-serif]">
+                    <div className="text-[12px] font-medium text-[#1A1C1E]">
                       Total Outgoings
                     </div>
-                    <div className="text-[12px] font-medium text-[#1A1C1E]">
+                    <div className="text-[12px] font-semibold text-[#1A1C1E]">
                       {fmtMoney(totalExpensesSum)}
                     </div>
                   </div>
@@ -2336,21 +2348,21 @@ export default function FinancialDataInput({
               </div>
 
               {/* Card 5: Tax Return Summary & Expenses Table */}
-              <div className="bg-white rounded-[16px] p-6 sm:p-8 shadow-[0px_2px_12px_rgba(0,0,0,0.03)] border border-[#EDEDF0]">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#F2F3F5] pb-5 mb-5">
+              <div className="bg-white rounded-[12px] p-6 sm:p-8 shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] border-b-[3px] border-[#EDEDF0]">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#BCBCBC]/[0.28] pb-5 mb-5">
                   <div>
-                    <h3 className="text-[18px] font-bold text-[#071E36] tracking-tight">
+                    <h3 className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841]">
                       Tax Return Summary &amp; Expenses
                     </h3>
-                    <p className="text-[14px] text-[#1A1C1E] font-normal mt-1.5">
+                    <p className="font-['Poppins',sans-serif] text-[18px] font-normal leading-[1.9] tracking-[-0.02em] text-[#0E2841]">
                       Expense items and categories are centrally governed in System Settings (sorted A–Z)
                     </p>
                   </div>
-                  <div className="text-left sm:text-left shrink-0 sm:min-w-[140px]">
-                    <div className="text-[16px] font-bold text-[#071E36] leading-snug">
+                  <div className="text-left sm:text-left shrink-0 sm:min-w-[177px]">
+                    <div className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841]">
                       Total Outgoings
                     </div>
-                    <div className="text-[16px] font-bold text-[#071E36] mt-1.5 leading-snug">
+                    <div className="font-['Poppins',sans-serif] text-[18px] font-bold leading-[1.9] tracking-[-0.02em] text-[#0E2841]">
                       {fmtMoney(totalExpensesSum)}
                     </div>
                   </div>
@@ -2360,7 +2372,7 @@ export default function FinancialDataInput({
                   <table className="w-full text-left border-collapse min-w-[680px]">
                     <thead>
                       <tr>
-                        <th className="py-3 pr-4 font-['Poppins',sans-serif] font-normal text-[13.5px] text-[#8C9BA8] w-[34%]">
+                        <th className="py-3 pr-4 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#ACB5BB] w-[34%]">
                           <button
                             type="button"
                             onClick={() =>
@@ -2368,7 +2380,7 @@ export default function FinancialDataInput({
                                 prev === "asc" ? "desc" : "asc"
                               )
                             }
-                            className="inline-flex items-center gap-2 cursor-pointer hover:text-[#071E36] transition-colors"
+                            className="inline-flex items-center gap-2 cursor-pointer hover:text-[#0E2841] transition-colors"
                           >
                             <span>Expense Item</span>
                             <span
@@ -2380,21 +2392,21 @@ export default function FinancialDataInput({
                             </span>
                           </button>
                         </th>
-                        <th className="py-3 px-4 font-['Poppins',sans-serif] font-normal text-[13.5px] text-[#8C9BA8] w-[38%]">
+                        <th className="py-3 px-4 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#ACB5BB] w-[38%]">
                           Category
                         </th>
-                        <th className="py-3 pl-4 font-['Poppins',sans-serif] font-normal text-[13.5px] text-[#8C9BA8] w-[28%]">
+                        <th className="py-3 pl-4 font-['Poppins',sans-serif] font-medium text-[14px] leading-[1.4] tracking-[-0.02em] text-[#ACB5BB] w-[28%]">
                           Amount
                         </th>
                       </tr>
                     </thead>
                     <tbody>
                       {sortedExpenseItems.map((item) => (
-                        <tr key={item.id} className="h-[58px]">
-                          <td className="py-2 pr-4 text-[13.5px] text-[#1A1C1E] font-normal">
+                        <tr key={item.id} className="h-[60px]">
+                          <td className="py-2 pr-4 font-['Poppins',sans-serif] font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                             {item.name}
                           </td>
-                          <td className="py-2 px-4 text-[13.5px] text-[#1A1C1E] font-normal">
+                          <td className="py-2 px-4 font-['Poppins',sans-serif] font-medium text-[12px] leading-[1.4] tracking-[-0.02em] text-[#1A1C1E]">
                             {item.category}
                           </td>
                           <td className="py-2 pl-4">
@@ -2411,7 +2423,7 @@ export default function FinancialDataInput({
                                 handleExpenseAmountBlur(item.id, e.target.value)
                               }
                               placeholder={item.placeholder || "$ Enter amount"}
-                              className="w-full h-[44px] px-3.5 bg-[#F7F8FA] border border-[#E2E8F0] rounded-[8px] text-[13.5px] text-[#1A1C1E] placeholder-[#9AA5B1] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors font-['Poppins',sans-serif]"
+                              className="w-full max-w-[261px] h-[48px] px-[12px] py-[10px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[12px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#423B3B] placeholder:text-[#BCBCBC] focus:bg-white focus:outline-none focus:border-[#0E2841] transition-colors"
                             />
                           </td>
                         </tr>
@@ -2426,27 +2438,27 @@ export default function FinancialDataInput({
                 <button
                   type="button"
                   onClick={() => setPropertyViewMode("list")}
-                  className="h-[40px] px-7 rounded-[8px] bg-[#071E36] hover:bg-[#122D4D] text-white text-[13.5px] font-medium transition-colors cursor-pointer shadow-xs"
+                  className="h-[40px] px-7 rounded-[8px] bg-[#07315B] hover:bg-[#0E2841] text-white font-['Poppins',sans-serif] font-medium text-[14px] leading-none tracking-normal text-center transition-colors cursor-pointer shadow-xs"
                 >
                   Back
                 </button>
                 <div className="flex items-center gap-3">
                   {savingMsg && (
-                    <span className="text-[13px] text-[#18794E] font-medium">
+                    <span className="text-[13px] text-[#1F6B04] font-medium">
                       {savingMsg}
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => handleSavePropertySnapshots(false)}
-                    className="h-[40px] px-7 rounded-[8px] bg-[#071E36] hover:bg-[#122D4D] text-white text-[13.5px] font-medium transition-colors cursor-pointer shadow-xs"
+                    className="h-[40px] px-7 rounded-[8px] bg-[#07315B] hover:bg-[#0E2841] text-white font-['Poppins',sans-serif] font-medium text-[14px] leading-none tracking-normal text-center transition-colors cursor-pointer shadow-xs"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSavePropertySnapshots(true)}
-                    className="h-[40px] px-6 rounded-[8px] bg-[#071E36] hover:bg-[#122D4D] text-white text-[13.5px] font-medium transition-colors cursor-pointer shadow-xs"
+                    className="h-[40px] px-6 rounded-[8px] bg-[#07315B] hover:bg-[#0E2841] text-white font-['Poppins',sans-serif] font-medium text-[14px] leading-none tracking-normal text-center transition-colors cursor-pointer shadow-xs"
                   >
                     Completed
                   </button>
