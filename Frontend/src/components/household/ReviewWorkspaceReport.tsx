@@ -6135,7 +6135,7 @@ interface ReviewPropertyCard {
                               height={17}
                               className="shrink-0"
                             />
-                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
+                            <span className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[14px] leading-[16.4px] tracking-normal">
                               {currentProperty.beds}
                             </span>
                           </div>
@@ -6152,7 +6152,7 @@ interface ReviewPropertyCard {
                               height={17}
                               className="shrink-0"
                             />
-                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
+                            <span className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[14px] leading-[16.4px] tracking-normal">
                               {currentProperty.baths}
                             </span>
                           </div>
@@ -6171,7 +6171,7 @@ interface ReviewPropertyCard {
                                 className="shrink-0"
                               />
                             </span>
-                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
+                            <span className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[14px] leading-[16.4px] tracking-normal">
                               {currentProperty.area}
                             </span>
                           </div>
@@ -6190,7 +6190,7 @@ interface ReviewPropertyCard {
                                 className="shrink-0"
                               />
                             </span>
-                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
+                            <span className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[14px] leading-[16.4px] tracking-normal">
                               {currentProperty.garages}
                             </span>
                           </div>
