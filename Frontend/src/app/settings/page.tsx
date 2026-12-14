@@ -697,13 +697,13 @@ export default function SettingsPage() {
     const rawFyInput = newFyLabel.trim();
     const valInput = newFyValue.trim();
 
-    if (!dateStr || !rawFyInput || !valInput) return;
+    if (!dateStr || !valInput) return;
 
-    const yearFromDate = dateStr.match(/(\d{4})$/)?.[1];
+    const yearFromDate = dateStr.match(/(\d{4})/)?.[1];
     const isFourDigitYear = /^(FY)?\d{4}$/i.test(rawFyInput);
     const resolvedFy = isFourDigitYear
       ? rawFyInput.replace(/^FY/i, "")
-      : yearFromDate || rawFyInput;
+      : yearFromDate || rawFyInput || dateStr;
 
     const newHv: HistoricalValueItem = {
       id: `hv-${Date.now()}`,
@@ -2679,7 +2679,7 @@ export default function SettingsPage() {
       {/* ========================================================================= */}
       {activeHistoryBenchmark && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs">
-          <div className="relative w-full max-w-[588px] sm:w-[588px] bg-white rounded-[20px] shadow-2xl px-[24px] pt-[36px] pb-[36px]">
+          <div className="relative w-full max-w-[588px] sm:w-[588px] bg-white border border-[#E9E9E9] rounded-[16px] shadow-[0px_1px_11px_-1px_rgba(11,99,96,0.13)] p-[40px]">
             <CircleCrossCloseButton
               onClick={() => {
                 setActiveHistoryBenchmarkId(null);
@@ -2688,193 +2688,85 @@ export default function SettingsPage() {
               }}
             />
 
-            <h2 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[20px] text-center mb-[28px]">
+            <h2 className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[20px] leading-none tracking-normal text-center mb-[28px]">
               {activeHistoryBenchmark.measure}
             </h2>
 
-            <div className="flex items-center justify-between mb-[16px]">
-              <span className="font-['Poppins',sans-serif] font-bold text-[#1a1c1e] text-[15px]">
+            {/* Column Headers Row */}
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_52px] items-center gap-x-[16px] mb-[16px]">
+              <span className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[14px] leading-none tracking-normal">
+                Add Financial Year
+              </span>
+              <span className="font-['Poppins',sans-serif] font-semibold text-[#1A1C1E] text-[14px] leading-none tracking-normal">
                 Annual Historical Values
               </span>
-
-              {!isAddingFy && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNewFyDate("");
-                    setNewFyLabel("");
-                    setNewFyValue("");
-                    setIsAddingFy(true);
-                  }}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[12px] px-3.5 h-[36px] rounded-[8px] flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  +Add Fy
-                </button>
-              )}
+              <span />
             </div>
 
-            {/* Inline Add New Financial Year Row (No second screen, no default values) */}
-            {isAddingFy && (
-              <form
-                onSubmit={handleAddNewHistoricalValue}
-                className="mb-4 p-3.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[12px] space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-bold text-[#0E2841] uppercase tracking-wider">
-                    Add Financial Year Value
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsAddingFy(false)}
-                    className="text-[12px] text-[#64748B] hover:text-[#0E2841]"
-                  >
-                    Cancel
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
-                      Date *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="dd-mm-yyyy"
-                      value={newFyDate}
-                      onChange={(e) => setNewFyDate(e.target.value)}
-                      className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
-                      FY Label *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 2025"
-                      value={newFyLabel}
-                      onChange={(e) => setNewFyLabel(e.target.value)}
-                      className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
-                      Value *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 21,450 or 4.8%"
-                      value={newFyValue}
-                      onChange={(e) => setNewFyValue(e.target.value)}
-                      className="w-full h-[36px] px-2.5 rounded-[6px] text-[13px] focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="submit"
-                    className="h-[34px] px-4 bg-[#0E2841] hover:bg-[#163859] text-white font-semibold text-[12px] rounded-[6px] transition-colors cursor-pointer"
-                  >
-                    Save Financial Year
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* List of Historical Values with FY Label and Remove defaults */}
-            <div className="space-y-[10px] max-h-[340px] overflow-y-auto pr-1">
-              {activeHistoryBenchmark.historicalValues.length === 0 && !isAddingFy && (
-                <div className="w-full py-4 bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] px-[14px] text-center text-[13.5px] font-['Poppins',sans-serif] text-[#9EA5AD]">
-                  No financial year values added yet. Click +Add Fy to add one.
-                </div>
-              )}
-
+            {/* Rows: Existing Historical Values + Inline Add Row */}
+            <div className="space-y-[14px] max-h-[340px] overflow-y-auto overflow-x-hidden">
               {activeHistoryBenchmark.historicalValues.map((hv) => {
                 const isEditing = editingHistoryItemId === hv.id;
                 if (isEditing) {
                   return (
-                    <div
+                    <form
                       key={hv.id}
-                      className="w-full p-3 bg-white border-2 border-[#0E2841] rounded-[10px] space-y-2 shadow-xs"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSaveHistoricalValueEdit(hv.id);
+                      }}
+                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_52px] items-center gap-x-[16px]"
                     >
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#64748B] mb-0.5">
-                            DATE
-                          </label>
-                          <input
-                            type="text"
-                            value={editingHistoryDate}
-                            onChange={(e) => setEditingHistoryDate(e.target.value)}
-                            className="w-full h-[32px] px-2 rounded-[5px] text-[12.5px] focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#64748B] mb-0.5">
-                            FY LABEL
-                          </label>
-                          <input
-                            type="text"
-                            value={editingHistoryFy}
-                            onChange={(e) => setEditingHistoryFy(e.target.value)}
-                            className="w-full h-[32px] px-2 rounded-[5px] text-[12.5px] focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#64748B] mb-0.5">
-                            VALUE
-                          </label>
-                          <input
-                            type="text"
-                            value={editingHistoryValue}
-                            onChange={(e) => setEditingHistoryValue(e.target.value)}
-                            className="w-full h-[32px] px-2 rounded-[5px] text-[12.5px] focus:outline-none"
-                          />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-end gap-2 pt-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        placeholder="Date (e.g. 30/6/2027)"
+                        value={editingHistoryDate}
+                        onChange={(e) => setEditingHistoryDate(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") setEditingHistoryItemId(null);
+                        }}
+                        className="w-full min-w-0 h-[40px] bg-white border-[1.19px] border-[#0E2841] rounded-[8px] px-[12px] py-[10px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Enter Value"
+                        value={editingHistoryValue}
+                        onChange={(e) => setEditingHistoryValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") setEditingHistoryItemId(null);
+                        }}
+                        className="w-full min-w-0 h-[40px] bg-white border-[1.19px] border-[#0E2841] rounded-[8px] px-[12px] py-[10px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none"
+                      />
+                      <div className="flex items-center justify-end gap-[6px]">
                         <button
-                          type="button"
-                          onClick={() => setEditingHistoryItemId(null)}
-                          className="px-2.5 py-1 text-[11px] font-medium text-[#64748B] hover:text-[#0E2841]"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSaveHistoricalValueEdit(hv.id)}
-                          className="px-3 py-1 bg-[#0E2841] text-white text-[11px] font-semibold rounded-[5px] hover:bg-[#163859]"
+                          type="submit"
+                          title="Save"
+                          className="h-[28px] px-2 bg-[#0E2841] hover:bg-[#163859] text-white font-['Poppins',sans-serif] font-medium text-[11px] rounded-[6px] cursor-pointer transition-colors"
                         >
                           Save
                         </button>
                       </div>
-                    </div>
+                    </form>
                   );
                 }
 
                 return (
                   <div
                     key={hv.id}
-                    className="w-full h-[48px] bg-[#F9F9F9] border border-[#DEDEDE] rounded-[10px] px-[14px] flex items-center justify-between hover:bg-[#F3F4F6] transition-colors"
+                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_52px] items-center gap-x-[16px]"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {/* FY Label Badge */}
-                      <span className="shrink-0 px-2 py-0.5 bg-[#0E2841] text-white text-[11px] font-bold rounded-[5px]">
-                        FY{hv.fy ? String(hv.fy).replace(/^FY/i, "") : String(hv.date).match(/\d{4}$/)?.[0] || ""}
-                      </span>
-                      <span className="font-['Poppins',sans-serif] text-[13.5px] text-[#64748B] truncate">
+                    <div className="w-full min-w-0 h-[40px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[8px] px-[12px] py-[10px] flex items-center">
+                      <span className="font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] truncate">
                         {hv.date}
                       </span>
-                      <span className="text-[#CBD5E1]">&mdash;</span>
-                      <span className="font-['Poppins',sans-serif] text-[14px] font-semibold text-[#0E2841] truncate">
+                    </div>
+                    <div className="w-full min-w-0 h-[40px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[8px] px-[12px] py-[10px] flex items-center">
+                      <span className="font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] truncate">
                         {hv.value}
                       </span>
                     </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                    <div className="flex items-center justify-end gap-[6px]">
                       <button
                         type="button"
                         onClick={() => {
@@ -2900,6 +2792,37 @@ export default function SettingsPage() {
                   </div>
                 );
               })}
+
+              {/* Inline Add Row matching Figma placeholders */}
+              <form
+                onSubmit={handleAddNewHistoricalValue}
+                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_52px] items-center gap-x-[16px]"
+              >
+                <input
+                  type="text"
+                  placeholder="Date (e.g. 30/6/2027)"
+                  value={newFyDate}
+                  onChange={(e) => setNewFyDate(e.target.value)}
+                  className="w-full min-w-0 h-[40px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[8px] px-[12px] py-[10px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:border-[#0E2841] focus:bg-white transition-colors"
+                />
+                <input
+                  type="text"
+                  placeholder="Enter Value"
+                  value={newFyValue}
+                  onChange={(e) => setNewFyValue(e.target.value)}
+                  className="w-full min-w-0 h-[40px] bg-[#F9F9F9] border-[1.19px] border-[#DEDEDE] rounded-[8px] px-[12px] py-[10px] font-['Poppins',sans-serif] font-medium text-[15px] leading-none tracking-normal text-[#1A1C1E] placeholder:text-[#BCBCBC] focus:outline-none focus:border-[#0E2841] focus:bg-white transition-colors"
+                />
+                <div className="flex items-center justify-end gap-[6px]">
+                  <button
+                    type="submit"
+                    disabled={!newFyDate.trim() || !newFyValue.trim()}
+                    title="Add Financial Year Value"
+                    className="w-[22px] h-[22px] rounded-[6px] bg-[#0E2841] hover:bg-[#163859] disabled:opacity-35 disabled:pointer-events-none text-white flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
