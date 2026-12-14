@@ -995,7 +995,7 @@ export default function HouseholdSingleViewPage() {
   };
 
   return (
-    <div className="h-screen w-full bg-[#FBFBFC] flex overflow-hidden select-none font-['Inter',sans-serif]">
+    <div className={`h-screen w-full flex overflow-hidden select-none font-['Inter',sans-serif] ${selectedReviewStatusRow ? "bg-white" : "bg-[#FBFBFC]"}`}>
       {/* Sidebar - fixed on left */}
       <Sidebar
         isOpen={sidebarOpen}

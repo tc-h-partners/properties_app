@@ -210,7 +210,7 @@ export default function DateInput({
       onInvalid={handleInvalid}
       onKeyDown={onKeyDown}
       placeholder={placeholder}
-      className={className}
+      className={`date-input-with-icon ${className}`.trim()}
     />
   );
 }

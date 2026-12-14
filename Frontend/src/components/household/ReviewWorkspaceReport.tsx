@@ -3376,9 +3376,9 @@ interface ReviewPropertyCard {
 
     return (
       <div
-        className={`bg-white flex flex-col items-start overflow-visible w-full ${
+        className={`bg-white flex flex-col items-start overflow-visible w-full border border-[#F1F4F9] ${
           fullHeight
-            ? "gap-[8px] h-[220px] pl-[20px] pr-[18px] py-[14px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]"
+            ? "gap-[8px] h-[250px] pl-[22px] pr-[20px] py-[18px] rounded-[12px] shadow-[0px_4px_24px_rgba(14,40,65,0.06)]"
             : "gap-[4px] h-[155px] px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)]"
         }`}
       >
@@ -3703,7 +3703,7 @@ interface ReviewPropertyCard {
         })
     );
 
-    const BAR_PALETTE = ["#0E2841", "#0E3559", "#084279", "#0F61AF"];
+    const BAR_PALETTE = ["#0E2841", "#0F3860", "#15528E", "#186EC1"];
 
     // Compute current subject value for the selected metric (prefer live property/card value)
     const endYear = Number(reviewYear) || 2026;
@@ -3946,18 +3946,28 @@ interface ReviewPropertyCard {
           : "grid-cols-5";
 
       return (
-        <div className="bg-white flex flex-col justify-between h-[220px] items-start px-[24px] py-[14px] rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] w-full">
+        <div className="bg-white flex flex-col justify-between h-[250px] items-start px-[24px] py-[18px] rounded-[12px] border border-[#F1F4F9] shadow-[0px_4px_24px_rgba(14,40,65,0.06)] w-full">
           <div className="flex items-center justify-between w-full gap-2">
-            <div className="flex gap-[10px] items-center min-w-0">
-              <div className="bg-white shadow-[0px_2px_8px_rgba(14,40,65,0.10)] flex items-center justify-center w-[26px] h-[26px] rounded-full shrink-0">
+            <div className="flex gap-[8px] items-center min-w-0">
+              {(!iconSrc || iconSrc === "/images/review/benchmark-comparison-icon.svg") ? (
                 <img
-                  src={iconSrc || "/images/cash-management/operational-benchmarks.svg"}
+                  src="/images/review/benchmark-comparison-icon.svg"
                   alt=""
-                  width={15}
-                  height={15}
-                  className="w-[15px] h-[15px] shrink-0"
+                  width={34}
+                  height={34}
+                  className="w-[34px] h-[34px] shrink-0 -ml-1 -my-1"
                 />
-              </div>
+              ) : (
+                <div className="bg-white shadow-[0px_2px_8px_rgba(14,40,65,0.10)] flex items-center justify-center w-[26px] h-[26px] rounded-full shrink-0">
+                  <img
+                    src={iconSrc}
+                    alt=""
+                    width={15}
+                    height={15}
+                    className="w-[15px] h-[15px] shrink-0"
+                  />
+                </div>
+              )}
               <p className="font-['Poppins',sans-serif] font-semibold leading-[1.3] text-[#0E2841] text-[14px] tracking-[-0.28px] truncate">
                 {title}
               </p>
@@ -4033,14 +4043,14 @@ interface ReviewPropertyCard {
     return (
       <div className="bg-white flex flex-col gap-[4px] h-[155px] items-start justify-between px-[16px] py-[8px] rounded-[10px] shadow-[0px_4px_12px_rgba(0,0,0,0.03)] w-full">
         <div className="flex items-center justify-between w-full">
-          <div className="flex gap-[8px] h-[20px] items-center">
-            <div className="bg-white drop-shadow-[0px_2px_1px_rgba(0,0,0,0.04)] flex items-start p-[3px] rounded-full">
-              <img
-                src="/images/review/ce848.svg"
-                alt=""
-                className="w-[13px] h-[12.5px]"
-              />
-            </div>
+          <div className="flex gap-[6px] h-[24px] items-center">
+            <img
+              src="/images/review/benchmark-comparison-icon.svg"
+              alt=""
+              width={26}
+              height={26}
+              className="w-[26px] h-[26px] shrink-0 -ml-0.5"
+            />
             <p className="font-['Poppins',sans-serif] font-semibold leading-[1.3] text-[#0e2841] text-[12px] tracking-[-0.24px]">
               {title}
             </p>
@@ -4504,15 +4514,15 @@ interface ReviewPropertyCard {
 
           {/* Title & Status Pill Row (1044:9335) — directly on page without card border */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-h-[38px] py-0.5">
-            <h1 className="font-['Poppins',sans-serif] font-semibold text-[#0e2841] text-[18px] sm:text-[20px] leading-snug tracking-[-0.4px]">
+            <h1 className="font-['Poppins',sans-serif] font-semibold text-[#0E2841] text-[20px] sm:text-[24px] leading-[33px] tracking-[-0.64px]">
               The Property Investor CFO Annual Report – {householdName || "Harrison Family"} {reviewYear}
             </h1>
 
             {renderStatusBadge()}
           </div>
 
-          {/* 5 Main Views Tabs (1388:7119) — White active pill on #f2f1f2 background */}
-          <div className="mt-1 bg-[#f2f1f2] inline-flex flex-wrap gap-[5px] min-h-[42px] items-center p-[4.5px] rounded-[8px]">
+          {/* 5 Main Views Tabs — Dark Navy active pill on #EFF3F7 cool slate-blue bar */}
+          <div className="mt-3 bg-[#EFF3F7] border border-[#D8E1EC] inline-flex flex-wrap gap-[6px] min-h-[50px] items-center p-[6px] rounded-[10px] shadow-[0px_2px_8px_rgba(14,40,65,0.04)]">
             {[
               { id: "executive-summary", label: "Executive Summary" },
               { id: "portfolio-overview", label: "Portfolio Overview" },
@@ -4534,10 +4544,10 @@ interface ReviewPropertyCard {
                       setPropertySubView("overview");
                     }
                   }}
-                  className={`h-[33px] px-[15px] text-[13px] tracking-[-0.24px] transition-all cursor-pointer ${
+                  className={`h-[38px] px-[20px] font-['Poppins',sans-serif] text-[13.5px] tracking-[-0.2px] rounded-[6px] transition-all cursor-pointer ${
                     isActive
-                      ? "bg-white text-[#0e2841] font-semibold rounded-[6px] shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
-                      : "bg-transparent text-[#a0a0a0] hover:text-[#0e2841] font-medium"
+                      ? "bg-[#0E2841] text-white font-semibold shadow-[0px_2px_6px_rgba(14,40,65,0.16)]"
+                      : "bg-transparent text-[#1A1C1E] hover:text-[#0E2841] font-medium"
                   }`}
                 >
                   {tab.label}
@@ -5770,34 +5780,40 @@ interface ReviewPropertyCard {
             <div
               key={label}
               onClick={() => handleSelectMetric(metricKey)}
-              className={`rounded-[12px] px-[14px] py-[10px] min-h-[82px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
+              className={`rounded-[11px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border-[0.8px] ${
                 isSelected
-                  ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8] shadow-xs"
-                  : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
+                  ? "bg-gradient-to-b from-[#DEECFA] to-[#CDE3F9] border-[#A8C9F2]"
+                  : "bg-[#EFF3F8] border-transparent hover:border-[#D5DFEC]"
               }`}
             >
-              <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[42px] h-[42px]">
+              <div
+                className={`border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150 ${
+                  isSelected ? "bg-[#0E2841]" : "bg-white"
+                }`}
+              >
                 <img
                   src={iconSrc}
                   alt={label}
-                  width={20}
-                  height={20}
-                  className="w-[20px] h-[20px] shrink-0 object-contain"
+                  width={24}
+                  height={24}
+                  className={`w-[24px] h-[24px] shrink-0 object-contain transition-all duration-150 ${
+                    isSelected ? "brightness-0 invert" : ""
+                  }`}
                 />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
-                <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-snug truncate">
+                <p className="font-['Poppins',sans-serif] font-medium text-[#1A1C1E] text-[16px] leading-none tracking-normal truncate">
                   {label}
                 </p>
-                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13.5px] leading-none mt-1.5">
+                <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] leading-none tracking-normal mt-[8px]">
                   {value}
                 </p>
                 <div
-                  className={`w-full max-w-[165px] h-[1px] my-1.5 ${
-                    isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                  className={`w-full max-w-[170px] h-[1px] my-[8px] ${
+                    isSelected ? "bg-[#A8C9F2]" : "bg-[#DCE3EC]"
                   }`}
                 />
-                <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12px] leading-none truncate">
+                <p className="font-['Poppins',sans-serif] font-normal text-[#1A1C1E] text-[14px] leading-none tracking-normal truncate">
                   {sub}
                 </p>
               </div>
@@ -6031,8 +6047,8 @@ interface ReviewPropertyCard {
           {propertySubView === "overview" && (
             <>
               {/* Property Overview Card (1044:9657) */}
-              <div className="bg-white rounded-[12px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)] px-[18px] py-[11px]">
-                <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[15px] tracking-[-0.3px] mb-1.5">
+              <div className="bg-white rounded-[12px] border border-[#F1F4F9] shadow-[0px_4px_24px_rgba(14,40,65,0.06)] px-[22px] py-[16px]">
+                <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] leading-[1.35] tracking-[-0.02em] capitalize mb-2">
                   Property Overview
                 </p>
 
@@ -6050,7 +6066,7 @@ interface ReviewPropertyCard {
                     <div className="flex flex-col gap-[4px]">
                       {/* Address + Light Blue Pill + Dropdown Button */}
                       <div className="flex flex-wrap items-center gap-[8px] relative">
-                        <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[16px] tracking-[-0.32px] capitalize">
+                        <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] leading-[1.35] tracking-[-0.02em] capitalize">
                           {currentProperty.address}
                         </p>
 
@@ -6186,7 +6202,7 @@ interface ReviewPropertyCard {
 
                   {/* Right: Purchase Details & Ownership (1044:9710) */}
                   <div className="flex items-center justify-end gap-[22px] sm:gap-[28px] text-right shrink-0">
-                    <div className="font-medium leading-[18px] text-[#1a1c1e] text-[12px] whitespace-nowrap">
+                    <div className="font-['Gantari',var(--font-gantari),sans-serif] font-medium leading-[20px] text-[#1A1C1E] text-[14px] tracking-normal whitespace-nowrap">
                       <p>Purchase Details:</p>
                       <p>Price: {currentProperty.purchasePrice}</p>
                       <p>Purchase Date: {currentProperty.purchaseDate}</p>
@@ -6194,7 +6210,7 @@ interface ReviewPropertyCard {
 
                     <div className="h-[48px] w-[1px] bg-[#E2E8F0] shrink-0" />
 
-                    <div className="font-medium leading-[18px] text-[#1a1c1e] text-[12px] whitespace-nowrap">
+                    <div className="font-['Gantari',var(--font-gantari),sans-serif] font-medium leading-[20px] text-[#1A1C1E] text-[14px] tracking-normal whitespace-nowrap">
                       <p>Ownership:</p>
                       {currentProperty.owners.map((line) => (
                         <p key={line}>{line}</p>
@@ -6238,34 +6254,40 @@ interface ReviewPropertyCard {
                     <div
                       key={label}
                       onClick={() => handleSelectMetric(label)}
-                      className={`rounded-[12px] px-[14px] py-[9px] min-h-[76px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
+                      className={`rounded-[11px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border-[0.8px] ${
                         isSelected
-                          ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8] shadow-xs"
-                          : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
+                          ? "bg-gradient-to-b from-[#DEECFA] to-[#CDE3F9] border-[#A8C9F2]"
+                          : "bg-[#EFF3F8] border-transparent hover:border-[#D5DFEC]"
                       }`}
                     >
-                      <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[40px] h-[40px]">
+                      <div
+                        className={`border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150 ${
+                          isSelected ? "bg-[#0E2841]" : "bg-white"
+                        }`}
+                      >
                         <img
                           src={iconSrc}
                           alt={label}
-                          width={20}
-                          height={20}
-                          className="w-[20px] h-[20px] shrink-0 object-contain"
+                          width={24}
+                          height={24}
+                          className={`w-[24px] h-[24px] shrink-0 object-contain transition-all duration-150 ${
+                            isSelected ? "brightness-0 invert" : ""
+                          }`}
                         />
                       </div>
                       <div className="flex flex-col min-w-0 flex-1">
-                        <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-snug truncate">
+                        <p className="font-['Poppins',sans-serif] font-medium text-[#1A1C1E] text-[16px] leading-none tracking-normal truncate">
                           {label}
                         </p>
-                        <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13.5px] leading-none mt-1">
+                        <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] leading-none tracking-normal mt-[8px]">
                           {value}
                         </p>
                         <div
-                          className={`w-full max-w-[170px] h-[1px] my-1.5 ${
-                            isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                          className={`w-full max-w-[170px] h-[1px] my-[8px] ${
+                            isSelected ? "bg-[#A8C9F2]" : "bg-[#DCE3EC]"
                           }`}
                         />
-                        <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12px] leading-none truncate">
+                        <p className="font-['Poppins',sans-serif] font-normal text-[#1A1C1E] text-[14px] leading-none tracking-normal truncate">
                           {sub}
                         </p>
                       </div>
@@ -6274,12 +6296,12 @@ interface ReviewPropertyCard {
                 };
 
                 return (
-                  <div className="space-y-2">
-                    <p className="font-['Poppins',sans-serif] font-medium text-[#0e2841] text-[14px] tracking-[-0.28px]">
+                  <div className="space-y-3">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[16px] tracking-[-0.2px]">
                       Portfolio Summary (Balance Sheet)
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[10px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16px]">
                       {renderOverviewSummaryCard(
                         "Property Value",
                         currentProperty.propertyValue,
@@ -6327,12 +6349,12 @@ interface ReviewPropertyCard {
                 {renderBenchmarkBarChart(
                   "Benchmark comparison",
                   true,
-                  "/images/review/ce848.svg"
+                  "/images/review/benchmark-comparison-icon.svg"
                 )}
               </div>
 
               {/* Bottom 3 Solid Navy CTA Buttons (1044:9650) */}
-              <div className="flex flex-wrap items-center justify-end gap-[12px] pt-0.5">
+              <div className="flex flex-wrap items-center justify-end gap-[14px] pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -6343,14 +6365,14 @@ interface ReviewPropertyCard {
                         : "Gross Yield"
                     );
                   }}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                  className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] w-[170px] rounded-[8px] text-[13.5px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Cash Management
                 </button>
                 <button
                   type="button"
                   onClick={() => setPropertySubView("capital-management")}
-                  className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                  className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] w-[170px] rounded-[8px] text-[13.5px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                 >
                   Capital Management
                 </button>
@@ -6363,7 +6385,7 @@ interface ReviewPropertyCard {
                         selectedMetric
                       )
                     }
-                    className="bg-[#0e2841] hover:bg-[#163859] text-white h-[36px] w-[165px] rounded-[8px] text-[13px] font-medium flex items-center justify-center transition-colors cursor-pointer"
+                    className="bg-[#0E2841] hover:bg-[#163859] text-white h-[40px] w-[170px] rounded-[8px] text-[13.5px] font-medium flex items-center justify-center transition-colors cursor-pointer"
                   >
                     + Add Insight
                   </button>
@@ -6389,34 +6411,40 @@ interface ReviewPropertyCard {
                 <div
                   key={label}
                   onClick={() => setSelectedMetric(label)}
-                  className={`rounded-[12px] px-[16px] py-[11px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
+                  className={`rounded-[11px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border-[0.8px] ${
                     isSelected
-                      ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8]"
-                      : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
+                      ? "bg-gradient-to-b from-[#DEECFA] to-[#CDE3F9] border-[#A8C9F2]"
+                      : "bg-[#EFF3F8] border-transparent hover:border-[#D5DFEC]"
                   }`}
                 >
-                  <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[44px] h-[44px]">
+                  <div
+                    className={`border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150 ${
+                      isSelected ? "bg-[#0E2841]" : "bg-white"
+                    }`}
+                  >
                     <img
                       src={iconSrc}
                       alt={label}
                       width={iconSize}
                       height={iconSize}
-                      className="shrink-0 object-contain"
+                      className={`shrink-0 object-contain transition-all duration-150 ${
+                        isSelected ? "brightness-0 invert" : ""
+                      }`}
                     />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
-                    <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14.5px] leading-snug truncate">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#1A1C1E] text-[16px] leading-none tracking-normal truncate">
                       {label}
                     </p>
-                    <p className="font-['Poppins',sans-serif] font-bold text-[#0e2841] text-[13.5px] leading-none mt-1.5">
+                    <p className="font-['Poppins',sans-serif] font-bold text-[#0E2841] text-[18px] leading-none tracking-normal mt-[8px]">
                       {value}
                     </p>
                     <div
-                      className={`w-full h-[1px] my-1.5 ${
-                        isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                      className={`w-full h-[1px] my-[8px] ${
+                        isSelected ? "bg-[#A8C9F2]" : "bg-[#DCE3EC]"
                       }`}
                     />
-                    <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12.5px] leading-none truncate">
+                    <p className="font-['Poppins',sans-serif] font-normal text-[#1A1C1E] text-[14px] leading-none tracking-normal truncate">
                       {sub}
                     </p>
                   </div>
@@ -6640,38 +6668,44 @@ interface ReviewPropertyCard {
                 <div
                   key={label}
                   onClick={() => setSelectedMetric(label)}
-                  className={`rounded-[12px] px-[14px] py-[10px] min-h-[76px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border ${
+                  className={`rounded-[11px] px-[20px] py-[15px] min-h-[96px] flex items-center gap-[14px] w-full cursor-pointer transition-all duration-150 border-[0.8px] ${
                     isSelected
-                      ? "bg-gradient-to-r from-[#DFECFE] to-[#CEE4FC] border-[#9FC5F8]"
-                      : "bg-[#F8F9FB] border-transparent hover:border-[#dce4e8]"
+                      ? "bg-gradient-to-b from-[#DEECFA] to-[#CDE3F9] border-[#A8C9F2]"
+                      : "bg-[#EFF3F8] border-transparent hover:border-[#D5DFEC]"
                   }`}
                 >
-                  <div className="bg-white border-[#dce4e8] border-[0.5px] border-solid shadow-[0px_2px_6px_rgba(14,40,65,0.06)] flex items-center justify-center p-[5px] rounded-full shrink-0 w-[42px] h-[42px]">
+                  <div
+                    className={`border-[#DCE4E8] border-[0.5px] border-solid shadow-[0px_4px_4px_rgba(0,0,0,0.05)] flex items-center justify-center rounded-full shrink-0 w-[50px] h-[50px] transition-colors duration-150 ${
+                      isSelected ? "bg-[#0E2841]" : "bg-white"
+                    }`}
+                  >
                     <img
                       src={iconSrc}
                       alt={label}
                       width={iconSize}
                       height={iconSize}
-                      className="shrink-0 object-contain"
+                      className={`shrink-0 object-contain transition-all duration-150 ${
+                        isSelected ? "brightness-0 invert" : ""
+                      }`}
                     />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
-                    <p className="font-['Poppins',sans-serif] font-medium text-[#1a1c1e] text-[14px] leading-snug truncate">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#1A1C1E] text-[16px] leading-none tracking-normal truncate">
                       {label}
                     </p>
                     <p
-                      className={`font-['Poppins',sans-serif] font-bold ${valueColorClass} text-[13.5px] leading-none mt-1.5`}
+                      className={`font-['Poppins',sans-serif] font-bold ${valueColorClass} text-[18px] leading-none tracking-normal mt-[8px]`}
                     >
                       {value}
                     </p>
                     {sub ? (
                       <>
                         <div
-                          className={`w-full h-[1px] my-1.5 ${
-                            isSelected ? "bg-[#BFD8F5]" : "bg-[#e6edf2]"
+                          className={`w-full h-[1px] my-[8px] ${
+                            isSelected ? "bg-[#A8C9F2]" : "bg-[#DCE3EC]"
                           }`}
                         />
-                        <p className="font-['Poppins',sans-serif] font-normal text-[#1a1c1e] text-[12px] leading-none truncate">
+                        <p className="font-['Poppins',sans-serif] font-normal text-[#1A1C1E] text-[14px] leading-none tracking-normal truncate">
                           {sub}
                         </p>
                       </>
