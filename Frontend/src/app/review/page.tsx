@@ -52,7 +52,7 @@ export default function ReviewWorkspacePage() {
   const reviewYear = String(latestReview?.financialYear || "2026");
 
   return (
-    <div className="h-screen w-full bg-white flex overflow-hidden select-none font-['Inter',sans-serif]">
+    <div className="h-screen w-full bg-white flex overflow-hidden select-none font-['Poppins',sans-serif]">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

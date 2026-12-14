@@ -3308,8 +3308,10 @@ interface ReviewPropertyCard {
           }`}
         >
           <span
-            className={`font-['Poppins',sans-serif] font-medium text-[#1a1c1e] whitespace-nowrap ${
-              fullHeight ? "text-[11.5px]" : "text-[10.5px]"
+            className={`font-['Poppins',sans-serif] font-medium text-[#0E2841] whitespace-nowrap ${
+              fullHeight
+                ? "text-[11.5px] leading-[16.42px] tracking-[-0.006em]"
+                : "text-[10.5px]"
             }`}
           >
             {chartTimeframe}
@@ -3390,18 +3392,18 @@ interface ReviewPropertyCard {
             }`}
           >
             <p
-              className={`font-['Poppins',sans-serif] font-bold text-[#0e2841] tracking-[-0.24px] truncate max-w-full ${
+              className={`font-['Poppins',sans-serif] font-semibold text-[#0E2841] tracking-[-0.02em] truncate max-w-full ${
                 fullHeight
-                  ? "leading-[1.3] text-[14px]"
+                  ? "leading-[1.4] text-[14px]"
                   : "leading-[1.3] text-[11px]"
               }`}
             >
               {title}
             </p>
             <p
-              className={`font-['Poppins',sans-serif] font-medium tracking-[-0.18px] truncate max-w-full ${
+              className={`font-['Poppins',sans-serif] font-medium tracking-[-0.02em] truncate max-w-full ${
                 fullHeight
-                  ? "leading-[1.3] text-[#0e2841]/85 text-[10.5px]"
+                  ? "leading-[1.4] text-[#07315B] text-[9.54px]"
                   : "leading-[1.3] text-[#8C9BA8] text-[9.5px]"
               }`}
             >
@@ -3968,7 +3970,7 @@ interface ReviewPropertyCard {
                   />
                 </div>
               )}
-              <p className="font-['Poppins',sans-serif] font-semibold leading-[1.3] text-[#0E2841] text-[14px] tracking-[-0.28px] truncate">
+              <p className="font-['Poppins',sans-serif] font-semibold leading-[1.4] text-[#0E2841] text-[14px] tracking-[-0.02em] truncate">
                 {title}
               </p>
             </div>
@@ -4502,12 +4504,12 @@ interface ReviewPropertyCard {
           <button
             type="button"
             onClick={onBack}
-            className="flex gap-[4px] items-center cursor-pointer text-[#434750] hover:text-[#0e2841] text-[12.5px] leading-[16px] font-['Poppins',sans-serif] font-normal transition-colors"
+            className="flex gap-[4px] items-center cursor-pointer text-[#434750] hover:text-[#0e2841] text-[16px] leading-[24px] tracking-normal font-['Poppins',sans-serif] font-normal transition-colors"
           >
             <img
               src="/images/review/42c8e.svg"
               alt=""
-              className="size-[14px]"
+              className="size-[16px]"
             />
             <span>{readOnly ? "Back to Reports" : "Back to Review Workspace"}</span>
           </button>
@@ -5910,7 +5912,7 @@ interface ReviewPropertyCard {
 
           {/* Top Card: Portfolio Summary (Balance Sheet) */}
           <div className="bg-white rounded-[12px] p-[14px] shadow-[0px_11px_18px_0px_rgba(0,0,0,0.04)]">
-            <h2 className="font-['Poppins',sans-serif] text-[14.5px] font-medium text-[#0e2841] tracking-[-0.28px] mb-2.5">
+            <h2 className="font-['Poppins',sans-serif] text-[16px] leading-[1.4] font-medium text-[#0E2841] tracking-[-0.02em] mb-2.5">
               Portfolio Summary (Balance Sheet)
             </h2>
 
@@ -6133,11 +6135,11 @@ interface ReviewPropertyCard {
                               height={17}
                               className="shrink-0"
                             />
-                            <span className="font-medium text-[#1a1c1e] text-[12px]">
+                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
                               {currentProperty.beds}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
+                          <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[11.48px] leading-[16.4px] tracking-normal">
                             Bedrooms
                           </span>
                         </div>
@@ -6150,11 +6152,11 @@ interface ReviewPropertyCard {
                               height={17}
                               className="shrink-0"
                             />
-                            <span className="font-medium text-[#1a1c1e] text-[12px]">
+                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
                               {currentProperty.baths}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
+                          <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[11.48px] leading-[16.4px] tracking-normal">
                             Bathrooms
                           </span>
                         </div>
@@ -6169,11 +6171,11 @@ interface ReviewPropertyCard {
                                 className="shrink-0"
                               />
                             </span>
-                            <span className="font-medium text-[#1a1c1e] text-[12px]">
+                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
                               {currentProperty.area}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
+                          <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[11.48px] leading-[16.4px] tracking-normal">
                             Total area
                           </span>
                         </div>
@@ -6188,11 +6190,11 @@ interface ReviewPropertyCard {
                                 className="shrink-0"
                               />
                             </span>
-                            <span className="font-medium text-[#1a1c1e] text-[12px]">
+                            <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[12px]">
                               {currentProperty.garages}
                             </span>
                           </div>
-                          <span className="font-medium text-[#1a1c1e] text-[10.5px]">
+                          <span className="font-['Gantari',var(--font-gantari),sans-serif] font-medium text-[#1A1C1E] text-[11.48px] leading-[16.4px] tracking-normal">
                             Garages
                           </span>
                         </div>
@@ -6297,7 +6299,7 @@ interface ReviewPropertyCard {
 
                 return (
                   <div className="space-y-3">
-                    <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[16px] tracking-[-0.2px]">
+                    <p className="font-['Poppins',sans-serif] font-medium text-[#0E2841] text-[16px] leading-[1.4] tracking-[-0.02em]">
                       Portfolio Summary (Balance Sheet)
                     </p>
 
