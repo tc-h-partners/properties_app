@@ -1981,13 +1981,13 @@ export default function SettingsPage() {
                     <div className="bg-[#fffdf9] border border-[#ffd1aa]/60 rounded-[18px] overflow-hidden w-full">
                       <div className="bg-[#d79730] min-h-[80px] px-[27px] py-[16px] flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-[14px]">
-                          <div className="w-[40px] h-[40px] rounded-[13px] bg-[#fafdff] flex items-center justify-center shrink-0">
+                          <div className="w-[40px] h-[40px] rounded-[13px] bg-[#FAFDFF] flex items-center justify-center shrink-0">
                             <img
                               src="/images/settings/loan-section-icon.svg"
                               alt=""
-                              width={22}
-                              height={22}
-                              className="w-[22px] h-[22px]"
+                              width={21}
+                              height={21}
+                              className="w-[21px] h-[21px] object-contain"
                             />
                           </div>
                           <div>

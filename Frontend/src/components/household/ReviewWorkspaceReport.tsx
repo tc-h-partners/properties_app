@@ -6566,13 +6566,17 @@ interface ReviewPropertyCard {
                           onClick={() =>
                             setIsPropertyDropdownOpen(!isPropertyDropdownOpen)
                           }
-                          className="bg-white border border-[#ebebeb] flex h-[26px] w-[26px] items-center justify-center rounded-[7px] shadow-[0px_1px_2px_rgba(10,13,20,0.04)] cursor-pointer hover:bg-gray-50 transition-colors"
+                          className="bg-white border border-[#07315B] flex h-[27px] w-[29px] items-center justify-center rounded-[6px] shadow-[0px_1px_2px_rgba(10,13,20,0.03)] cursor-pointer hover:bg-[#F5F8FC] transition-colors shrink-0"
                           title="Switch Property"
                         >
                           <img
                             src="/images/review/5d15e.svg"
                             alt=""
-                            className="w-[12px] h-[7px]"
+                            width={16}
+                            height={9}
+                            className={`w-[16px] h-[9px] object-contain transition-transform ${
+                              isPropertyDropdownOpen ? "rotate-180" : ""
+                            }`}
                           />
                         </button>
 
@@ -7844,7 +7848,7 @@ interface ReviewPropertyCard {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {/* Slider 1: Home growth p.a. */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Home growth p.a.
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -7871,14 +7875,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientHomeGrowth.toFixed(1)}%
                       </span>
                     </div>
 
                     {/* Slider 2: Extra repayments */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Extra repayments
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">
@@ -7909,7 +7913,7 @@ interface ReviewPropertyCard {
 
                     {/* Slider 3: Interest Rate */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Interest Rate
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -7936,14 +7940,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Rate: {futureOutlookData.clientHomeRate.toFixed(2)}%
                       </span>
                     </div>
 
                     {/* Slider 4: Downsize price (today) */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Downsize price (today)
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8042,7 +8046,7 @@ interface ReviewPropertyCard {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                     {/* Slider 1: Property growth (CAGR) */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Property growth (CAGR)
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8069,14 +8073,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientPortfolioCagr.toFixed(1)}%
                       </span>
                     </div>
 
                     {/* Slider 2: Net Yield */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Net Yield
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8103,14 +8107,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientPortfolioNetYield.toFixed(1)}%
                       </span>
                     </div>
 
                     {/* Slider 3: Interest Rate */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Interest Rate
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8137,14 +8141,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Rate: {futureOutlookData.clientInvRate.toFixed(2)}%
                       </span>
                     </div>
 
                     {/* Slider 4: Extra repayments */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Extra repayments
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">
@@ -8176,7 +8180,7 @@ interface ReviewPropertyCard {
 
                   {/* Full-width Dropdown: Additional investment */}
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#0B2547] leading-none mb-2">
+                    <label className="block text-[12px] font-semibold text-[#0B2547] leading-[1.4] mb-2">
                       Additional investment
                     </label>
                     <div className="relative">
@@ -8261,7 +8265,7 @@ interface ReviewPropertyCard {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Slider 1: Return p.a. */}
                     <div className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Return p.a.
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8288,14 +8292,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientSuperReturn.toFixed(1)}%
                       </span>
                     </div>
 
                     {/* Slider 2: Interest Rate */}
                     <div className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Interest Rate
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8322,14 +8326,14 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
-                      <span className="block text-[10px] text-[#334155] mt-1.5 whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Rate: {futureOutlookData.clientSuperRate.toFixed(2)}%
                       </span>
                     </div>
 
                     {/* Slider 3: Extra contribution */}
                     <div className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[#0B2547] leading-none whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Extra contribution
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">

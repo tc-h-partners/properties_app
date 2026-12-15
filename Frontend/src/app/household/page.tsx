@@ -865,15 +865,15 @@ export default function HouseholdPage() {
                               <Link
                                 href={`/household/${row.id}`}
                                 onClick={() => setActiveHouseholdInfo(row.id, row.name)}
-                                className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
+                                className="w-[24px] h-[24px] p-[10px] gap-[10px] rounded-[8px] bg-[#F5F7F8] hover:bg-[#E8EDF1] flex items-center justify-center transition-colors"
                                 title="View Household"
                               >
                                 <img
                                   src="/images/household/eye-icon.svg"
                                   alt="View Household"
-                                  width={13}
-                                  height={13}
-                                  className="w-[13px] h-[13px] max-w-none shrink-0 object-contain"
+                                  width={12}
+                                  height={12}
+                                  className="w-[12px] h-[12px] max-w-none shrink-0 object-contain"
                                 />
                               </Link>
 
@@ -886,11 +886,11 @@ export default function HouseholdPage() {
                                     prev === row.id ? null : row.id
                                   );
                                 }}
-                                className="w-[26px] h-[26px] rounded-[8px] bg-[#F4F5F7] hover:bg-[#E8EDF1] text-[#07315B] flex items-center justify-center transition-colors cursor-pointer"
+                                className="w-[24px] h-[24px] p-[10px] gap-[10px] rounded-[8px] bg-[#F5F7F8] hover:bg-[#E8EDF1] text-[#0E2841] flex items-center justify-center transition-colors cursor-pointer"
                                 title="More Actions"
                                 aria-label="More Actions"
                               >
-                                <MoreVertical className="w-3.5 h-3.5" />
+                                <MoreVertical className="w-3.5 h-3.5 max-w-none shrink-0" />
                               </button>
 
                               {/* Floating Edit / Delete Popover Menu */}
