@@ -109,19 +109,30 @@ interface ReviewWorkspaceReportProps {
 function fmtMoney(val: any): string {
   const num = Number(String(val ?? 0).replace(/[^0-9.-]/g, ""));
   if (isNaN(num)) return "$0";
-  return `$${Math.round(num).toLocaleString("en-AU")}`;
+  const rounded = Math.round(num);
+  if (rounded === 0) return "$0";
+  return `${rounded < 0 ? "-" : ""}$${Math.abs(rounded).toLocaleString("en-AU")}`;
 }
 
 function fmtMillions(val: any): string {
   const num = Number(String(val ?? 0).replace(/[^0-9.-]/g, ""));
   if (isNaN(num) || num === 0) return "$0";
-  if (Math.abs(num) >= 1000000) {
-    return `$${(num / 1000000).toFixed(2)}M`;
+  const sign = num < 0 ? "-" : "";
+  const abs = Math.abs(num);
+  if (abs >= 1000000) {
+    return `${sign}$${(abs / 1000000).toFixed(2)}M`;
   }
-  if (Math.abs(num) >= 1000) {
-    return `$${Math.round(num / 1000)}k`;
+  if (abs >= 1000) {
+    return `${sign}$${Math.round(abs / 1000)}k`;
   }
-  return `$${Math.round(num)}`;
+  return `${sign}$${Math.round(abs)}`;
+}
+
+function fmtRate(val: number): string {
+  const rounded = Math.round(val * 100) / 100;
+  return Math.round(rounded * 100) % 10 === 0
+    ? `${rounded.toFixed(1)}%`
+    : `${rounded.toFixed(2)}%`;
 }
 
 type ChartTimeframe = "1 Year" | "3 Years" | "5 Years" | "10 Years" | "All Time";
@@ -1201,6 +1212,12 @@ interface ReviewPropertyCard {
       let variableLoansTotal = 0;
       let highRateLoansCount = 0;
       let potentialRefiSavings = 0;
+      const isSmsf =
+        p.entity?.type === "SMSF" ||
+        `${p.entity?.name || ""} ${p.owner1 || ""} ${p.purposeDisplay || ""}`
+          .toUpperCase()
+          .includes("SMSF");
+      const defaultLoanRatePct = isSmsf ? 7.5 : 6.5;
       const MARKET_REF_RATE = 5.75;
       for (const l of p.loans || []) {
         const lSnap =
@@ -1213,7 +1230,12 @@ interface ReviewPropertyCard {
         const offset = Number(lSnap?.offsetBalance ?? 0);
         const netBal = Math.max(0, bal - offset);
         const rawRate = Number(lSnap?.interestRate ?? 0);
-        const ratePct = rawRate > 0 ? (rawRate <= 1 ? rawRate * 100 : rawRate) : 6.5;
+        const ratePct =
+          rawRate > 0
+            ? rawRate <= 1
+              ? rawRate * 100
+              : rawRate
+            : defaultLoanRatePct;
         let remTerm = 29;
         if (l.maturityDate && l.maturityDate !== "----") {
           const dmy = String(l.maturityDate).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -1244,14 +1266,10 @@ interface ReviewPropertyCard {
         }
       }
 
-      const weightedInterestRate = loansTotal > 0 ? rateWeightedSum / loansTotal : 6.5;
+      const weightedInterestRate =
+        loansTotal > 0 ? rateWeightedSum / loansTotal : defaultLoanRatePct;
       const remainingTermYears = loansTotal > 0 ? Math.round(termWeightedSum / loansTotal) : 29;
       const isPI = loansTotal > 0 && piLoansTotal > loansTotal / 2;
-      const isSmsf =
-        p.entity?.type === "SMSF" ||
-        `${p.entity?.name || ""} ${p.owner1 || ""} ${p.purposeDisplay || ""}`
-          .toUpperCase()
-          .includes("SMSF");
 
       const equity = Math.max(0, val - loansTotal);
       const lvrNum = val > 0 ? (loansTotal / val) * 100 : 0;
@@ -1261,7 +1279,8 @@ interface ReviewPropertyCard {
           ? (((val - purchasePriceNum) / purchasePriceNum) * 100) / 5
           : 5.4;
       const wkRent = Number(pSnap?.weeklyRent ?? p.weeklyRent ?? 0);
-      const grossRent = wkRent * 52;
+      const snapAnnualGrossRent = Number(pSnap?.annualGrossRent ?? 0);
+      const grossRent = snapAnnualGrossRent > 0 ? snapAnnualGrossRent : wkRent * 52;
       const expenses =
         Number(pSnap?.councilRates ?? 0) +
         Number(pSnap?.waterRates ?? 0) +
@@ -1549,13 +1568,19 @@ interface ReviewPropertyCard {
       const detail = (e as CustomEvent<ComplianceSettings>).detail;
       if (detail) setComplianceSettings(detail);
     };
+    const handleAssumptionsChanged = (e: Event) => {
+      const detail = (e as CustomEvent<FutureOutlookGlobalAssumptions>).detail;
+      if (detail) setGlobalAssumptions(detail);
+    };
     window.addEventListener("picfo-compliance-changed", handleComplianceChanged);
+    window.addEventListener("picfo-assumptions-changed", handleAssumptionsChanged);
     loadSystemSettings();
     window.addEventListener("focus", loadSystemSettings);
     return () => {
       isMounted = false;
       window.removeEventListener("focus", loadSystemSettings);
       window.removeEventListener("picfo-compliance-changed", handleComplianceChanged);
+      window.removeEventListener("picfo-assumptions-changed", handleAssumptionsChanged);
     };
   }, []);
 
@@ -1596,35 +1621,57 @@ interface ReviewPropertyCard {
   const [forecastHorizon, setForecastHorizon] = useState<number>(20);
   const [homeGrowthRate, setHomeGrowthRate] = useState<number>(3.0);
   const [homeExtraRepayment, setHomeExtraRepayment] = useState<number>(800);
-  const [homeInterestRate, setHomeInterestRate] = useState<number>(5.24);
-  const [homeDownsizerPrice, setHomeDownsizerPrice] = useState<number>(250000);
+  const [homeInterestRate, setHomeInterestRate] = useState<number>(6.5);
+  const [homeDownsizerPrice, setHomeDownsizerPrice] = useState<number>(0);
 
   const [invGrowthRate, setInvGrowthRate] = useState<number>(6.0);
   const [invNetYield, setInvNetYield] = useState<number>(3.5);
-  const [invInterestRate, setInvInterestRate] = useState<number>(5.24);
+  const [invInterestRate, setInvInterestRate] = useState<number>(6.5);
   const [invExtraRepayment, setInvExtraRepayment] = useState<number>(800);
   const [invAddlInvestment, setInvAddlInvestment] = useState<number>(0);
 
   const [superReturnRate, setSuperReturnRate] = useState<number>(6.0);
-  const [superInterestRate, setSuperInterestRate] = useState<number>(5.24);
+  const [superInterestRate, setSuperInterestRate] = useState<number>(6.5);
   const [superExtraContrib, setSuperExtraContrib] = useState<number>(1250);
   const [incomeGoal, setIncomeGoal] = useState<number>(60000);
   const [chartHoverYear, setChartHoverYear] = useState<number | null>(null);
+  const [syncedFoHouseholdId, setSyncedFoHouseholdId] = useState<string | null>(null);
+  const [editingFoBaselineCard, setEditingFoBaselineCard] = useState<
+    "home" | "inv" | "super" | null
+  >(null);
+  const [foBaselineOverrides, setFoBaselineOverrides] = useState<{
+    homeVal?: number;
+    homeLoans?: number;
+    homeTerm?: number;
+    homeRate?: number;
+    invVal?: number;
+    invCostBase?: number;
+    invLoans?: number;
+    invIsPI?: boolean;
+    invTerm?: number;
+    invRate?: number;
+    invBaseYield?: number;
+    superPropVal?: number;
+    superOtherVal?: number;
+    superLoans?: number;
+    superRate?: number;
+    superNetCashFlowMonthly?: number;
+  }>({});
 
   // Scenario B Levers (What If)
   const [scenarioBLevers, setScenarioBLevers] = useState({
     forecastHorizon: 20,
     homeGrowthRate: 3.2,
     homeExtraRepayment: 1000,
-    homeInterestRate: 5.0,
-    homeDownsizerPrice: 250000,
+    homeInterestRate: 6.0,
+    homeDownsizerPrice: 0,
     invGrowthRate: 6.4,
     invNetYield: 3.8,
-    invInterestRate: 5.0,
+    invInterestRate: 6.0,
     invExtraRepayment: 1000,
     invAddlInvestment: 0,
     superReturnRate: 6.2,
-    superInterestRate: 5.0,
+    superInterestRate: 6.0,
     superExtraContrib: 1500,
     incomeGoal: 60000,
   });
@@ -2366,7 +2413,7 @@ interface ReviewPropertyCard {
     const portfolioNetYield =
       invVal > 0
         ? (Math.max(0, totalAnnualRent - totalAnnualExpenses) / invVal) * 100
-        : 3.1;
+        : 3.5;
     const avgValuation =
       validProps.length > 0 ? Math.round(totalVal / validProps.length) : 0;
     const totalPurchasePrice = validProps.reduce(
@@ -2473,32 +2520,70 @@ interface ReviewPropertyCard {
         : 0;
       const dbSuperOther = dbSuperFromMembers > 0 ? dbSuperFromMembers : dbSuperFromEntities;
 
-      // Baselines (real DB data with sensible fallbacks when household has no properties yet)
-      const baseHomeVal = dbOoVal > 0 ? dbOoVal : 790000;
-      const baseHomeLoans = dbOoVal > 0 ? dbOoLoans : 480000;
+      // Baselines (real DB data with sensible fallbacks when household has no properties yet, plus optional adviser overrides)
+      const defaultBaseHomeVal = dbOoVal > 0 ? dbOoVal : 790000;
+      const defaultBaseHomeLoans = dbOoVal > 0 ? dbOoLoans : 480000;
+      const baseHomeVal =
+        foBaselineOverrides.homeVal !== undefined
+          ? foBaselineOverrides.homeVal
+          : defaultBaseHomeVal;
+      const baseHomeLoans =
+        foBaselineOverrides.homeLoans !== undefined
+          ? foBaselineOverrides.homeLoans
+          : defaultBaseHomeLoans;
       const baseHomeEquity = Math.max(0, baseHomeVal - baseHomeLoans);
 
-      const baseInvVal = dbInvVal > 0 ? dbInvVal : 5100000;
-      const baseInvLoans = dbInvVal > 0 ? dbInvLoans : 480000;
+      const defaultBaseInvVal = dbInvVal > 0 ? dbInvVal : 5100000;
+      const defaultBaseInvLoans = dbInvVal > 0 ? dbInvLoans : 480000;
+      const baseInvVal =
+        foBaselineOverrides.invVal !== undefined
+          ? foBaselineOverrides.invVal
+          : defaultBaseInvVal;
+      const baseInvLoans =
+        foBaselineOverrides.invLoans !== undefined
+          ? foBaselineOverrides.invLoans
+          : defaultBaseInvLoans;
       const baseInvEquity = Math.max(0, baseInvVal - baseInvLoans);
-      const baseInvPurchasePrice =
+      const defaultBaseInvPurchasePrice =
         dbInvPurchasePrice > 0 ? dbInvPurchasePrice : baseInvVal;
+      const baseInvPurchasePrice =
+        foBaselineOverrides.invCostBase !== undefined
+          ? foBaselineOverrides.invCostBase
+          : defaultBaseInvPurchasePrice;
 
-      const baseSuperPropVal = dbSmsfPropVal;
-      const baseSuperOtherVal =
+      const baseSuperPropVal =
+        foBaselineOverrides.superPropVal !== undefined
+          ? foBaselineOverrides.superPropVal
+          : dbSmsfPropVal;
+      const defaultBaseSuperOtherVal =
         dbSuperOther > 0 ? dbSuperOther : dbSmsfPropVal > 0 ? 100000 : 650000;
-      const baseSuperLoans = dbSmsfLoans;
+      const baseSuperOtherVal =
+        foBaselineOverrides.superOtherVal !== undefined
+          ? foBaselineOverrides.superOtherVal
+          : defaultBaseSuperOtherVal;
+      const baseSuperLoans =
+        foBaselineOverrides.superLoans !== undefined
+          ? foBaselineOverrides.superLoans
+          : dbSmsfLoans;
       const baseSuper = Math.max(0, baseSuperPropVal + baseSuperOtherVal - baseSuperLoans);
 
-      // Client actual rates & terms from loan database
-      const clientHomeRate =
+      // Client actual rates & terms from loan database (or baseline overrides)
+      const defaultClientHomeRate =
         dbOoLoans > 0
-          ? ooProps.reduce(
-              (s, p) => s + (p.weightedInterestRate || 6.5) * (p.rawLoans || 0),
-              0
-            ) / dbOoLoans
+          ? Math.round(
+              (ooProps.reduce(
+                (s, p) => s + (p.weightedInterestRate || 6.5) * (p.rawLoans || 0),
+                0
+              ) /
+                dbOoLoans) *
+                100
+            ) / 100
           : 6.5;
-      const homeRemainingTerm =
+      const clientHomeRate =
+        foBaselineOverrides.homeRate !== undefined
+          ? foBaselineOverrides.homeRate
+          : defaultClientHomeRate;
+      const defaultHomeRemainingTerm =
         dbOoLoans > 0
           ? Math.round(
               ooProps.reduce(
@@ -2507,15 +2592,27 @@ interface ReviewPropertyCard {
               ) / dbOoLoans
             )
           : 29;
+      const homeRemainingTerm =
+        foBaselineOverrides.homeTerm !== undefined
+          ? Math.max(1, Math.round(foBaselineOverrides.homeTerm))
+          : defaultHomeRemainingTerm;
 
-      const clientInvRate =
+      const defaultClientInvRate =
         dbInvLoans > 0
-          ? invProps.reduce(
-              (s, p) => s + (p.weightedInterestRate || 6.5) * (p.rawLoans || 0),
-              0
-            ) / dbInvLoans
+          ? Math.round(
+              (invProps.reduce(
+                (s, p) => s + (p.weightedInterestRate || 6.5) * (p.rawLoans || 0),
+                0
+              ) /
+                dbInvLoans) *
+                100
+            ) / 100
           : 6.5;
-      const invRemainingTerm =
+      const clientInvRate =
+        foBaselineOverrides.invRate !== undefined
+          ? foBaselineOverrides.invRate
+          : defaultClientInvRate;
+      const defaultInvRemainingTerm =
         dbInvLoans > 0
           ? Math.round(
               invProps.reduce(
@@ -2524,18 +2621,34 @@ interface ReviewPropertyCard {
               ) / dbInvLoans
             )
           : 29;
-      const invIsPI =
+      const invRemainingTerm =
+        foBaselineOverrides.invTerm !== undefined
+          ? Math.max(1, Math.round(foBaselineOverrides.invTerm))
+          : defaultInvRemainingTerm;
+      const defaultInvIsPI =
         dbInvLoans > 0 &&
         invProps.reduce((s, p) => s + (p.isPI ? p.rawLoans || 0 : 0), 0) >
           dbInvLoans / 2;
+      const invIsPI =
+        foBaselineOverrides.invIsPI !== undefined
+          ? foBaselineOverrides.invIsPI
+          : defaultInvIsPI;
 
-      const clientSuperRate =
+      const defaultClientSuperRate =
         dbSmsfLoans > 0
-          ? smsfProps.reduce(
-              (s, p) => s + (p.weightedInterestRate || 7.5) * (p.rawLoans || 0),
-              0
-            ) / dbSmsfLoans
+          ? Math.round(
+              (smsfProps.reduce(
+                (s, p) => s + (p.weightedInterestRate || 7.5) * (p.rawLoans || 0),
+                0
+              ) /
+                dbSmsfLoans) *
+                100
+            ) / 100
           : 6.5;
+      const clientSuperRate =
+        foBaselineOverrides.superRate !== undefined
+          ? foBaselineOverrides.superRate
+          : defaultClientSuperRate;
 
       // Client portfolio actual metrics for comparison
       const clientPortfolioCagr =
@@ -2547,12 +2660,18 @@ interface ReviewPropertyCard {
           : 3.8;
       const invTotalRent = invProps.reduce((s, p) => s + (p.rawGrossRent || 0), 0);
       const invTotalExp = invProps.reduce((s, p) => s + (p.rawExpenses || 0), 0);
-      const clientPortfolioNetYield =
+      const rawDefaultClientPortfolioNetYield =
         dbInvVal > 0 && invTotalRent > 0
           ? (Math.max(0, invTotalRent - invTotalExp) / dbInvVal) * 100
           : portfolioStats.portfolioNetYield > 0
           ? portfolioStats.portfolioNetYield
-          : 3.1;
+          : 3.5;
+      const defaultClientPortfolioNetYield =
+        Math.round(rawDefaultClientPortfolioNetYield * 10) / 10;
+      const clientPortfolioNetYield =
+        foBaselineOverrides.invBaseYield !== undefined
+          ? foBaselineOverrides.invBaseYield
+          : defaultClientPortfolioNetYield;
       const clientHomeGrowth = ooProps[0]?.rawGrowthPct || 3.0;
       const clientSuperReturn = 6.0;
 
@@ -2563,12 +2682,34 @@ interface ReviewPropertyCard {
           : 2
       );
 
-      // Global assumptions (formula-driven)
-      const cgtDiscountRate = 0.5; // 50% CGT discount per PDF developer instruction
+      // Global assumptions (formula-driven from System Settings)
+      const invCgtDiscRow = Array.isArray(globalAssumptions.otherAssumptions)
+        ? globalAssumptions.otherAssumptions.find((r) =>
+            r.label.toLowerCase().includes("cgt discount (inv)")
+          )
+        : undefined;
+      const parsedInvCgtDisc = invCgtDiscRow
+        ? parseFloat(String(invCgtDiscRow.value).replace(/[^0-9.\-]/g, ""))
+        : NaN;
+      const cgtDiscountRate = Number.isFinite(parsedInvCgtDisc)
+        ? Math.max(0, Math.min(1, parsedInvCgtDisc / 100))
+        : 0.5; // 50% CGT discount per PDF developer instruction
+      const superTaxRow = Array.isArray(globalAssumptions.otherAssumptions)
+        ? globalAssumptions.otherAssumptions.find((r) =>
+            r.label.toLowerCase().includes("tax on super income")
+          )
+        : undefined;
+      const parsedSuperTax = superTaxRow
+        ? parseFloat(String(superTaxRow.value).replace(/[^0-9.\-]/g, ""))
+        : NaN;
+      const superTaxRate = Number.isFinite(parsedSuperTax)
+        ? Math.max(0, Math.min(1, parsedSuperTax / 100))
+        : 0;
       const cgtRate = (globalAssumptions.cgtTaxRate ?? 30.0) / 100;
       const invReturnRate = (globalAssumptions.investmentReturn ?? 5.0) / 100;
       const incomeTaxRate = (globalAssumptions.incomeTaxRate ?? 30.0) / 100;
       const netReturnRate = invReturnRate * (1 - incomeTaxRate); // default 3.5%
+      const netSuperReturnRate = invReturnRate * (1 - superTaxRate); // default 5.0% tax-free
 
       const T = levers.forecastHorizon;
 
@@ -2588,7 +2729,8 @@ interface ReviewPropertyCard {
       const rInvCurrent = clientInvRate / 100;
       const yieldImprovement = Math.max(
         0,
-        (levers.invNetYield - clientPortfolioNetYield) / 100
+        Math.round((levers.invNetYield - clientPortfolioNetYield) * 10000) /
+          1000000
       );
 
       const rS = levers.superReturnRate / 100;
@@ -2622,22 +2764,28 @@ interface ReviewPropertyCard {
       // 3. Superannuation setup
       const superMonthlyRate = rSuperAssumed / 12;
       const superMonthlyGrowthFactor = Math.pow(1 + rS, 1 / 12);
-      const superPropMonthlyCashFlow = dbSmsfNetCashFlowAnnual / 12;
+      const superPropMonthlyCashFlow =
+        foBaselineOverrides.superNetCashFlowMonthly !== undefined
+          ? foBaselineOverrides.superNetCashFlowMonthly
+          : dbSmsfNetCashFlowAnnual / 12;
       const superAvailableMonthlyCash = Math.max(0, superPropMonthlyCashFlow + cS);
 
       // Monthly simulation across max(T, 20) years (and slightly beyond for smooth chart)
       const maxSimYears = Math.max(Math.ceil(T * 1.12), 23);
       let ooDebt = baseHomeLoans;
+      let ooDebtBaselineRate = baseHomeLoans;
       let invDebt = baseInvLoans;
       let superPropVal = baseSuperPropVal;
       let superOtherVal = baseSuperOtherVal;
       let superDebt = baseSuperLoans;
+      let superLoanPayoffYear: number | null = null;
       let extraAnnualCashFromYield = Math.round(baseInvVal * yieldImprovement);
 
       const yearlySnapshots: {
         year: number;
         hVal: number;
         hDebt: number;
+        hDebtBaseline: number;
         hEquity: number;
         iVal: number;
         iDebt: number;
@@ -2650,6 +2798,7 @@ interface ReviewPropertyCard {
           year: 0,
           hVal: baseHomeVal,
           hDebt: baseHomeLoans,
+          hDebtBaseline: baseHomeLoans,
           hEquity: baseHomeEquity,
           iVal: baseInvVal,
           iDebt: baseInvLoans,
@@ -2670,6 +2819,15 @@ interface ReviewPropertyCard {
             const totalPayment = ooContractualMonthly + eH;
             const principalPaid = Math.min(ooDebt, Math.max(0, totalPayment - interest));
             ooDebt = Math.max(0, ooDebt - principalPaid);
+          }
+          if (ooDebtBaselineRate > 0) {
+            const baseInterest = ooDebtBaselineRate * (rHomeCurrent / 12);
+            const basePayment = ooContractualMonthly + eH;
+            const basePrincipal = Math.min(
+              ooDebtBaselineRate,
+              Math.max(0, basePayment - baseInterest)
+            );
+            ooDebtBaselineRate = Math.max(0, ooDebtBaselineRate - basePrincipal);
           }
 
           // B. Investment Property Monthly Debt Reduction (extra + growing net yield + rate savings)
@@ -2712,9 +2870,15 @@ interface ReviewPropertyCard {
             if (superAvailableMonthlyCash >= payoffNeeded) {
               const surplusCash = superAvailableMonthlyCash - payoffNeeded;
               superDebt = 0;
+              if (superLoanPayoffYear === null) {
+                superLoanPayoffYear = yr;
+              }
               superOtherVal += surplusCash;
             } else {
               superDebt = Math.max(0, superDebt + interest - superAvailableMonthlyCash);
+              if (superDebt === 0 && superLoanPayoffYear === null) {
+                superLoanPayoffYear = yr;
+              }
             }
           } else {
             superOtherVal += superAvailableMonthlyCash;
@@ -2732,6 +2896,7 @@ interface ReviewPropertyCard {
           year: yr,
           hVal: hValYr,
           hDebt: ooDebt,
+          hDebtBaseline: ooDebtBaselineRate,
           hEquity: Math.max(0, hValYr - ooDebt),
           iVal: iValYr,
           iDebt: invDebt,
@@ -2747,6 +2912,12 @@ interface ReviewPropertyCard {
       // 1. Owner-Occupied Downsizing at Year T (PDF Pages 3, 7, 8)
       const projectedHomeVal = Math.round(snapT.hVal);
       const projectedHomeDebt = Math.round(snapT.hDebt);
+      const projectedHomeDebtBaseline = Math.round(snapT.hDebtBaseline);
+      const homeRateDebtBenefit = Math.max(
+        0,
+        projectedHomeDebtBaseline - projectedHomeDebt
+      );
+      const projectedHomeEquity = Math.max(0, projectedHomeVal - projectedHomeDebt);
       const projectedDownsizerPrice =
         dP > 0 ? Math.round(dP * Math.pow(1 + gH, T)) : 0;
       const releasedCapital =
@@ -2760,6 +2931,13 @@ interface ReviewPropertyCard {
         0,
         releasedCapital - downsizeToSuper
       );
+      const downsizeSuperIncome = Math.round(downsizeToSuper * netSuperReturnRate);
+      const downsizePersonalPreTaxIncome = Math.round(
+        downsizeToInvestedCapital * invReturnRate
+      );
+      const downsizePersonalAfterTaxIncome = Math.round(
+        downsizeToInvestedCapital * netReturnRate
+      );
 
       // 2. Investment Property Net Equity & Revised CGT at Year T (PDF Page 15)
       const projectedInvVal = Math.round(snapT.iVal);
@@ -2772,6 +2950,13 @@ interface ReviewPropertyCard {
       const totalCgt = Math.round(discountedGain * cgtRate);
 
       // 3. Personal Invested Capital & After-Tax Income (PDF Pages 8, 15)
+      const invOnlyInvestedCapital = Math.max(0, projectedInvEquity - totalCgt);
+      const invOnlyAfterTaxIncome = Math.round(
+        invOnlyInvestedCapital * netReturnRate
+      );
+      const invOnlyAfterTaxMonthly = Math.round(
+        (invOnlyInvestedCapital * netReturnRate) / 12
+      );
       const projectedInvestedCapital = Math.max(
         0,
         projectedInvEquity - totalCgt + downsizeToInvestedCapital
@@ -2779,19 +2964,32 @@ interface ReviewPropertyCard {
       const projectedAfterTaxIncome = Math.round(
         projectedInvestedCapital * netReturnRate
       );
+      const projectedAfterTaxMonthly = Math.round(
+        (projectedInvestedCapital * netReturnRate) / 12
+      );
 
       // 4. Superannuation Retirement Position & Tax-Free Income (PDF Page 19)
+      const projectedSuperAssets = Math.round(snapT.sAssets);
+      const projectedSuperDebt = Math.round(snapT.sDebt);
+      const projectedSuperNetBeforeDownsize = Math.round(snapT.sNet);
       const projectedSuperBal = Math.round(snapT.sNet + downsizeToSuper);
       const projectedSuperPensionIncome = Math.round(
-        projectedSuperBal * invReturnRate
+        projectedSuperBal * netSuperReturnRate
+      );
+      const projectedSuperPensionMonthly = Math.round(
+        (projectedSuperBal * netSuperReturnRate) / 12
       );
 
       // 5. Total Projected After-Tax Income & Total Net Assets at Retirement
       const projectIncomeTotal = Math.round(
         projectedAfterTaxIncome + projectedSuperPensionIncome
       );
+      const effectiveHomeAssetAtRetirement =
+        dP > 0
+          ? Math.min(projectedHomeEquity, projectedDownsizerPrice)
+          : projectedHomeEquity;
       const totalAssetsAtRetirement = Math.round(
-        (dP > 0 ? projectedDownsizerPrice : snapT.hEquity) +
+        effectiveHomeAssetAtRetirement +
           projectedInvestedCapital +
           projectedSuperBal
       );
@@ -2933,14 +3131,26 @@ interface ReviewPropertyCard {
         baseHomeVal,
         baseHomeLoans,
         baseHomeEquity,
+        homeRemainingTerm,
+        ooContractualMonthly: Math.round(ooContractualMonthly),
+        ooTotalMonthly: Math.round(ooContractualMonthly + eH),
+        projectedHomeDebtBaseline,
+        homeRateDebtBenefit,
         baseInvVal,
+        baseInvPurchasePrice,
+        invCostBase,
         baseInvLoans,
         baseInvEquity,
-        invPropCount: invProps.length || 3,
+        invIsPI,
+        invRemainingTerm,
+        invPropCount: invProps.length || 2,
         baseSuper,
         baseSuperPropVal,
         baseSuperOtherVal,
         baseSuperLoans,
+        superPropMonthlyCashFlow: Math.round(superPropMonthlyCashFlow),
+        superAvailableMonthlyCash: Math.round(superAvailableMonthlyCash),
+        superLoanPayoffYear,
         projectedHomeVal,
         projectedHomeDebt,
         finalProjectedHomeVal: projectedHomeVal,
@@ -2950,18 +3160,33 @@ interface ReviewPropertyCard {
         projectedInvVal,
         projectedInvDebt,
         projectedInvEquity,
+        invOnlyInvestedCapital,
+        invOnlyAfterTaxIncome,
+        invOnlyAfterTaxMonthly,
         projectedInvestedCapital,
         projectedAfterTaxIncome,
+        projectedAfterTaxMonthly,
+        projectedSuperAssets,
+        projectedSuperDebt,
+        projectedSuperNetBeforeDownsize,
         projectedSuperBal,
         projectedSuperPensionIncome,
+        projectedSuperPensionMonthly,
         projectIncomeTotal,
         totalAssetsAtRetirement,
         releasedCapital,
         downsizeToSuper,
+        downsizeSuperIncome,
         downsizeToInvestedCapital,
+        downsizePersonalPreTaxIncome,
+        downsizePersonalAfterTaxIncome,
         cgtPre: 0,
         cgtPost: totalCgt,
         totalCgt,
+        cgtDiscountPct: Math.round(cgtDiscountRate * 100),
+        cgtTaxPct: Math.round(cgtRate * 100),
+        invNetReturnPct: Number((netReturnRate * 100).toFixed(2)),
+        invReturnPct: Number((invReturnRate * 100).toFixed(2)),
         clientPortfolioCagr,
         clientPortfolioNetYield,
         clientHomeGrowth,
@@ -2994,7 +3219,14 @@ interface ReviewPropertyCard {
         series,
       };
     },
-    [propertiesList, dbHousehold, globalAssumptions, portfolioStats, superForecastsEnabled]
+    [
+      propertiesList,
+      dbHousehold,
+      globalAssumptions,
+      portfolioStats,
+      superForecastsEnabled,
+      foBaselineOverrides,
+    ]
   );
 
   const dataA = useMemo(
@@ -3044,6 +3276,30 @@ interface ReviewPropertyCard {
 
   const futureOutlookData = activeScenario === "a" ? dataA : dataB;
   const surplus = dataB.projectIncomeTotal - dataA.projectIncomeTotal;
+
+  // Initialize Scenario A interest rate & yield levers to the household's actual DB rates on first load
+  useEffect(() => {
+    const hId = dbHousehold?.id ? String(dbHousehold.id) : null;
+    if (hId && syncedFoHouseholdId !== hId) {
+      setFoBaselineOverrides({});
+      setEditingFoBaselineCard(null);
+      if (propertiesList.some((p) => p.id !== "empty-prop")) {
+        setHomeInterestRate(Math.round(dataA.clientHomeRate * 100) / 100);
+        setInvInterestRate(Math.round(dataA.clientInvRate * 100) / 100);
+        setSuperInterestRate(Math.round(dataA.clientSuperRate * 100) / 100);
+        setInvNetYield(Math.round(dataA.clientPortfolioNetYield * 10) / 10);
+        setSyncedFoHouseholdId(hId);
+      }
+    }
+  }, [
+    dbHousehold?.id,
+    syncedFoHouseholdId,
+    propertiesList,
+    dataA.clientHomeRate,
+    dataA.clientInvRate,
+    dataA.clientSuperRate,
+    dataA.clientPortfolioNetYield,
+  ]);
 
   // Live dynamic Executive Summary calculations derived from DB properties, loans, System Settings benchmarks & Future Outlook
   const dynamicExecSummary = useMemo(() => {
@@ -7470,7 +7726,7 @@ interface ReviewPropertyCard {
                   What if surplus
                 </span>
                 <span className="block font-['Poppins',sans-serif] text-[17px] font-semibold text-[#008469] leading-none tabular-nums">
-                  {surplus >= 0 ? "+" : ""}
+                  {surplus > 0 ? "+" : ""}
                   {fmtMoney(surplus)} p.a.
                 </span>
               </div>
@@ -7807,8 +8063,8 @@ interface ReviewPropertyCard {
               {/* Card 1: Home (Owner Occupied) */}
               <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#C4DCF3] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#EEF5FB] px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="bg-[#EEF5FB] px-4 py-3 flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
                       <img
                         src="/images/future-outlook/icon-home.svg"
@@ -7817,23 +8073,41 @@ interface ReviewPropertyCard {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
-                        Home (Owner Occupied)
-                      </h3>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight whitespace-nowrap">
+                          Home (Owner Occupied)
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingFoBaselineCard(
+                              editingFoBaselineCard === "home" ? null : "home"
+                            )
+                          }
+                          title="Edit Home baseline assumptions"
+                          aria-label="Edit Home baseline assumptions"
+                          className="w-[20px] h-[20px] rounded-[5px] text-[#0B2547]/70 hover:text-[#0B2547] hover:bg-white/70 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                        >
+                          <EditIcon />
+                        </button>
+                      </div>
                       <p className="text-[10px] font-normal text-[#334155] mt-1.5 leading-none">
                         Current Value:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseHomeVal)}
                         </span>
                         <span className="mx-1.5 text-[#94A3B8]">|</span>
-                        Loan Bal:{" "}
+                        Loan Balance:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseHomeLoans)}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <div className="bg-[#DDEBF8] rounded-[8px] px-3.5 py-2 shrink-0 min-w-[155px]">
+                  <div
+                    className="bg-[#DDEBF8] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px]"
+                    title={fmtMoney(futureOutlookData.projectedHomeVal)}
+                  >
                     <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
                       Projected Value – Fy{targetYear}
                     </span>
@@ -7843,9 +8117,97 @@ interface ReviewPropertyCard {
                   </div>
                 </div>
 
+                {/* Optional Inline Baseline Assumptions Editor (Home) */}
+                {editingFoBaselineCard === "home" && (
+                  <div className="bg-[#F6FAFE] border-b border-[#D7E7F7] px-4 py-2.5 flex flex-wrap items-end gap-2.5 text-[10px]">
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Home Value ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseHomeVal}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            homeVal: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[104px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Loan Balance ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseHomeLoans}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            homeLoans: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[104px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Term (yrs, P&amp;I)</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={40}
+                        step={1}
+                        value={futureOutlookData.homeRemainingTerm}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            homeTerm: Math.max(1, Number(e.target.value) || 29),
+                          }))
+                        }
+                        className="w-[72px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Current Rate (%)</span>
+                      <input
+                        type="number"
+                        min={0.1}
+                        max={15}
+                        step={0.01}
+                        value={Number(futureOutlookData.clientHomeRate.toFixed(2))}
+                        onChange={(e) => {
+                          const nextRate = Math.max(0, parseFloat(e.target.value) || 0);
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            homeRate: nextRate,
+                          }));
+                        }}
+                        className="w-[78px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFoBaselineOverrides((prev) => ({
+                          ...prev,
+                          homeVal: undefined,
+                          homeLoans: undefined,
+                          homeTerm: undefined,
+                          homeRate: undefined,
+                        }))
+                      }
+                      className="h-[26px] px-2.5 rounded border border-[#CBD5E1] bg-white hover:bg-[#EEF5FB] text-[#0B2547] font-semibold cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                )}
+
                 {/* White Slider Body */}
                 <div className="bg-white px-4 py-3">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {/* Slider 1: Home growth p.a. */}
                     <div className="min-w-0">
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
@@ -7941,7 +8303,7 @@ interface ReviewPropertyCard {
                         className="fo-card-slider w-full cursor-pointer"
                       />
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
-                        Your Rate: {futureOutlookData.clientHomeRate.toFixed(2)}%
+                        Current: {fmtRate(futureOutlookData.clientHomeRate)}
                       </span>
                     </div>
 
@@ -8002,8 +8364,8 @@ interface ReviewPropertyCard {
               {/* Card 2: Investment Properties */}
               <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#B1DCD1] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#EFFBF5] px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="bg-[#EFFBF5] px-4 py-3 flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
                       <img
                         src="/images/future-outlook/icon-investment.svg"
@@ -8012,26 +8374,55 @@ interface ReviewPropertyCard {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
-                        Investment Properties
-                      </h3>
-                      <p className="text-[10px] font-normal text-[#334155] mt-1.5 leading-none">
-                        Total: {futureOutlookData.invPropCount} properties
-                        <span className="mx-1.5 text-[#94A3B8]">|</span>
-                        Current Value:{" "}
-                        <span className="font-bold text-[#0B2547]">
-                          {fmtMillions(futureOutlookData.baseInvVal)}
+                      <div className="flex items-baseline gap-2 flex-nowrap">
+                        <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight whitespace-nowrap">
+                          Investment Properties
+                        </h3>
+                        <span className="text-[10px] font-normal text-[#334155] leading-none whitespace-nowrap shrink-0">
+                          Total:{" "}
+                          <span className="font-bold text-[#0B2547]">
+                            {futureOutlookData.invPropCount}{" "}
+                            {futureOutlookData.invPropCount === 1
+                              ? "property"
+                              : "properties"}
+                          </span>
                         </span>
-                      </p>
-                      <p className="text-[10px] font-normal text-[#334155] leading-none mt-1">
-                        Loan Bal:{" "}
-                        <span className="font-bold text-[#0B2547]">
-                          {fmtMoney(futureOutlookData.baseInvLoans)}
-                        </span>
-                      </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1 leading-none">
+                        <p className="text-[10px] font-normal text-[#334155] leading-none">
+                          Current Value:{" "}
+                          <span
+                            className="font-bold text-[#0B2547]"
+                            title={fmtMoney(futureOutlookData.baseInvVal)}
+                          >
+                            {fmtMillions(futureOutlookData.baseInvVal)}
+                          </span>
+                          <span className="mx-1.5 text-[#94A3B8]">|</span>
+                          Loan Balance:{" "}
+                          <span className="font-bold text-[#0B2547]">
+                            {fmtMoney(futureOutlookData.baseInvLoans)}
+                          </span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingFoBaselineCard(
+                              editingFoBaselineCard === "inv" ? null : "inv"
+                            )
+                          }
+                          title="Edit Investment baseline assumptions"
+                          aria-label="Edit Investment baseline assumptions"
+                          className="w-[18px] h-[18px] rounded-[5px] text-[#0B2547]/70 hover:text-[#0B2547] hover:bg-white/70 inline-flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                        >
+                          <EditIcon />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <div className="bg-[#D9F5EC] rounded-[8px] px-3.5 py-2 shrink-0 min-w-[162px]">
+                  <div
+                    className="bg-[#D9F5EC] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px]"
+                    title={fmtMoney(futureOutlookData.projectedInvEquity)}
+                  >
                     <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
                       Projected Net Equity – Fy{targetYear}
                     </span>
@@ -8041,12 +8432,135 @@ interface ReviewPropertyCard {
                   </div>
                 </div>
 
+                {/* Optional Inline Baseline Assumptions Editor (Investment) */}
+                {editingFoBaselineCard === "inv" && (
+                  <div className="bg-[#F5FCF8] border-b border-[#CDECE1] px-4 py-2.5 flex flex-wrap items-end gap-2.5 text-[10px]">
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Current Value ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseInvVal}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            invVal: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Cost Base ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseInvPurchasePrice}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            invCostBase: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Loan Balance ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseInvLoans}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            invLoans: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Repayment</span>
+                      <select
+                        value={futureOutlookData.invIsPI ? "PI" : "IO"}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            invIsPI: e.target.value === "PI",
+                          }))
+                        }
+                        className="w-[66px] h-[26px] px-1.5 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold"
+                      >
+                        <option value="IO">IO</option>
+                        <option value="PI">P&amp;I</option>
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Base Yield (%)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={12}
+                        step={0.1}
+                        value={Number(
+                          futureOutlookData.clientPortfolioNetYield.toFixed(1)
+                        )}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            invBaseYield: Math.max(0, parseFloat(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[70px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Current Rate (%)</span>
+                      <input
+                        type="number"
+                        min={0.1}
+                        max={15}
+                        step={0.01}
+                        value={Number(futureOutlookData.clientInvRate.toFixed(2))}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            invRate: Math.max(0, parseFloat(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[72px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFoBaselineOverrides((prev) => ({
+                          ...prev,
+                          invVal: undefined,
+                          invCostBase: undefined,
+                          invLoans: undefined,
+                          invIsPI: undefined,
+                          invBaseYield: undefined,
+                          invRate: undefined,
+                        }))
+                      }
+                      className="h-[26px] px-2.5 rounded border border-[#CBD5E1] bg-white hover:bg-[#EFFBF5] text-[#0B2547] font-semibold cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                )}
+
                 {/* White Slider & Dropdown Body */}
                 <div className="bg-white px-4 py-3 space-y-2.5">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {/* Slider 1: Property growth (CAGR) */}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
+                      <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] tracking-[-0.02em] whitespace-nowrap">
                         Property growth (CAGR)
                       </span>
                       <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
@@ -8083,8 +8597,25 @@ interface ReviewPropertyCard {
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Net Yield
                       </span>
-                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums">
+                      <span className="block fo-bold-value text-[#09382F] mt-2 mb-2.5 tabular-nums whitespace-nowrap">
                         {activeLevers.invNetYield.toFixed(1)}%
+                        {Math.abs(
+                          activeLevers.invNetYield -
+                            futureOutlookData.clientPortfolioNetYield
+                        ) >= 0.05 && (
+                          <span className="ml-1 text-[10px] font-semibold text-[#006C57]">
+                            (
+                            {activeLevers.invNetYield >=
+                            futureOutlookData.clientPortfolioNetYield
+                              ? "+"
+                              : ""}
+                            {(
+                              activeLevers.invNetYield -
+                              futureOutlookData.clientPortfolioNetYield
+                            ).toFixed(1)}
+                            %)
+                          </span>
+                        )}
                       </span>
                       <input
                         type="range"
@@ -8142,7 +8673,7 @@ interface ReviewPropertyCard {
                         className="fo-card-slider w-full cursor-pointer"
                       />
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
-                        Your Rate: {futureOutlookData.clientInvRate.toFixed(2)}%
+                        Current: {fmtRate(futureOutlookData.clientInvRate)}
                       </span>
                     </div>
 
@@ -8218,8 +8749,8 @@ interface ReviewPropertyCard {
               {/* Card 3: Superannuation */}
               <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#D4C4FF] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
                 {/* Tinted Top Header */}
-                <div className="bg-[#F7F1FF] min-h-[73px] rounded-t-[10px] px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="bg-[#F7F1FF] min-h-[73px] rounded-t-[10px] px-4 py-3 flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
                       <img
                         src="/images/future-outlook/icon-super.svg"
@@ -8228,18 +8759,33 @@ interface ReviewPropertyCard {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight">
-                        Superannuation
-                      </h3>
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-['Poppins',sans-serif] text-[15.5px] font-bold text-[#0B2547] leading-tight whitespace-nowrap">
+                          Superannuation
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingFoBaselineCard(
+                              editingFoBaselineCard === "super" ? null : "super"
+                            )
+                          }
+                          title="Edit Superannuation baseline assumptions"
+                          aria-label="Edit Superannuation baseline assumptions"
+                          className="w-[20px] h-[20px] rounded-[5px] text-[#0B2547]/70 hover:text-[#0B2547] hover:bg-white/70 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                        >
+                          <EditIcon />
+                        </button>
+                      </div>
                       <p className="text-[10px] font-normal text-[#334155] mt-1.5 leading-none">
                         Current Prop Value:{" "}
                         <span className="font-bold text-[#0B2547]">
                           {fmtMoney(futureOutlookData.baseSuperPropVal)}
                         </span>
                         <span className="mx-1.5 text-[#94A3B8]">|</span>
-                        Contributions:{" "}
+                        Loan Balance:{" "}
                         <span className="font-bold text-[#0B2547]">
-                          {fmtMoney(activeLevers.superExtraContrib)} p.m.
+                          {fmtMoney(futureOutlookData.baseSuperLoans)}
                         </span>
                       </p>
                       <p className="text-[10px] font-normal text-[#334155] leading-none mt-1">
@@ -8250,7 +8796,10 @@ interface ReviewPropertyCard {
                       </p>
                     </div>
                   </div>
-                  <div className="bg-[#E8DDFB] rounded-[8px] px-3.5 py-2 shrink-0 min-w-[155px]">
+                  <div
+                    className="bg-[#E8DDFB] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px]"
+                    title={fmtMoney(futureOutlookData.projectedSuperBal)}
+                  >
                     <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
                       Projected Balance – Fy{targetYear}
                     </span>
@@ -8259,6 +8808,112 @@ interface ReviewPropertyCard {
                     </span>
                   </div>
                 </div>
+
+                {/* Optional Inline Baseline Assumptions Editor (Super) */}
+                {editingFoBaselineCard === "super" && (
+                  <div className="bg-[#FAF7FF] border-b border-[#E5DBFB] px-4 py-2.5 flex flex-wrap items-end gap-2.5 text-[10px]">
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Current Prop Value ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseSuperPropVal}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            superPropVal: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[104px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Other Invest Bal ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseSuperOtherVal}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            superOtherVal: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[104px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Loan Balance ($)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={futureOutlookData.baseSuperLoans}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            superLoans: Math.max(0, Number(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Net Prop Cash Flow ($/mo)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={50}
+                        value={futureOutlookData.superPropMonthlyCashFlow}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            superNetCashFlowMonthly: Math.max(
+                              0,
+                              Number(e.target.value) || 0
+                            ),
+                          }))
+                        }
+                        className="w-[106px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Current Rate (%)</span>
+                      <input
+                        type="number"
+                        min={0.1}
+                        max={15}
+                        step={0.01}
+                        value={Number(futureOutlookData.clientSuperRate.toFixed(2))}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            superRate: Math.max(0, parseFloat(e.target.value) || 0),
+                          }))
+                        }
+                        className="w-[74px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFoBaselineOverrides((prev) => ({
+                          ...prev,
+                          superPropVal: undefined,
+                          superOtherVal: undefined,
+                          superLoans: undefined,
+                          superNetCashFlowMonthly: undefined,
+                          superRate: undefined,
+                        }))
+                      }
+                      className="h-[26px] px-2.5 rounded border border-[#CBD5E1] bg-white hover:bg-[#F7F1FF] text-[#0B2547] font-semibold cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                )}
 
                 {/* White Slider Body */}
                 <div className="bg-white px-4 py-3">
@@ -8327,7 +8982,7 @@ interface ReviewPropertyCard {
                         className="fo-card-slider w-full cursor-pointer"
                       />
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
-                        Your Rate: {futureOutlookData.clientSuperRate.toFixed(2)}%
+                        Current: {fmtRate(futureOutlookData.clientSuperRate)}
                       </span>
                     </div>
 

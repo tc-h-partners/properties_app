@@ -146,7 +146,10 @@ export class FutureOutlookService {
     const invContractualPI = invIsPI
       ? this.calcMonthlyPI(baseInvDebt, currentInvRate, invRemainingTerm)
       : 0;
-    const invYieldImprovement = Math.max(0, netYield - baselineNetYield);
+    const invYieldImprovement = Math.max(
+      0,
+      Math.round((netYield - baselineNetYield) * 1000000) / 1000000,
+    );
     const invMonthlyRate = assumedInvRate / 12;
 
     // 3. Superannuation Loan & Asset growth setup
@@ -364,9 +367,18 @@ export class FutureOutlookService {
     // 5% investment return, 0% retirement-phase earnings tax
     const superPensionIncome = Math.round(totalSuperAtRetirement * investmentReturn);
 
-    // Total Projected After-Tax Income in Retirement
+    // Total Projected After-Tax Income & Post-CGT Total Assets in Retirement
     const totalProjectedAfterTaxIncomeAtRetirement = Math.round(
       projectedInvestedCapitalIncome + superPensionIncome,
+    );
+    const effectiveHomeAssetAtRetirement =
+      downsizeEnabled && downsizeHomePriceToday > 0
+        ? Math.min(finalYear.ownerOccupiedEquity, projectedDownsizerPrice)
+        : finalYear.ownerOccupiedEquity;
+    const totalAssetsAtRetirement = Math.round(
+      effectiveHomeAssetAtRetirement +
+        projectedInvestedCapital +
+        totalSuperAtRetirement,
     );
 
     const incomeSurplusOrShortfall =
@@ -404,7 +416,7 @@ export class FutureOutlookService {
         targetRetirementIncomeAfterTax: targetIncome,
         incomeSurplusOrShortfall,
         isTargetMet: incomeSurplusOrShortfall >= 0,
-        totalAssetsAtRetirement: finalYear.totalNetAssets,
+        totalAssetsAtRetirement,
         totalSuperAtRetirement,
         projectedSuperAssetsBeforeDebt: finalYear.superAssets,
         projectedSuperDebtAtRetirement: finalYear.superDebt,
@@ -620,6 +632,13 @@ export class FutureOutlookService {
         : 0;
       const effectiveExp = propExp > 0 ? propExp : grossRent * 0.18;
 
+      const isSmsfProp =
+        prop.entity?.type === 'SMSF' ||
+        `${prop.entity?.name || ''} ${prop.owner1 || ''} ${prop.purposeDisplay || ''}`
+          .toUpperCase()
+          .includes('SMSF');
+      const fallbackLoanRate = isSmsfProp ? 0.075 : 0.065;
+
       let propDebt = 0;
       let propRateSum = 0;
       let propTermSum = 0;
@@ -633,7 +652,10 @@ export class FutureOutlookService {
         const bal = ls ? Number(ls.loanBalance) : 0;
         const offset = ls ? Number(ls.offsetBalance) : 0;
         const netLoan = Math.max(0, bal - offset);
-        const rate = this.normalizeRate(ls ? Number(ls.interestRate) : undefined, 0.065);
+        const rate = this.normalizeRate(
+          ls && Number(ls.interestRate) > 0 ? Number(ls.interestRate) : undefined,
+          fallbackLoanRate,
+        );
         const remTerm = this.parseRemainingTermYears(loan.maturityDate, 29);
         const repType = `${loan.repaymentType || ''} ${loan.loanType || ''}`.toUpperCase();
         const isPI = repType.includes('P&I') || repType.includes('PRINCIPAL');
@@ -643,12 +665,6 @@ export class FutureOutlookService {
         propTermSum += netLoan * remTerm;
         if (isPI) propPIDebt += netLoan;
       }
-
-      const isSmsfProp =
-        prop.entity?.type === 'SMSF' ||
-        `${prop.entity?.name || ''} ${prop.owner1 || ''} ${prop.purposeDisplay || ''}`
-          .toUpperCase()
-          .includes('SMSF');
 
       if (prop.type === 'OWNER_OCCUPIED') {
         ooVal += val;

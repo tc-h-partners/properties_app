@@ -9,33 +9,33 @@ This document specifies all variables, baselines, interactive levers, global set
 ## 1. Interactive Levers & UI Controls
 
 ### A. Home (Owner Occupied)
-Header displays **Current Value** and **Loan Bal**, with badge **Projected Value – FY{targetYear}**.
+Header displays **Current Value** and **Loan Balance**, with badge **Projected Value – FY{targetYear}**.
 
 | Lever | Identifier | Range | Step | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **Home growth p.a.** | `homeGrowthRate` | `0% – 10%` | `0.1%` | Annual capital growth rate compounded over projection period |
 | **Extra repayments** | `homeExtraRepayment` | `\$0 – \$5,000` | `\$50` | Additional monthly principal repayment on top of contractual P&I |
-| **Interest Rate** | `homeInterestRate` | `1% – 12%` | `0.01%` | Assumed future home loan interest rate (displays `Your Rate: x%`) |
+| **Interest Rate** | `homeInterestRate` | `1% – 12%` | `0.01%` | Assumed future home loan interest rate (displays `Current: x%`) |
 | **Downsize price (today)** | `homeDownsizerPrice` | `\$0 – \$1,500,000` | `\$25,000` | Current market price of replacement property to downsize into |
 
 ### B. Investment Properties
-Header displays **Total properties**, **Current Value**, and **Loan Bal**, with badge **Projected Net Equity – FY{targetYear}**.
+Header displays **Total: X properties** inline with the title, plus **Current Value** and **Loan Balance**, with badge **Projected Net Equity – FY{targetYear}**.
 
 | Lever | Identifier | Range | Step | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **Property growth (CAGR)** | `invGrowthRate` | `0% – 12%` | `0.1%` | Annual capital growth rate (displays `Your Portfolio: x%`) |
 | **Net Yield** | `invNetYield` | `0% – 10%` | `0.1%` | Assumed net rental yield (displays `Your Portfolio: x%`) |
-| **Interest Rate** | `invInterestRate` | `1% – 12%` | `0.01%` | Assumed future investment loan rate (displays `Your Rate: x%`) |
+| **Interest Rate** | `invInterestRate` | `1% – 12%` | `0.01%` | Assumed future investment loan rate (displays `Current: x%`) |
 | **Extra repayments** | `invExtraRepayment` | `\$0 – \$5,000` | `\$50` | Additional monthly principal repayment directed to investment debt |
 | **Additional investment** | `invAddlInvestment` | `None / +\$250k / +\$500k / +\$1.0M` | Dropdown | Additional investment property acquisition at Year 5 |
 
 ### C. Superannuation
-Header displays **Current Prop Value**, **Contributions**, and **Other Invest Bal**, with badge **Projected Balance – FY{targetYear}**.
+Header displays **Current Prop Value**, **Loan Balance**, and **Other Invest Bal** separately, with badge **Projected Balance – FY{targetYear}**.
 
 | Lever | Identifier | Range | Step | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **Return p.a.** | `superReturnRate` | `0% – 12%` | `0.1%` | Annual growth rate applied to both super property & other super investments |
-| **Interest Rate** | `superInterestRate` | `1% – 12%` | `0.01%` | Assumed future interest rate for SMSF property loan (displays `Your Rate: x%`) |
+| **Interest Rate** | `superInterestRate` | `1% – 12%` | `0.01%` | Assumed future interest rate for SMSF property loan (displays `Current: x%`) |
 | **Extra contribution** | `superExtraContrib` | `\$0 – \$5,000` | `\$50` | Monthly super contribution directed to loan payoff then investments |
 
 ---
