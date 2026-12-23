@@ -1635,6 +1635,9 @@ interface ReviewPropertyCard {
   const [superExtraContrib, setSuperExtraContrib] = useState<number>(1250);
   const [incomeGoal, setIncomeGoal] = useState<number>(60000);
   const [chartHoverYear, setChartHoverYear] = useState<number | null>(null);
+  const [pinnedFoBreakdown, setPinnedFoBreakdown] = useState<
+    "hero" | "home" | "inv" | "super" | null
+  >(null);
   const [syncedFoHouseholdId, setSyncedFoHouseholdId] = useState<string | null>(null);
   const [editingFoBaselineCard, setEditingFoBaselineCard] = useState<
     "home" | "inv" | "super" | null
@@ -1654,6 +1657,7 @@ interface ReviewPropertyCard {
     superPropVal?: number;
     superOtherVal?: number;
     superLoans?: number;
+    superTerm?: number;
     superRate?: number;
     superNetCashFlowMonthly?: number;
   }>({});
@@ -1715,9 +1719,13 @@ interface ReviewPropertyCard {
   ]);
 
   const updateActiveLever = (field: string, val: number) => {
+    if (field === "forecastHorizon") {
+      setForecastHorizon(val);
+      setScenarioBLevers((prev) => ({ ...prev, forecastHorizon: val }));
+      return;
+    }
     if (activeScenario === "a") {
-      if (field === "forecastHorizon") setForecastHorizon(val);
-      else if (field === "homeGrowthRate") setHomeGrowthRate(val);
+      if (field === "homeGrowthRate") setHomeGrowthRate(val);
       else if (field === "homeExtraRepayment") setHomeExtraRepayment(val);
       else if (field === "homeInterestRate") setHomeInterestRate(val);
       else if (field === "homeDownsizerPrice") setHomeDownsizerPrice(val);
@@ -1802,7 +1810,9 @@ interface ReviewPropertyCard {
         legacyBottomLineSamples.includes(rawBottomLine) ? "" : rawBottomLine
       );
       if (activeReview.futureOutlook?.forecastYears) {
-        setForecastHorizon(Number(activeReview.futureOutlook.forecastYears));
+        const fy = Number(activeReview.futureOutlook.forecastYears);
+        setForecastHorizon(fy);
+        setScenarioBLevers((prev) => ({ ...prev, forecastHorizon: fy }));
       }
       if (activeReview.tchReviewStatus === "COMPLETED") {
         setReviewStatusState("Completed");
@@ -2649,6 +2659,19 @@ interface ReviewPropertyCard {
         foBaselineOverrides.superRate !== undefined
           ? foBaselineOverrides.superRate
           : defaultClientSuperRate;
+      const defaultSuperRemainingTerm =
+        dbSmsfLoans > 0
+          ? Math.round(
+              smsfProps.reduce(
+                (s, p) => s + (p.remainingTermYears || 22) * (p.rawLoans || 0),
+                0
+              ) / dbSmsfLoans
+            )
+          : 22;
+      const superRemainingTerm =
+        foBaselineOverrides.superTerm !== undefined
+          ? Math.max(1, Math.round(foBaselineOverrides.superTerm))
+          : defaultSuperRemainingTerm;
 
       // Client portfolio actual metrics for comparison
       const clientPortfolioCagr =
@@ -3148,6 +3171,7 @@ interface ReviewPropertyCard {
         baseSuperPropVal,
         baseSuperOtherVal,
         baseSuperLoans,
+        superRemainingTerm,
         superPropMonthlyCashFlow: Math.round(superPropMonthlyCashFlow),
         superAvailableMonthlyCash: Math.round(superAvailableMonthlyCash),
         superLoanPayoffYear,
@@ -3196,6 +3220,7 @@ interface ReviewPropertyCard {
         clientSuperReturn,
         adultCount,
         extraAnnualCashFromYield,
+        targetCapitalNeeded,
         pathHome: pathTeal,
         pathInv: pathOrange,
         pathSuper: pathPurple,
@@ -7754,21 +7779,112 @@ interface ReviewPropertyCard {
             <div className="bg-[#0E2841] rounded-[12px] p-[22px] text-white flex flex-col justify-between shadow-[0_5.14px_15.43px_rgba(13,31,51,0.08)] h-full">
               <div className="flex-1 flex flex-col justify-between">
                 <div>
-                  {/* 1. Header Title */}
-                  <div className="font-['Poppins',sans-serif] text-[13.72px] font-medium text-white leading-none tracking-normal">
-                    Projected Income – Scenario {activeScenario.toUpperCase()} ({activeScenario === "a" ? "Current Plan" : "What If"})
-                  </div>
+                  {/* 1–3. Hero Projected Income Block (hover or click for itemized breakdown) */}
+                  <div
+                    className="relative group/fohero cursor-pointer"
+                    onClick={() =>
+                      setPinnedFoBreakdown(
+                        pinnedFoBreakdown === "hero" ? null : "hero"
+                      )
+                    }
+                    title={`After-Tax Income (FY${targetYear}): ${fmtMoney(futureOutlookData.projectIncomeTotal)}/yr (${fmtMoney(Math.round(futureOutlookData.projectIncomeTotal / 12))}/mo) | Investment (${futureOutlookData.invNetReturnPct}% after-tax): ${fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr (${fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)${futureOutlookData.downsizeToInvestedCapital > 0 ? ` | Downsizer Personal: ${fmtMoney(futureOutlookData.downsizePersonalPreTaxIncome)}/yr pre-tax (${futureOutlookData.invReturnPct}%) · ${fmtMoney(futureOutlookData.downsizePersonalAfterTaxIncome)}/yr after-tax (${futureOutlookData.invNetReturnPct}%)` : ""} | Super (${futureOutlookData.invReturnPct}% tax-free): ${fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr (${fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo) | Total Net Assets: ${fmtMoney(futureOutlookData.totalAssetsAtRetirement)}`}
+                  >
+                    {/* 1. Header Title */}
+                    <div className="font-['Poppins',sans-serif] text-[13.72px] font-medium text-white leading-none tracking-normal">
+                      Projected Income – Scenario {activeScenario.toUpperCase()} ({activeScenario === "a" ? "Current Plan" : "What If"})
+                    </div>
 
-                  {/* 2. Big Amber/Gold Amount */}
-                  <div className="font-['Poppins',sans-serif] text-[34px] sm:text-[38px] font-bold text-[#E4A84B] tracking-tight leading-none mt-2.5 mb-2 tabular-nums">
-                    {fmtMoney(futureOutlookData.projectIncomeTotal)}
-                  </div>
+                    {/* 2. Big Amber/Gold Amount */}
+                    <div className="font-['Poppins',sans-serif] text-[34px] sm:text-[38px] font-bold text-[#E4A84B] tracking-tight leading-none mt-2.5 mb-2 tabular-nums">
+                      {fmtMoney(futureOutlookData.projectIncomeTotal)}
+                    </div>
 
-                  {/* 3. Subtitle */}
-                  <p className="font-['Poppins',sans-serif] text-[11.5px] text-[#B8C7D6] font-normal leading-snug">
-                    per year after tax in FY{targetYear} · From total assets of{" "}
-                    {fmtMillions(futureOutlookData.totalAssetsAtRetirement)} (in today&apos;s dollars)
-                  </p>
+                    {/* 3. Subtitle */}
+                    <p className="font-['Poppins',sans-serif] text-[11.5px] text-[#B8C7D6] font-normal leading-snug">
+                      per year after tax in FY{targetYear} · From total assets of{" "}
+                      {fmtMillions(futureOutlookData.totalAssetsAtRetirement)} (in today&apos;s dollars)
+                    </p>
+
+                    {/* Floating Hero Breakdown Popover */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className={`absolute top-full left-0 mt-1.5 w-[310px] sm:w-[344px] bg-[#081C30] text-white rounded-[10px] p-3 shadow-[0_12px_30px_rgba(0,0,0,0.45)] border border-[#2C4E70] z-50 text-[10.5px] leading-[1.45] transition-opacity duration-150 cursor-default ${
+                        pinnedFoBreakdown === "hero"
+                          ? "opacity-100 visible pointer-events-auto"
+                          : "opacity-0 invisible pointer-events-none group-hover/fohero:opacity-100 group-hover/fohero:visible group-hover/fohero:pointer-events-auto"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between border-b border-[#1E3B56] pb-1.5 mb-1.5">
+                        <span className="font-bold text-[#E4A84B] uppercase tracking-wide text-[10px]">
+                          FY{targetYear} Retirement Income Breakdown
+                        </span>
+                        {pinnedFoBreakdown === "hero" && (
+                          <button
+                            type="button"
+                            onClick={() => setPinnedFoBreakdown(null)}
+                            className="text-[#94A3B8] hover:text-white text-[12px] leading-none px-1 cursor-pointer"
+                            aria-label="Close breakdown"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                      <div className="space-y-1 tabular-nums">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Investment ({futureOutlookData.invNetReturnPct}% after-tax):
+                          </span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr ({fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)
+                          </span>
+                        </div>
+                        {futureOutlookData.downsizeToInvestedCapital > 0 && (
+                          <>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Downsizer Personal ({futureOutlookData.invReturnPct}% pre-tax):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.downsizePersonalPreTaxIncome)}/yr pre-tax
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Downsizer Personal ({futureOutlookData.invNetReturnPct}% after-tax):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.downsizePersonalAfterTaxIncome)}/yr after-tax
+                              </span>
+                            </div>
+                          </>
+                        )}
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Super ({futureOutlookData.invReturnPct}% tax-free):
+                          </span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr ({fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)
+                          </span>
+                        </div>
+                        <div className="border-t border-[#1E3B56] pt-1 mt-1 flex justify-between gap-2">
+                          <span className="text-[#B8C7D6] font-medium">
+                            Total After-Tax Income:
+                          </span>
+                          <span className="font-bold text-[#E4A84B]">
+                            {fmtMoney(futureOutlookData.projectIncomeTotal)}/yr ({fmtMoney(Math.round(futureOutlookData.projectIncomeTotal / 12))}/mo)
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Total Net Assets (FY{targetYear}):
+                          </span>
+                          <span className="font-semibold text-[#38D9A9]">
+                            {fmtMoney(futureOutlookData.totalAssetsAtRetirement)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
                   {/* 4. Horizontal Divider Line 1 */}
                   <div className="w-full h-px bg-[#1E3B56] my-2" />
@@ -7832,9 +7948,64 @@ interface ReviewPropertyCard {
 
                 {/* 8. SVG Chart */}
                 <div className="relative w-full flex-1 flex items-center justify-center py-2">
+                  {chartHoverYear !== null && (() => {
+                    const hSnap = futureOutlookData.computeAtYear(chartHoverYear);
+                    const isRetYr = chartHoverYear === activeLevers.forecastHorizon;
+                    const homeDisplay = isRetYr
+                      ? Math.max(
+                          0,
+                          futureOutlookData.projectedHomeVal -
+                            futureOutlookData.projectedHomeDebt
+                        )
+                      : hSnap.hEquity;
+                    const invDisplay = isRetYr
+                      ? futureOutlookData.projectedInvEquity
+                      : hSnap.iEquity;
+                    const superDisplay = isRetYr
+                      ? futureOutlookData.projectedSuperBal
+                      : hSnap.sBal;
+                    const goalPct = Math.round(
+                      (futureOutlookData.projectIncomeTotal / activeLevers.incomeGoal) * 100
+                    );
+                    return (
+                      <div className="pointer-events-none absolute top-2 left-[52px] sm:left-[70px] bg-[#081C30]/95 border border-[#2C4E70] rounded-[8px] px-3 py-2 text-[10.5px] leading-[1.45] text-white shadow-[0_8px_24px_rgba(0,0,0,0.4)] z-30 tabular-nums">
+                        <div className="font-bold text-[#E4A84B] mb-1">
+                          {chartHoverYear === 0
+                            ? `Today (FY2026)`
+                            : `+${chartHoverYear} years (FY${2026 + chartHoverYear})`}
+                        </div>
+                        <div className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
+                          <span className="text-[#29CFAF]">Home equity:</span>
+                          <span className="font-semibold text-right">{fmtMoney(homeDisplay)}</span>
+                          <span className="text-[#FFAA25]">Investment net equity:</span>
+                          <span className="font-semibold text-right">{fmtMoney(invDisplay)}</span>
+                          <span className="text-[#C961E7]">Superannuation:</span>
+                          <span className="font-semibold text-right">{fmtMoney(superDisplay)}</span>
+                          <span className="text-[#A9B5C3]">Target income (goal):</span>
+                          <span className="font-semibold text-right">
+                            {fmtMoney(activeLevers.incomeGoal)} p.a. ({fmtMoney(futureOutlookData.targetCapitalNeeded)} · {goalPct}%)
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <svg
                     viewBox="0 0 920 355"
                     className="w-full h-auto overflow-visible select-none"
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      if (rect.width > 0) {
+                        const svgX = ((e.clientX - rect.left) / rect.width) * 920;
+                        const rawYr =
+                          ((svgX - 85) / 720) * activeLevers.forecastHorizon;
+                        const clampedYr = Math.max(
+                          0,
+                          Math.min(activeLevers.forecastHorizon, Math.round(rawYr))
+                        );
+                        setChartHoverYear(clampedYr);
+                      }
+                    }}
+                    onMouseLeave={() => setChartHoverYear(null)}
                   >
                     {/* Y-axis labels & solid horizontal grid lines */}
                     {futureOutlookData.yTicks.map((tick) => (
@@ -7924,6 +8095,21 @@ interface ReviewPropertyCard {
                       strokeOpacity="0.8"
                     />
 
+                    {/* Interactive Hover Guide Line when hovering intermediate years */}
+                    {chartHoverYear !== null &&
+                      chartHoverYear !== activeLevers.forecastHorizon && (
+                        <line
+                          x1={futureOutlookData.xForT(chartHoverYear)}
+                          x2={futureOutlookData.xForT(chartHoverYear)}
+                          y1="25"
+                          y2="275"
+                          stroke="#94A3B8"
+                          strokeDasharray="4 4"
+                          strokeWidth="1.4"
+                          strokeOpacity="0.65"
+                        />
+                      )}
+
                     {/* 4 Marker Dots with Solid Fills and Crisp White Borders */}
                     <circle
                       cx={futureOutlookData.markerX}
@@ -7932,7 +8118,9 @@ interface ReviewPropertyCard {
                       fill="#29CFAF"
                       stroke="#FFFFFF"
                       strokeWidth="2.8"
-                    />
+                    >
+                      <title>{`Home equity (FY${targetYear}): ${fmtMoney(Math.max(0, futureOutlookData.projectedHomeVal - futureOutlookData.projectedHomeDebt))} (Value: ${fmtMoney(futureOutlookData.projectedHomeVal)}, Loan: ${fmtMoney(futureOutlookData.projectedHomeDebt)})`}</title>
+                    </circle>
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYOrange}
@@ -7940,7 +8128,9 @@ interface ReviewPropertyCard {
                       fill="#FFAA25"
                       stroke="#FFFFFF"
                       strokeWidth="2.8"
-                    />
+                    >
+                      <title>{`Investment net equity (FY${targetYear}): ${fmtMoney(futureOutlookData.projectedInvEquity)} (Personal Capital after CGT: ${fmtMoney(futureOutlookData.invOnlyInvestedCapital)})`}</title>
+                    </circle>
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYPurple}
@@ -7948,7 +8138,9 @@ interface ReviewPropertyCard {
                       fill="#C961E7"
                       stroke="#FFFFFF"
                       strokeWidth="2.8"
-                    />
+                    >
+                      <title>{`Superannuation (FY${targetYear}): ${fmtMoney(futureOutlookData.projectedSuperBal)}`}</title>
+                    </circle>
                     <circle
                       cx={futureOutlookData.markerX}
                       cy={futureOutlookData.markerYTarget}
@@ -7956,7 +8148,9 @@ interface ReviewPropertyCard {
                       fill="#A9B5C3"
                       stroke="#FFFFFF"
                       strokeWidth="2.8"
-                    />
+                    >
+                      <title>{`Target income (goal): ${fmtMoney(activeLevers.incomeGoal)} p.a. (${fmtMoney(futureOutlookData.targetCapitalNeeded)} target capital · ${Math.round((futureOutlookData.projectIncomeTotal / activeLevers.incomeGoal) * 100)}% of ${fmtMoney(activeLevers.incomeGoal)})`}</title>
+                    </circle>
 
                     {/* X-axis Tick Labels */}
                     {futureOutlookData.xTicks.map((tick) => (
@@ -8061,9 +8255,13 @@ interface ReviewPropertyCard {
             {/* RIGHT COLUMN: 3 Asset Assumption Cards */}
             <div className="flex flex-col gap-4 h-full justify-between">
               {/* Card 1: Home (Owner Occupied) */}
-              <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#C4DCF3] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
+              <div
+                className={`bg-white rounded-[11.07px] border-[0.92px] border-[#C4DCF3] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] relative hover:z-30 focus-within:z-30 flex flex-col ${
+                  pinnedFoBreakdown === "home" ? "z-30" : ""
+                }`}
+              >
                 {/* Tinted Top Header */}
-                <div className="bg-[#EEF5FB] px-4 py-3 flex items-center justify-between gap-2.5">
+                <div className="bg-[#EEF5FB] rounded-t-[10px] px-4 py-3 flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
                       <img
@@ -8104,16 +8302,166 @@ interface ReviewPropertyCard {
                       </p>
                     </div>
                   </div>
-                  <div
-                    className="bg-[#DDEBF8] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px]"
-                    title={fmtMoney(futureOutlookData.projectedHomeVal)}
-                  >
-                    <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
-                      Projected Value – Fy{targetYear}
-                    </span>
-                    <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
-                      {fmtMillions(futureOutlookData.projectedHomeVal)}
-                    </span>
+                  <div className="relative group/fohome shrink-0">
+                    <div
+                      onClick={() =>
+                        setPinnedFoBreakdown(
+                          pinnedFoBreakdown === "home" ? null : "home"
+                        )
+                      }
+                      className="bg-[#DDEBF8] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px] cursor-pointer"
+                      title={`Yr ${activeLevers.forecastHorizon} Home Value: ${fmtMoney(futureOutlookData.projectedHomeVal)} | Contractual Repayment: ${fmtMoney(futureOutlookData.ooContractualMonthly)}/mo${activeLevers.homeExtraRepayment > 0 ? ` (${fmtMoney(futureOutlookData.ooTotalMonthly)}/mo w/ ${fmtMoney(activeLevers.homeExtraRepayment)} extra)` : ""} | Yr ${activeLevers.forecastHorizon} Loan: ${fmtMoney(futureOutlookData.projectedHomeDebt)}${futureOutlookData.homeRateDebtBenefit > 0 ? ` (down from ${fmtMoney(futureOutlookData.projectedHomeDebtBaseline)}, ${fmtMoney(futureOutlookData.homeRateDebtBenefit)} benefit)` : ""}${futureOutlookData.downsizerCostToday > 0 ? ` | Yr ${activeLevers.forecastHorizon} Downsizer: ${fmtMoney(futureOutlookData.projectedDownsizerPrice)} | Surplus: ${fmtMoney(futureOutlookData.releasedCapital)} (${fmtMoney(futureOutlookData.downsizeToSuper)} to Super @ ${futureOutlookData.invReturnPct}% tax-free = ${fmtMoney(futureOutlookData.downsizeSuperIncome)}/yr; ${fmtMoney(futureOutlookData.downsizeToInvestedCapital)} to Personal @ ${futureOutlookData.invReturnPct}% = ${fmtMoney(futureOutlookData.downsizePersonalPreTaxIncome)}/yr pre-tax / ${fmtMoney(futureOutlookData.downsizePersonalAfterTaxIncome)}/yr @ ${futureOutlookData.invNetReturnPct}% after-tax)` : ""}`}
+                    >
+                      <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
+                        Projected Value – Fy{targetYear}
+                      </span>
+                      <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
+                        {fmtMillions(futureOutlookData.projectedHomeVal)}
+                      </span>
+                    </div>
+
+                    {/* Floating Home Calculation Breakdown Popover */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className={`absolute top-full right-0 mt-1.5 w-[296px] sm:w-[324px] bg-[#0E2841] text-white rounded-[10px] p-3 shadow-[0_10px_28px_rgba(14,40,65,0.32)] border border-[#22415E] z-50 text-[10.5px] leading-[1.45] transition-opacity duration-150 ${
+                        pinnedFoBreakdown === "home"
+                          ? "opacity-100 visible pointer-events-auto"
+                          : "opacity-0 invisible pointer-events-none group-hover/fohome:opacity-100 group-hover/fohome:visible group-hover/fohome:pointer-events-auto"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between border-b border-[#1E3B56] pb-1.5 mb-1.5">
+                        <span className="font-bold text-[#8BF2D8] uppercase tracking-wide text-[10px]">
+                          Home Projection · Year {activeLevers.forecastHorizon} (FY{targetYear})
+                        </span>
+                        {pinnedFoBreakdown === "home" && (
+                          <button
+                            type="button"
+                            onClick={() => setPinnedFoBreakdown(null)}
+                            className="text-[#94A3B8] hover:text-white text-[12px] leading-none px-1 cursor-pointer"
+                            aria-label="Close Home breakdown"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                      <div className="space-y-1 tabular-nums">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Year {activeLevers.forecastHorizon} Home Value:
+                          </span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedHomeVal)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">Contractual Repayment:</span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.ooContractualMonthly)}/mo
+                          </span>
+                        </div>
+                        {activeLevers.homeExtraRepayment > 0 && (
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#B8C7D6]">
+                              Total w/ {fmtMoney(activeLevers.homeExtraRepayment)} Extra:
+                            </span>
+                            <span className="font-semibold text-white">
+                              {fmtMoney(futureOutlookData.ooTotalMonthly)}/mo
+                            </span>
+                          </div>
+                        )}
+                        {futureOutlookData.homeRateDebtBenefit > 0 ? (
+                          <>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Yr {activeLevers.forecastHorizon} Loan ({fmtRate(futureOutlookData.clientHomeRate)}):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.projectedHomeDebtBaseline)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Yr {activeLevers.forecastHorizon} Loan ({activeLevers.homeInterestRate.toFixed(2)}%):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.projectedHomeDebt)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">Rate Drop Benefit:</span>
+                              <span className="font-bold text-[#38D9A9]">
+                                {fmtMoney(futureOutlookData.homeRateDebtBenefit)}
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between gap-2">
+                            <span className="text-[#B8C7D6]">
+                              Year {activeLevers.forecastHorizon} Loan Balance:
+                            </span>
+                            <span className="font-semibold text-white">
+                              {fmtMoney(futureOutlookData.projectedHomeDebt)}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Year {activeLevers.forecastHorizon} Net Equity:
+                          </span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(
+                              Math.max(
+                                0,
+                                futureOutlookData.projectedHomeVal -
+                                  futureOutlookData.projectedHomeDebt
+                              )
+                            )}
+                          </span>
+                        </div>
+                        {futureOutlookData.downsizerCostToday > 0 && (
+                          <div className="border-t border-[#1E3B56] pt-1.5 mt-1.5 space-y-1">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Year {activeLevers.forecastHorizon} Downsizer:
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.projectedDownsizerPrice)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">Downsizing Surplus:</span>
+                              <span className="font-bold text-[#E4A84B]">
+                                {fmtMoney(futureOutlookData.releasedCapital)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                To Super ({futureOutlookData.invReturnPct}% tax-free):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.downsizeToSuper)} ({fmtMoney(futureOutlookData.downsizeSuperIncome)}/yr)
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                To Personal ({futureOutlookData.invReturnPct}% pre-tax):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.downsizeToInvestedCapital)} ({fmtMoney(futureOutlookData.downsizePersonalPreTaxIncome)}/yr)
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Personal ({futureOutlookData.invNetReturnPct}% after-tax):
+                              </span>
+                              <span className="font-semibold text-[#38D9A9]">
+                                {fmtMoney(futureOutlookData.downsizePersonalAfterTaxIncome)}/yr after-tax
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -8125,7 +8473,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseHomeVal}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8141,7 +8489,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseHomeLoans}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8206,7 +8554,7 @@ interface ReviewPropertyCard {
                 )}
 
                 {/* White Slider Body */}
-                <div className="bg-white px-4 py-3">
+                <div className="bg-white rounded-b-[10px] px-4 py-3">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {/* Slider 1: Home growth p.a. */}
                     <div className="min-w-0">
@@ -8243,7 +8591,10 @@ interface ReviewPropertyCard {
                     </div>
 
                     {/* Slider 2: Extra repayments */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/homeextra"
+                      title={`Contractual repayment: ${fmtMoney(futureOutlookData.ooContractualMonthly)}/mo | Total repayment: ${fmtMoney(futureOutlookData.ooTotalMonthly)}/mo | Yr ${activeLevers.forecastHorizon} Loan: ${fmtMoney(futureOutlookData.projectedHomeDebt)}`}
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Extra repayments
                       </span>
@@ -8271,10 +8622,27 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
+                      <div className="pointer-events-none opacity-0 invisible group-hover/homeextra:opacity-100 group-hover/homeextra:visible transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-[225px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Contractual:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.ooContractualMonthly)}/mo</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Total repayment:</span>
+                          <span className="font-semibold text-[#8BF2D8]">{fmtMoney(futureOutlookData.ooTotalMonthly)}/mo</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Loan:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedHomeDebt)}</span>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Slider 3: Interest Rate */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/homerate"
+                      title={`Contractual repayment: ${fmtMoney(futureOutlookData.ooContractualMonthly)}/mo (fixed) | Yr ${activeLevers.forecastHorizon} Loan: ${fmtMoney(futureOutlookData.projectedHomeDebt)}${futureOutlookData.homeRateDebtBenefit > 0 ? ` (down from ${fmtMoney(futureOutlookData.projectedHomeDebtBaseline)}, ${fmtMoney(futureOutlookData.homeRateDebtBenefit)} benefit)` : ""}`}
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Interest Rate
                       </span>
@@ -8305,10 +8673,44 @@ interface ReviewPropertyCard {
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Current: {fmtRate(futureOutlookData.clientHomeRate)}
                       </span>
+                      <div className="pointer-events-none opacity-0 invisible group-hover/homerate:opacity-100 group-hover/homerate:visible transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-[240px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Contractual (fixed):</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.ooContractualMonthly)}/mo</span>
+                        </div>
+                        {futureOutlookData.homeRateDebtBenefit > 0 ? (
+                          <>
+                            <div className="flex justify-between">
+                              <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Loan ({fmtRate(futureOutlookData.clientHomeRate)}):</span>
+                              <span className="font-semibold">{fmtMoney(futureOutlookData.projectedHomeDebtBaseline)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Loan ({activeLevers.homeInterestRate.toFixed(2)}%):</span>
+                              <span className="font-semibold">{fmtMoney(futureOutlookData.projectedHomeDebt)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#B8C7D6]">Benefit:</span>
+                              <span className="font-bold text-[#38D9A9]">{fmtMoney(futureOutlookData.homeRateDebtBenefit)}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between">
+                            <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Loan:</span>
+                            <span className="font-semibold">{fmtMoney(futureOutlookData.projectedHomeDebt)}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {/* Slider 4: Downsize price (today) */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/homedown"
+                      title={
+                        futureOutlookData.downsizerCostToday > 0
+                          ? `Yr ${activeLevers.forecastHorizon} Downsizer: ${fmtMoney(futureOutlookData.projectedDownsizerPrice)} | Surplus: ${fmtMoney(futureOutlookData.releasedCapital)} (${fmtMoney(futureOutlookData.downsizeToSuper)} to Super @ ${futureOutlookData.invReturnPct}% tax-free = ${fmtMoney(futureOutlookData.downsizeSuperIncome)}/yr; ${fmtMoney(futureOutlookData.downsizeToInvestedCapital)} to Personal @ ${futureOutlookData.invReturnPct}% = ${fmtMoney(futureOutlookData.downsizePersonalPreTaxIncome)}/yr pre-tax / ${fmtMoney(futureOutlookData.downsizePersonalAfterTaxIncome)}/yr @ ${futureOutlookData.invNetReturnPct}% after-tax)`
+                          : "Set a downsize replacement home price (today's dollars)"
+                      }
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Downsize price (today)
                       </span>
@@ -8356,15 +8758,49 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
+                      {futureOutlookData.downsizerCostToday > 0 && (
+                        <div className="pointer-events-none opacity-0 invisible group-hover/homedown:opacity-100 group-hover/homedown:visible transition-opacity duration-150 absolute bottom-full right-0 mb-1.5 w-[278px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                          <div className="flex justify-between">
+                            <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Downsizer:</span>
+                            <span className="font-semibold">{fmtMoney(futureOutlookData.projectedDownsizerPrice)}</span>
+                          </div>
+                          {futureOutlookData.projectedHomeDebt > 0 && (
+                            <div className="flex justify-between">
+                              <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Remaining Loan:</span>
+                              <span className="font-semibold">{fmtMoney(futureOutlookData.projectedHomeDebt)}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between">
+                            <span className="text-[#B8C7D6]">Surplus:</span>
+                            <span className="font-bold text-[#E4A84B]">{fmtMoney(futureOutlookData.releasedCapital)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-[#B8C7D6]">Super ({futureOutlookData.invReturnPct}% tax-free):</span>
+                            <span className="font-semibold">{fmtMoney(futureOutlookData.downsizeToSuper)} ({fmtMoney(futureOutlookData.downsizeSuperIncome)}/yr)</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-[#B8C7D6]">Personal ({futureOutlookData.invReturnPct}% pre-tax):</span>
+                            <span className="font-semibold">{fmtMoney(futureOutlookData.downsizeToInvestedCapital)} ({fmtMoney(futureOutlookData.downsizePersonalPreTaxIncome)}/yr)</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-[#B8C7D6]">Personal ({futureOutlookData.invNetReturnPct}% after-tax):</span>
+                            <span className="font-semibold text-[#38D9A9]">{fmtMoney(futureOutlookData.downsizePersonalAfterTaxIncome)}/yr</span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Card 2: Investment Properties */}
-              <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#B1DCD1] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
+              <div
+                className={`bg-white rounded-[11.07px] border-[0.92px] border-[#B1DCD1] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] relative hover:z-30 focus-within:z-30 flex flex-col ${
+                  pinnedFoBreakdown === "inv" ? "z-30" : ""
+                }`}
+              >
                 {/* Tinted Top Header */}
-                <div className="bg-[#EFFBF5] px-4 py-3 flex items-center justify-between gap-2.5">
+                <div className="bg-[#EFFBF5] rounded-t-[10px] px-4 py-3 flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-[46px] h-[45px] rounded-[14px] bg-white shadow-[0_2px_8px_rgba(14,40,65,0.08)] flex items-center justify-center shrink-0">
                       <img
@@ -8419,16 +8855,113 @@ interface ReviewPropertyCard {
                       </div>
                     </div>
                   </div>
-                  <div
-                    className="bg-[#D9F5EC] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px]"
-                    title={fmtMoney(futureOutlookData.projectedInvEquity)}
-                  >
-                    <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
-                      Projected Net Equity – Fy{targetYear}
-                    </span>
-                    <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
-                      {fmtMillions(futureOutlookData.projectedInvEquity)}
-                    </span>
+                  <div className="relative group/foinv shrink-0">
+                    <div
+                      onClick={() =>
+                        setPinnedFoBreakdown(
+                          pinnedFoBreakdown === "inv" ? null : "inv"
+                        )
+                      }
+                      className="bg-[#D9F5EC] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px] cursor-pointer"
+                      title={`Yr ${activeLevers.forecastHorizon} Value: ${fmtMoney(futureOutlookData.projectedInvVal)} | Remaining Debt: ${fmtMoney(futureOutlookData.projectedInvDebt)} | Pre-CGT Net Equity: ${fmtMoney(futureOutlookData.projectedInvEquity)} | CGT (${futureOutlookData.cgtDiscountPct}% discount, ${futureOutlookData.cgtTaxPct}% flat tax): ${fmtMoney(futureOutlookData.totalCgt)} | Personal Invested Capital: ${fmtMoney(futureOutlookData.invOnlyInvestedCapital)} | Net Annual Income (${futureOutlookData.invNetReturnPct}% after-tax): ${fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr (${fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)`}
+                    >
+                      <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
+                        Projected Net Equity – Fy{targetYear}
+                      </span>
+                      <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
+                        {fmtMillions(futureOutlookData.projectedInvEquity)}
+                      </span>
+                    </div>
+
+                    {/* Floating Investment Calculation Breakdown Popover */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className={`absolute top-full right-0 mt-1.5 w-[304px] sm:w-[334px] bg-[#0E2841] text-white rounded-[10px] p-3 shadow-[0_10px_28px_rgba(14,40,65,0.32)] border border-[#22415E] z-50 text-[10.5px] leading-[1.45] transition-opacity duration-150 ${
+                        pinnedFoBreakdown === "inv"
+                          ? "opacity-100 visible pointer-events-auto"
+                          : "opacity-0 invisible pointer-events-none group-hover/foinv:opacity-100 group-hover/foinv:visible group-hover/foinv:pointer-events-auto"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between border-b border-[#1E3B56] pb-1.5 mb-1.5">
+                        <span className="font-bold text-[#8BF2D8] uppercase tracking-wide text-[10px]">
+                          Investment Projection · Year {activeLevers.forecastHorizon} (FY{targetYear})
+                        </span>
+                        {pinnedFoBreakdown === "inv" && (
+                          <button
+                            type="button"
+                            onClick={() => setPinnedFoBreakdown(null)}
+                            className="text-[#94A3B8] hover:text-white text-[12px] leading-none px-1 cursor-pointer"
+                            aria-label="Close Investment breakdown"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                      <div className="space-y-1 tabular-nums">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Year {activeLevers.forecastHorizon} Value:
+                          </span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedInvVal)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">Remaining Debt:</span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedInvDebt)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">Pre-CGT Net Equity:</span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedInvEquity)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            CGT ({futureOutlookData.cgtDiscountPct}% disc, {futureOutlookData.cgtTaxPct}% tax):
+                          </span>
+                          <span className="font-semibold text-[#F87171]">
+                            -{fmtMoney(futureOutlookData.totalCgt)}
+                          </span>
+                        </div>
+                        <div className="border-t border-[#1E3B56] pt-1 mt-1 flex justify-between gap-2">
+                          <span className="text-[#B8C7D6] font-medium">
+                            Personal Invested Capital:
+                          </span>
+                          <span className="font-bold text-white">
+                            {fmtMoney(futureOutlookData.invOnlyInvestedCapital)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Net Income ({futureOutlookData.invNetReturnPct}% after-tax):
+                          </span>
+                          <span className="font-bold text-[#38D9A9]">
+                            {fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr ({fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)
+                          </span>
+                        </div>
+                        {futureOutlookData.downsizeToInvestedCapital > 0 && (
+                          <div className="border-t border-[#1E3B56] pt-1 mt-1 space-y-0.5">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">
+                                Incl. Downsizer (+{fmtMoney(futureOutlookData.downsizeToInvestedCapital)}):
+                              </span>
+                              <span className="font-semibold text-white">
+                                {fmtMoney(futureOutlookData.projectedInvestedCapital)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">Total Personal Income:</span>
+                              <span className="font-semibold text-[#E4A84B]">
+                                {fmtMoney(futureOutlookData.projectedAfterTaxIncome)}/yr ({fmtMoney(futureOutlookData.projectedAfterTaxMonthly)}/mo)
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -8440,7 +8973,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseInvVal}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8456,7 +8989,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseInvPurchasePrice}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8472,7 +9005,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseInvLoans}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8556,7 +9089,7 @@ interface ReviewPropertyCard {
                 )}
 
                 {/* White Slider & Dropdown Body */}
-                <div className="bg-white px-4 py-3 space-y-2.5">
+                <div className="bg-white rounded-b-[10px] px-4 py-3 space-y-2.5">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {/* Slider 1: Property growth (CAGR) */}
                     <div className="min-w-0">
@@ -8593,7 +9126,10 @@ interface ReviewPropertyCard {
                     </div>
 
                     {/* Slider 2: Net Yield */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/invyield"
+                      title={`Yr ${activeLevers.forecastHorizon} Value: ${fmtMoney(futureOutlookData.projectedInvVal)} | Remaining Debt: ${fmtMoney(futureOutlookData.projectedInvDebt)} | CGT: ${fmtMoney(futureOutlookData.totalCgt)} | Personal Invested Capital: ${fmtMoney(futureOutlookData.invOnlyInvestedCapital)} | Net Income (${futureOutlookData.invNetReturnPct}%): ${fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr (${fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)`}
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Net Yield
                       </span>
@@ -8641,6 +9177,28 @@ interface ReviewPropertyCard {
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Your Portfolio: {futureOutlookData.clientPortfolioNetYield.toFixed(1)}%
                       </span>
+                      <div className="pointer-events-none opacity-0 invisible group-hover/invyield:opacity-100 group-hover/invyield:visible transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-[256px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Value:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedInvVal)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Remaining Debt:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedInvDebt)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">CGT ({futureOutlookData.cgtDiscountPct}%/{futureOutlookData.cgtTaxPct}%):</span>
+                          <span className="font-semibold text-[#F87171]">-{fmtMoney(futureOutlookData.totalCgt)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Personal Capital:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.invOnlyInvestedCapital)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Net Income ({futureOutlookData.invNetReturnPct}%):</span>
+                          <span className="font-bold text-[#38D9A9]">{fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr ({fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)</span>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Slider 3: Interest Rate */}
@@ -8678,7 +9236,10 @@ interface ReviewPropertyCard {
                     </div>
 
                     {/* Slider 4: Extra repayments */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/invextra"
+                      title={`Yr ${activeLevers.forecastHorizon} Value: ${fmtMoney(futureOutlookData.projectedInvVal)} | Remaining Debt: ${fmtMoney(futureOutlookData.projectedInvDebt)} | CGT: ${fmtMoney(futureOutlookData.totalCgt)} | Personal Invested Capital: ${fmtMoney(futureOutlookData.invOnlyInvestedCapital)} | Net Income (${futureOutlookData.invNetReturnPct}%): ${fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr (${fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)`}
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Extra repayments
                       </span>
@@ -8706,6 +9267,24 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
+                      <div className="pointer-events-none opacity-0 invisible group-hover/invextra:opacity-100 group-hover/invextra:visible transition-opacity duration-150 absolute bottom-full right-0 mb-1.5 w-[256px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Value:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedInvVal)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Remaining Debt:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedInvDebt)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Personal Capital:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.invOnlyInvestedCapital)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Net Income ({futureOutlookData.invNetReturnPct}%):</span>
+                          <span className="font-bold text-[#38D9A9]">{fmtMoney(futureOutlookData.invOnlyAfterTaxIncome)}/yr ({fmtMoney(futureOutlookData.invOnlyAfterTaxMonthly)}/mo)</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -8747,7 +9326,11 @@ interface ReviewPropertyCard {
               </div>
 
               {/* Card 3: Superannuation */}
-              <div className="bg-white rounded-[11.07px] border-[0.92px] border-[#D4C4FF] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] overflow-hidden flex flex-col">
+              <div
+                className={`bg-white rounded-[11.07px] border-[0.92px] border-[#D4C4FF] shadow-[0_1.85px_4.61px_rgba(15,38,64,0.10)] relative hover:z-30 focus-within:z-30 flex flex-col ${
+                  pinnedFoBreakdown === "super" ? "z-30" : ""
+                }`}
+              >
                 {/* Tinted Top Header */}
                 <div className="bg-[#F7F1FF] min-h-[73px] rounded-t-[10px] px-4 py-3 flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -8796,16 +9379,110 @@ interface ReviewPropertyCard {
                       </p>
                     </div>
                   </div>
-                  <div
-                    className="bg-[#E8DDFB] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px]"
-                    title={fmtMoney(futureOutlookData.projectedSuperBal)}
-                  >
-                    <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
-                      Projected Balance – Fy{targetYear}
-                    </span>
-                    <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
-                      {fmtMillions(futureOutlookData.projectedSuperBal)}
-                    </span>
+                  <div className="relative group/fosuper shrink-0">
+                    <div
+                      onClick={() =>
+                        setPinnedFoBreakdown(
+                          pinnedFoBreakdown === "super" ? null : "super"
+                        )
+                      }
+                      className="bg-[#E8DDFB] rounded-[8px] px-3 py-2 shrink-0 min-w-[148px] cursor-pointer"
+                      title={`Yr ${activeLevers.forecastHorizon} Super Assets: ${fmtMoney(futureOutlookData.projectedSuperAssets)} | Remaining Loan: ${fmtMoney(futureOutlookData.projectedSuperDebt)} | Net Super: ${fmtMoney(futureOutlookData.projectedSuperNetBeforeDownsize)}${futureOutlookData.downsizeToSuper > 0 ? ` | Downsizer: +${fmtMoney(futureOutlookData.downsizeToSuper)} | Total Net Super: ${fmtMoney(futureOutlookData.projectedSuperBal)}` : ""} | Tax-Free Income (${futureOutlookData.invReturnPct}%): ${fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr (${fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)`}
+                    >
+                      <span className="block text-[10.5px] font-medium text-[#0B2547]/80 leading-tight">
+                        Projected Balance – Fy{targetYear}
+                      </span>
+                      <span className="block fo-projected-value text-[#0B2547] mt-1.5 tabular-nums">
+                        {fmtMillions(futureOutlookData.projectedSuperBal)}
+                      </span>
+                    </div>
+
+                    {/* Floating Superannuation Calculation Breakdown Popover */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className={`absolute bottom-full right-0 mb-1.5 w-[304px] sm:w-[330px] bg-[#0E2841] text-white rounded-[10px] p-3 shadow-[0_10px_28px_rgba(14,40,65,0.32)] border border-[#22415E] z-50 text-[10.5px] leading-[1.45] transition-opacity duration-150 ${
+                        pinnedFoBreakdown === "super"
+                          ? "opacity-100 visible pointer-events-auto"
+                          : "opacity-0 invisible pointer-events-none group-hover/fosuper:opacity-100 group-hover/fosuper:visible group-hover/fosuper:pointer-events-auto"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between border-b border-[#1E3B56] pb-1.5 mb-1.5">
+                        <span className="font-bold text-[#D4C4FF] uppercase tracking-wide text-[10px]">
+                          Super Projection · Year {activeLevers.forecastHorizon} (FY{targetYear})
+                        </span>
+                        {pinnedFoBreakdown === "super" && (
+                          <button
+                            type="button"
+                            onClick={() => setPinnedFoBreakdown(null)}
+                            className="text-[#94A3B8] hover:text-white text-[12px] leading-none px-1 cursor-pointer"
+                            aria-label="Close Super breakdown"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                      <div className="space-y-1 tabular-nums">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Year {activeLevers.forecastHorizon} Super Assets:
+                          </span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedSuperAssets)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">Remaining Loan:</span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedSuperDebt)}
+                          </span>
+                        </div>
+                        {futureOutlookData.baseSuperLoans > 0 &&
+                          futureOutlookData.superLoanPayoffYear !== null &&
+                          futureOutlookData.superLoanPayoffYear <=
+                            activeLevers.forecastHorizon && (
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">Early Payoff Redirect:</span>
+                              <span className="font-semibold text-[#38D9A9]">
+                                Yr {futureOutlookData.superLoanPayoffYear} ·{" "}
+                                {fmtMoney(futureOutlookData.superAvailableMonthlyCash)}/mo @{" "}
+                                {activeLevers.superReturnRate.toFixed(1)}%
+                              </span>
+                            </div>
+                          )}
+                        <div className="flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">Net Super:</span>
+                          <span className="font-semibold text-white">
+                            {fmtMoney(futureOutlookData.projectedSuperNetBeforeDownsize)}
+                          </span>
+                        </div>
+                        {futureOutlookData.downsizeToSuper > 0 && (
+                          <>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6]">Downsizer Added:</span>
+                              <span className="font-semibold text-[#8BF2D8]">
+                                +{fmtMoney(futureOutlookData.downsizeToSuper)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-[#B8C7D6] font-medium">
+                                Total Net Super:
+                              </span>
+                              <span className="font-bold text-white">
+                                {fmtMoney(futureOutlookData.projectedSuperBal)}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                        <div className="border-t border-[#1E3B56] pt-1 mt-1 flex justify-between gap-2">
+                          <span className="text-[#B8C7D6]">
+                            Tax-Free Income ({futureOutlookData.invReturnPct}%):
+                          </span>
+                          <span className="font-bold text-[#38D9A9]">
+                            {fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr ({fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -8817,7 +9494,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseSuperPropVal}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8825,7 +9502,7 @@ interface ReviewPropertyCard {
                             superPropVal: Math.max(0, Number(e.target.value) || 0),
                           }))
                         }
-                        className="w-[104px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
                       />
                     </label>
                     <label className="flex flex-col gap-1 text-[#334155] font-medium">
@@ -8833,7 +9510,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseSuperOtherVal}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8841,7 +9518,7 @@ interface ReviewPropertyCard {
                             superOtherVal: Math.max(0, Number(e.target.value) || 0),
                           }))
                         }
-                        className="w-[104px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
                       />
                     </label>
                     <label className="flex flex-col gap-1 text-[#334155] font-medium">
@@ -8849,7 +9526,7 @@ interface ReviewPropertyCard {
                       <input
                         type="number"
                         min={0}
-                        step={10000}
+                        step={1000}
                         value={futureOutlookData.baseSuperLoans}
                         onChange={(e) =>
                           setFoBaselineOverrides((prev) => ({
@@ -8857,7 +9534,24 @@ interface ReviewPropertyCard {
                             superLoans: Math.max(0, Number(e.target.value) || 0),
                           }))
                         }
-                        className="w-[100px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                        className="w-[96px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[#334155] font-medium">
+                      <span>Term (yrs)</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={40}
+                        step={1}
+                        value={futureOutlookData.superRemainingTerm}
+                        onChange={(e) =>
+                          setFoBaselineOverrides((prev) => ({
+                            ...prev,
+                            superTerm: Math.max(1, Number(e.target.value) || 22),
+                          }))
+                        }
+                        className="w-[62px] h-[26px] px-2 rounded border border-[#CBD5E1] bg-white text-[#0B2547] font-semibold tabular-nums"
                       />
                     </label>
                     <label className="flex flex-col gap-1 text-[#334155] font-medium">
@@ -8904,6 +9598,7 @@ interface ReviewPropertyCard {
                           superPropVal: undefined,
                           superOtherVal: undefined,
                           superLoans: undefined,
+                          superTerm: undefined,
                           superNetCashFlowMonthly: undefined,
                           superRate: undefined,
                         }))
@@ -8916,7 +9611,7 @@ interface ReviewPropertyCard {
                 )}
 
                 {/* White Slider Body */}
-                <div className="bg-white px-4 py-3">
+                <div className="bg-white rounded-b-[10px] px-4 py-3">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Slider 1: Return p.a. */}
                     <div className="min-w-0">
@@ -8953,7 +9648,10 @@ interface ReviewPropertyCard {
                     </div>
 
                     {/* Slider 2: Interest Rate */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/superrate"
+                      title={`Yr ${activeLevers.forecastHorizon} Super Assets: ${fmtMoney(futureOutlookData.projectedSuperAssets)} | Remaining Loan: ${fmtMoney(futureOutlookData.projectedSuperDebt)} | Net Super: ${fmtMoney(futureOutlookData.projectedSuperBal)} | Tax-Free Income (${futureOutlookData.invReturnPct}%): ${fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr (${fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)`}
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Interest Rate
                       </span>
@@ -8984,10 +9682,31 @@ interface ReviewPropertyCard {
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] mt-1.5 whitespace-nowrap truncate">
                         Current: {fmtRate(futureOutlookData.clientSuperRate)}
                       </span>
+                      <div className="pointer-events-none opacity-0 invisible group-hover/superrate:opacity-100 group-hover/superrate:visible transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-[250px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Super Assets:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedSuperAssets)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Remaining Loan:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedSuperDebt)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Total Net Super:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedSuperBal)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Tax-Free ({futureOutlookData.invReturnPct}%):</span>
+                          <span className="font-bold text-[#38D9A9]">{fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr ({fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)</span>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Slider 3: Extra contribution */}
-                    <div className="min-w-0">
+                    <div
+                      className="min-w-0 relative group/supercontrib"
+                      title={`Yr ${activeLevers.forecastHorizon} Super Assets: ${fmtMoney(futureOutlookData.projectedSuperAssets)} | Remaining Loan: ${fmtMoney(futureOutlookData.projectedSuperDebt)} | Total Net Super: ${fmtMoney(futureOutlookData.projectedSuperBal)} | Tax-Free Income (${futureOutlookData.invReturnPct}%): ${fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr (${fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)`}
+                    >
                       <span className="block text-[10px] font-medium text-[#0B2547] leading-[1.4] whitespace-nowrap truncate">
                         Extra contribution
                       </span>
@@ -9015,6 +9734,35 @@ interface ReviewPropertyCard {
                         }
                         className="fo-card-slider w-full cursor-pointer"
                       />
+                      <div className="pointer-events-none opacity-0 invisible group-hover/supercontrib:opacity-100 group-hover/supercontrib:visible transition-opacity duration-150 absolute bottom-full right-0 mb-1.5 w-[262px] bg-[#0E2841] text-white rounded-[8px] px-2.5 py-2 shadow-[0_8px_20px_rgba(14,40,65,0.3)] z-40 text-[10px] leading-[1.4] tabular-nums">
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Yr {activeLevers.forecastHorizon} Super Assets:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedSuperAssets)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Remaining Loan:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedSuperDebt)}</span>
+                        </div>
+                        {futureOutlookData.baseSuperLoans > 0 &&
+                          futureOutlookData.superLoanPayoffYear !== null &&
+                          futureOutlookData.superLoanPayoffYear <=
+                            activeLevers.forecastHorizon && (
+                            <div className="flex justify-between">
+                              <span className="text-[#B8C7D6]">Redirected:</span>
+                              <span className="font-semibold text-[#38D9A9]">
+                                Yr {futureOutlookData.superLoanPayoffYear} · {fmtMoney(futureOutlookData.superAvailableMonthlyCash)}/mo @ {activeLevers.superReturnRate.toFixed(1)}%
+                              </span>
+                            </div>
+                          )}
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Total Net Super:</span>
+                          <span className="font-semibold">{fmtMoney(futureOutlookData.projectedSuperBal)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#B8C7D6]">Tax-Free ({futureOutlookData.invReturnPct}%):</span>
+                          <span className="font-bold text-[#38D9A9]">{fmtMoney(futureOutlookData.projectedSuperPensionIncome)}/yr ({fmtMoney(futureOutlookData.projectedSuperPensionMonthly)}/mo)</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
